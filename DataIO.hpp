@@ -2,7 +2,6 @@
 #include <fstream>
 #include <sstream>
 #include "Utilities.hpp"
-#include "Random.hpp"
 
 std::string absolute_output_filename = "";
 std::string absolute_output_filename__steps = "";
@@ -58,6 +57,12 @@ std::istream& operator>>( std::istream& src, __int128_t &value )
 	src >> tmp;
 	value = naive_char_2_int (tmp.c_str());
 	return src;
+}
+
+// ===== pos =================
+std::ostream & operator<< (std::ostream &os, const pos &rhs) 
+{ 
+	return os << " (" << rhs[0] << ", " << rhs[1] << ")"; 
 }
 
 // ===== State ===============

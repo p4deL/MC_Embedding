@@ -1,18 +1,13 @@
 #include "Parameters.hpp"
 #include <boost/math/special_functions/zeta.hpp>
 
-
-typedef std::mt19937_64 rng_t;
-typedef __int128_t coord_t;
-
 // ===== pos =============================
-typedef std::array<coord_t, DIM> pos;
-
 pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0], lhs[1]+rhs[2]}}; }
 pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0], lhs[1]-rhs[2]}}; }
 pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0], lhs*rhs[0]}};}
 void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; lhs[1] += rhs[1]; }
 void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; lhs[1] -= rhs[1]; }
+
 coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0] + lhs[1]*rhs[1]; }
 
 double squared_distance(const pos& lhs, const pos& rhs)
@@ -22,9 +17,23 @@ double squared_distance(const pos& lhs, const pos& rhs)
 	return ( d1*d1 + .75*diff[1]*diff[1] );
 }
 
-// ===== State ===============
-typedef std::array <pos, NMAX> State;
+#include "Random.hpp" // FIXME find better solution...
 
+void safe_add_128(pos& p, const pos& p2)
+{
+    if ( static_cast<double>(p[0]) + p2[0] > INT128_MAX
+        || static_cast<double>(p[1]) + p2[1] > INT128_MAX
+        || static_cast<double>(p[0]) + p2[0] < INT128_MIN
+        || static_cast<double>(p[1]) + p2[1] < INT128_MIN )
+    {
+        throw OverflowError();
+    }
+
+    p[0] += p2[0];
+    p[1] += p2[1];
+}
+
+// ===== State ===============
 bool isOverlapping (const State &state)
 {
   for (int i = 0; i != N; ++i)
@@ -36,6 +45,27 @@ bool isOverlapping (const State &state)
     }
   }
   return false;
+}
+
+void re_center(State &state)
+{
+  // Using double to prevent overflow in the sum
+  double center_x = 0;
+  double center_y = 0;
+
+  // calculate center of mass
+  for(int i = 0; i != N; ++i)
+  {
+    center_x += state[i][0];
+    center_y += state[i][1];
+  }
+
+  pos center = {{ static_cast<coord_t>(center_x/N), static_cast<coord_t>(center_y/N) }};
+  
+  for(int i = 0; i != N; ++i)
+  {
+    state[i] -= center;
+  }
 }
 
 // ===== monte carlo stats ===============
@@ -58,14 +88,23 @@ struct Stats
 	}	
 };
 
+// ===== 128 bit =========================
+inline __int128_t abs ( __int128_t x )
+{
+    return x<0 ? -x : x;
+}
+
 // ===== observables =====================
 #include "Lookup/embedded_functions.hpp" // include the functions to be evaluated
 struct Observables
 {
 	double reference, target;
 	
+	Observables() { reference = 1.; target = 0.; }
+	Observables(const State &state) { evaluate(state); }
+	
 	// compute any derived quantities
-	void Observables(const State &state)
+	void evaluate(const State &state)
 	{
 		reference = 1.;
 		
@@ -73,6 +112,16 @@ struct Observables
 			target = 0.;
 		else
 			target = f(state);
+			
+		// calc reference integral
+    for (int idx = 0; idx < N-1; ++idx)
+    {
+      for (int component = 0; component != DIM; ++component)
+      {
+      	coord_t dist = state[idx+1][component] - state[idx][component];
+      	reference *= fast_pow_ref ( abs( dist ) );
+      }
+    }
 	}
 	
 	double weight() { return std::hypot(target, weight_param*reference); }

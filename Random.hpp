@@ -61,3 +61,8 @@ coord_t random_zeta_double_sided(rng_t &rng)
       return random_sign( rng ) * (ret - 1);
   }
 }
+
+pos random_rift(rng_t &rng)
+{
+    return {{ random_zeta_double_sided( rng ), random_zeta_double_sided( rng ) }};
+}
