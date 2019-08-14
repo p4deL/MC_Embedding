@@ -1,6 +1,13 @@
 #include "Parameters.hpp"
+#include <boost/math/special_functions/zeta.hpp>
+
+
+typedef std::mt19937_64 rng_t;
+typedef __int128_t coord_t;
 
 // ===== pos =============================
+typedef std::array<coord_t, DIM> pos;
+
 pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0], lhs[1]+rhs[2]}}; }
 pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0], lhs[1]-rhs[2]}}; }
 pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0], lhs*rhs[0]}};}
@@ -15,73 +22,74 @@ double squared_distance(const pos& lhs, const pos& rhs)
 	return ( d1*d1 + .75*diff[1]*diff[1] );
 }
 
-//===== powers ===========================
-double slow_pow(const pos &s1, const pos &s2)
+// ===== State ===============
+typedef std::array <pos, NMAX> State;
+
+bool isOverlapping (const State &state)
 {
-	return pow (squared_distance (s1, s2), -ALPHA/2.0);
+  for (int i = 0; i != N; ++i)
+  {
+    for (int j = i+1; j != N; ++j)
+    {
+      if (state[i] == state[j])
+          return true;
+    }
+  }
+  return false;
 }
 
-double fast_pow (const pos &s1, const pos &s2)
-{
-	pos diff = s1 - s2;
-	if ( (diff[0] >= -tab_base && diff[0] <= tab_base) && 
-		   (diff[1] >= -tab_base && diff[1] <= tab_base) )
-		  return tab_value[diff[0]+tab_base][diff[1]+tab_base];
-
-	return slow_pow(s1, s2);
-}
-
-double slow_pow_ref(coord_t diff) { return pow(1 + diff, -RHO); }
-
-double fast_pow_ref(coord_t diff)
-{
-	if ( diff <= 2*tab_base )
-		return tab_ref_value[diff];
-	return slow_pow_ref (diff);
-}
-
-
+// ===== monte carlo stats ===============
 struct Stats
 {
-	Stats () { sum = sum_sq, num = 0; }
-
-	void operator+= (double x)
-	{
-		 
-	}
-
-	Stats &operator+= (const Stats &other)
-	{
-
-	}
-
-	double mean () const
-	{
-		  
-	}
-
-	double stddev () const
-	{
-
-	}
-
 	double sum, sum_sq, num;
+
+	Stats () { sum = sum_sq, num = 0; }
+	
+	double mean() const { return sum / num; }
+	double stddev() const { double m = mean(); return std::sqrt(sum_sq/N - m*m); }
+	
+	void operator+=(double x) { sum += x; sum_sq += x*x; num++;}
+	Stats &operator+=(const Stats &other) 
+	{ 
+		sum = other.sum; 
+		sum_sq = other.sum_sq; 
+		num = other.num; 
+		return *this;
+	}	
 };
 
-#include "embedded_functions.hpp" // include the functions to be evaluated
+// ===== observables =====================
+#include "Lookup/embedded_functions.hpp" // include the functions to be evaluated
 struct Observables
 {
-
-	weight()
-	{
-
-	}
-
+	double reference, target;
+	
 	// compute any derived quantities
-	evaluate(const State &state)
+	void Observables(const State &state)
 	{
-
+		reference = 1.;
+		
+		if(isOverlapping(state))
+			target = 0.;
+		else
+			target = f(state);
 	}
+	
+	double weight() { return std::hypot(target, weight_param*reference); }
 
 };
 
+// ===== integrals =======================
+double zeta(double s) { return boost::math::zeta <double> (s); }
+double reference_integral() { return pow(2*zeta (RHO) - 1, DIM*(N-1)); }
+
+double estimate_target_integral(const Stats &est_ref, const Stats &est_target)
+{
+    return reference_integral() * est_target.sum / est_ref.sum;
+}
+
+// ===== run variables ===================
+State curr_state;
+Observables curr_obs;
+Stats total_est_ref, total_est_target;
+rng_t rng_data;

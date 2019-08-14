@@ -6,11 +6,6 @@ const int NMAX = 20;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
 
-typedef std::mt19937_64 rng_t;
-typedef __int128_t coord_t;
-typedef std::array<coord_t, DIM> pos;
-typedef std::array <pos, NMAX> State;
-
 // Parameters
 double ALPHA = 3.0;
 double RHO = ALPHA / 2;
@@ -24,14 +19,15 @@ unsigned int data_run_seed;
 unsigned int weight_run_seed = 42;
 double weight_param = 1.;
 
-bool infinite_run = true;
 
-#include "num_weight_adjustment_steps.hpp"
+
+#include "Lookup/num_weight_adjustment_steps.hpp"
 // double num_weight_adjusting_steps =100000;
 const uint64_t re_center_stepsize = 1000;
 time_t lastSavedTime;
 double printTimeInterval = 300; // Approximate time in seconds between two prints
 
+bool infinite_run = true;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
 bool num_steps__externally_set = false;
@@ -40,14 +36,6 @@ bool infinite_run_externally_set = false;
 bool alphaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
-
-//
-// lookup table for frequently used pow() and cos() calls
-//
-const int tab_base = 2000;
-std::vector< std::vector<double> > tab_value ( 2*tab_base+1, std::vector<double> ( 2*tab_base+1 ) );
-std::vector< std::vector<double> > tab_value_cosine ( 2*tab_base+1, std::vector<double> ( 2*tab_base+1 ) );
-std::vector<double> tab_ref_value ( 2*tab_base+1 );
 
 #ifndef KX
 	double kx;
@@ -71,3 +59,5 @@ std::vector<double> tab_ref_value ( 2*tab_base+1 );
     bool kxSet = true, kySet = true;
     #endif
 #endif
+
+
