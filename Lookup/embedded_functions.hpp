@@ -1,3 +1,5 @@
+#include "Table.hpp"
+
 #ifdef GS
         #ifdef KX
                 #error Cannot compile the ground-state program with a given momentum K
