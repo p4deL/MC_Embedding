@@ -95,7 +95,7 @@ inline __int128_t abs ( __int128_t x )
 }
 
 // ===== observables =====================
-#include "Lookup/embedded_functions.hpp" // include the functions to be evaluated
+#include "Lookup/Embedded_Functions.hpp" // include the functions to be evaluated
 struct Observables
 {
 	double reference, target;

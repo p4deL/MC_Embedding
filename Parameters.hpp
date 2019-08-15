@@ -18,7 +18,7 @@ double GAMMA = RHO;
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;
-#include "Lookup/num_weight_adjustment_steps.hpp"
+#include "Lookup/Num_Weight_Adjustment_Steps.hpp"
 // double num_weight_adjusting_steps =100000;
 const uint64_t re_center_stepsize = 1000;
 
