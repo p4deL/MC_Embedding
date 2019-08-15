@@ -1,7 +1,9 @@
 #include "MC_Run.hpp"
 #include <sys/stat.h>
 
-// Passing parameters to variables
+/** 
+	Passing parameters to variables
+*/
 void start_param_use(int numb_of_arguments, const char *argfield[])
 {
 	for(int i = 1; i < numb_of_arguments; i++)
@@ -157,6 +159,11 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 	#endif
 }
 
+/**
+	Main function. Initializes filenames, constants, states, sets precision and checks
+	whether there are previous calculations available. After weight constant is determine_weight
+	MC run is started.
+*/
 int main(int argc, const char* argv[])
 {
 	/* Init parameters */
@@ -185,7 +192,7 @@ int main(int argc, const char* argv[])
 
 	if(!prev_calc_avail)
 	{
-	  determine_weight (num_weight_adjusting_steps);
+	  determine_weight_constant(num_weight_adjusting_steps);
 
 	  // reset site positions
 	  for(int j = 0 ; j != N; ++j)

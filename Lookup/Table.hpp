@@ -1,3 +1,4 @@
+#include <cmath>
 //
 // lookup table for frequently used pow() and cos() calls
 //
@@ -7,11 +8,13 @@ std::vector<std::vector<double>>tab_value_cosine(2*tab_base+1, std::vector<doubl
 std::vector<double> tab_ref_value(2*tab_base+1);
 
 //===== powers ===========================
+/** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
 double slow_pow(const pos &s1, const pos &s2)
 {
-	return pow (squared_distance (s1, s2), -ALPHA/2.0);
+	return std::pow (squared_distance (s1, s2), -ALPHA/2.0);
 }
 
+/** Looks up power of the distance \f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) in table */
 double fast_pow (const pos &s1, const pos &s2)
 {
 	pos diff = s1 - s2;
@@ -22,8 +25,13 @@ double fast_pow (const pos &s1, const pos &s2)
 	return slow_pow(s1, s2);
 }
 
+/** 
+	Calculates power of the difference (\f$(1+\Delta)^{-\alpha} \f$) with std::pow 
+	for the reference integral
+*/
 double slow_pow_ref(coord_t diff) { return pow(1 + diff, -RHO); }
 
+/** Looks up power of the difference (\f$(1+\Delta)^{-\alpha} \f$) in table*/
 double fast_pow_ref(coord_t diff)
 {
 	if ( diff <= 2*tab_base )
@@ -32,10 +40,11 @@ double fast_pow_ref(coord_t diff)
 }
 
 //===== cosine ===========================
-/*
-*   KX, KY
-* 3 means PI, 23 means 2/3 Pi
-* 99 in front means a minus sign
+/**
+	Lookup tables for Cosine	
+	KX, KY
+	3 means PI, 23 means 2/3 Pi
+	99 in front means a minus sign
 */
 #if defined KX && defined KY
 // #if defined(KX) && defined(KY) && !defined(CYLINDER)
@@ -168,6 +177,7 @@ double fast_pow_ref(coord_t diff)
   
 #endif
 
+/** Initializes lookup tables (cosine, powers) */
 void tab_init ()
 {
   for (int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)

@@ -1,12 +1,10 @@
 #include <array>
-#include <random>
 
 const int DIM = 2;
 const int NMAX = 20;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
 
-typedef std::mt19937_64 rng_t;
 typedef __int128_t coord_t;
 typedef std::array<coord_t, DIM> pos;
 typedef std::array <pos, NMAX> State;
@@ -34,7 +32,7 @@ bool seed_externally_set = false;
 bool wseed_externally_set = false;
 bool num_steps__externally_set = false;
 bool infinite_run_externally_set = false;
-/** Make sure that options are set **/
+// Make sure that options are set
 bool alphaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;

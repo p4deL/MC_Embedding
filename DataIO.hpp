@@ -8,6 +8,7 @@ std::string absolute_output_filename__steps = "";
 std::string output_file_path = "";
 std::ofstream output_file;
 
+/** outstream 128 bit values */
 std::ostream& operator<<( std::ostream& dest, __int128_t value )
 {
   std::ostream::sentry s( dest );
@@ -33,6 +34,7 @@ std::ostream& operator<<( std::ostream& dest, __int128_t value )
   return dest;
 }
 
+/** string to 128 bit integer */
 __int128_t naive_char_2_int(const char *p) {
   // FIXME very naive, only reads correctly formatted numbers
   __int128_t x = 0;
@@ -51,6 +53,7 @@ __int128_t naive_char_2_int(const char *p) {
     return x;
 }
 
+/** instream 128 bit integer values */
 std::istream& operator>>( std::istream& src, __int128_t &value )
 {
 	std::string tmp;
@@ -60,12 +63,14 @@ std::istream& operator>>( std::istream& src, __int128_t &value )
 }
 
 // ===== pos =================
+/** outstream postions */
 std::ostream & operator<< (std::ostream &os, const pos &rhs) 
 { 
 	return os << " (" << rhs[0] << ", " << rhs[1] << ")"; 
 }
 
 // ===== State ===============
+/** outstream states */
 std::ostream &operator<< (std::ostream &os, const State &rhs)
 {
   os << " (" << rhs[0][0] << "," << rhs[0][1] << ")";
@@ -74,6 +79,7 @@ std::ostream &operator<< (std::ostream &os, const State &rhs)
   return os;
 }
 
+/** constructs output filename for end-result file */
 std::string get_output_filename( unsigned int sd)
 {
   std::stringstream ss;
@@ -109,6 +115,7 @@ std::string get_output_filename( unsigned int sd)
   return ss.str();
 }
 
+/** constructs output filename for step file */
 std::string get_steps_output_filename( unsigned int sd)
 {
   std::stringstream ss;
@@ -145,16 +152,19 @@ std::string get_steps_output_filename( unsigned int sd)
 	return ss.str();
 }
 
+/** creates output path + filename for end result file  */
 void init_output_filename( unsigned int sd ) 
 {
   absolute_output_filename = output_file_path + get_output_filename( sd );
 }
 
+/** creates output path + filename for step file  */
 void init_steps_output_filename( unsigned int sd )
 {
   absolute_output_filename__steps = output_file_path + get_steps_output_filename( sd );
 }
 
+/** reads in values from a file that contains previous results */
 bool readData( std::string fullFileName )
 {
   std::ifstream ifs(fullFileName.c_str());
@@ -209,6 +219,7 @@ bool readData( std::string fullFileName )
   }
 }
 
+/**check whether previous results are available */
 bool check_and_load_previous_calculations()
 {
   // check if file with previous calculations already exists
@@ -229,6 +240,7 @@ bool check_and_load_previous_calculations()
   }
 }
 
+/** writes important values to files */
 void writeCurrentStatusToFile()
 {    
   ////////////////////////////////////////////////////////////////
