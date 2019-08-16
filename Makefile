@@ -20,6 +20,9 @@ generaltest:
 	rm -f detailed.out debug.out results/*
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=2 -D PCUTORDER=2 -o MC_2d_triangular MC_2d_triangular.cpp
 	#./MC_2d_triangular -dseed 1 -prift 0.3 -alpha 4 -target results/
+	
+doc :
+	doxygen MCEmbedding.dox
 
 gs:
 	for ORDER in 2 3 4 5 6 7 8 9 10; do \
