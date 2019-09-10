@@ -18,8 +18,10 @@ coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0] + lhs[1]*rhs[
 double squared_distance(const pos& lhs, const pos& rhs)
 {
 	pos diff = rhs-lhs;
-	double d1 = diff[0]+static_cast<double>(diff[1])/2.0;
-	return ( d1*d1 + .75*diff[1]*diff[1] );
+	d1 = static_cast<double>(diff[0]);
+	d2 = static_cast<double(diff[1]);
+	
+	return ( d1*d1 + d2*d2 );
 }
 
 #include "Random.hpp" // FIXME find better solution...

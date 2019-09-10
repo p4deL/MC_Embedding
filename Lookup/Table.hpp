@@ -185,7 +185,7 @@ void tab_init ()
     tab_ref_value[tab_base+pos_x] = slow_pow_ref ( tab_base + pos_x );
     for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y)
     {
-      tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow ( {{ pos_x, pos_y }}, {{ pos_x, pos_y }} );
+      tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow ( {{ pos_x, pos_y }}, {{ .0, .0 }} );
       tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k ( {{ pos_x, pos_y }} );
     }
   }
