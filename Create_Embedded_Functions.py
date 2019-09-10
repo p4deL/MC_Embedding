@@ -16,8 +16,14 @@ def listdir_nohidden(path):
 def isComment(string):
 	return (string.startswith('#') or string.startswith("\n"))
 
-def convert(data):
-	return data
+def convert(string):
+	for i in range(currOrder):
+		for j in range(currOrder):
+			
+
+	#string.replace("h" + str(i*currOrder + j), "fast_pow(s" + )
+	
+	return string
 	
 def makeGraphNameList(pathToGraphsList, currOrder):	
 	# read graph names and init list with read names
@@ -53,41 +59,84 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 	print(sortedGraphsList)
 	return sortedGraphsList
 
-print("Number of arguments:", len(sys.argv), "arguments")
-print("Argument List:", str(sys.argv))
+def write0qpFile(outFile, pair):
+	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
+	outFile.write("\t\tdouble f ( const State &state ) \n")
+	outFile.write("\t\t{\n")
+	outFile.write("\t\t\tdouble ret = 0;\n")
+	
+	# init site positions
+	for n in range(pair[0]):
+		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
 
-def write0qpFile(sortedGraphsList):
-	out0qpFile.write("#if PCUTORDER == " + str(currOrder) + "\n")
+	# iteratoe over graph names and load 0QP contribution of graph
+	for graphName in pair[1]:
+		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
+				+ "_0qp.dat", "r") as file:
+			contribution = file.read().replace("\n", "")
+		outFile.write("\t\t\tret += " + contribution + ";\n")	
+
+	outFile.write("\n\t\t\treturn ret;\n")
+	outFile.write("\t\t}\n")
+
+	outFile.write("\t#endif\n\n")
+	
+
+def writeKFile(outFile, pair):
+	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
+	outFile.write("\t\tdouble f ( const State &state ) \n")
+	outFile.write("\t\t{\n")
+	outFile.write("\t\t\tdouble ret = 0;\n")
+	
+	# init site positions
+	for n in range(pair[0]):
+		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
+
+	# iteratoe over graph names and load contribution of graph
+	for graphName in pair[1]:
+		for i in range(pair[0]):
+			for j in range(i, pair[0]):
+				with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
+						+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
+					contribution = file.read().replace("\n", "")
+				if i == j:
+					outFile.write("\t\t\tret += " + contribution + ";\n")	
+				else:
+					outFile.write("\t\t\tret += " + contribution + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
+
+	outFile.write("\n\t\t\treturn ret;\n")
+	outFile.write("\t\t}\n")
+	outFile.write("\t#endif\n\n")
+	
+def writeToFiles(sortedGraphsList):
+	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
+	outKFile = open("Embedded_Functions_K.hpp", "w")
+
+	out0qpFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
+	outKFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
 	
 	# iterate over pairs [nVertices, [graphName list]]
 	for pair in sortedGraphsList:
-		out0qpFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
-		out0qpFile.write("\t\tdouble f ( const State &state ) \n")
-		out0qpFile.write("\t\t{\n")
-		out0qpFile.write("\t\t\tdouble ret = 0;\n")
-		
-		# init site positions
-		for n in range(pair[0]):
-			out0qpFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
-
-		# iteratoe over graph names and load 0QP contribution of graph
-		for graphName in pair[1]:
-			with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName + "_0qp.dat", "r") as file:
-				contribution = file.read().replace("\n", "")
-			out0qpFile.write("\t\t\tret += " + contribution)	
-
-		out0qpFile.write("\n\t\t\treturn ret;\n")
-		out0qpFile.write("\t\t}\n")
-
-		out0qpFile.write("\t#endif\n\n")
+		# 0-Qp
+		write0qpFile(out0qpFile, pair)
+		# k != 0
+		writeKFile(outKFile, pair)
+		# k = 0
+		# TODO implement ...
+	
 	out0qpFile.write("#endif\n\n\n")	
-
+	outKFile.write("#endif\n\n\n")	
+	out0qpFile.close()
+	outKFile.close()	
 
 #==================================================================================================#
 																			 ##############
 																			 #MAIN PROGRAM#
 																			 ##############
 #==================================================================================================#
+print("Number of arguments:", len(sys.argv), "arguments")
+print("Argument List:", str(sys.argv))
+
 pathToGraphsList = sys.argv[1] 
 pathToGraphContributions = sys.argv[2]
 maxOrder = int(sys.argv[3])
@@ -97,16 +146,7 @@ for currOrder in range(1, maxOrder+1):
 	#directory = pathToGraphContributions + "/order" + str(currOrder)
 	
 	sortedGraphsList = makeGraphNameList(pathToGraphsList, currOrder)
-			
-	# 0-QP
-	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
-	write0qpFile(sortedGraphsList)
-	out0qpFile.close()
+	writeToFiles(sortedGraphsList)
 	
-	# k = 0
-	# TODO implement later
-		
-	# k != 0		
-	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
-	write0qpFile(sortedGraphsList)
-	out0qpFile.close()
+	
+	
