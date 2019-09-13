@@ -2,6 +2,7 @@
 
 import operator
 import os
+import re
 import sys
 from itertools import dropwhile
 
@@ -16,14 +17,65 @@ def listdir_nohidden(path):
 def isComment(string):
 	return (string.startswith('#') or string.startswith("\n"))
 
+def findBetween(string, first, last):
+	try:
+		start = string.rindex(first) + len(first)
+		end = string.rindex(last, start)
+		return string[start:end]
+	except ValueError:
+		return None
+
+def reverse(string):
+	return string[::-1]
+
 def convert(string):
-	for i in range(currOrder):
-		for j in range(currOrder):
+	#substitute powers
+	revString = reverse(string)
+	second = 0
+	while True:	
+		revString = revString[second:]
+		first = revString.find("^")
+		#print(revString[second:])
+		if first == -1:
+			print("check")
+			return string
+		else:
+			exponent = revString[first-1] # FIXME works only for exponents with one digit 
+			second = revString[first:].find("*") + len(revString[:first-1])
+			#first = len(substring[:second]) - reverse(substring[:second]).find("*")
+			base = reverse(revString[first+1:second+1])
+			#print("first: "+ str(first), "second: " + str(second))
+			#print("base: " + base, "exponent: " + exponent)
+			replacement = "pow(" + base + ", " + exponent + ")"
+			index = len(revString) - second -1
+		
+			string = string[:index] + replacement + string[index+len(base):]
 			
+			
+			#print(string[first:second])
+			#print(string)
+		#äconvert(string[second+1:])
+	
+	# TODO: optimize, i.e. not necessary to iterate over every power
+	#for o in range(currOrder*6): #6 color bonds per white bond
+	#	base = findBetween(string, "^", "*" + str(o))
+	#	#print(string)
+	#	if base is not None:
+	#		print(base)
+		#base = re.search('\*(.*)\^' + str(o), string)
+		#if base is not None:
+		#	print("base", base.group(1))
+		#	print(re.sub("\*.*\^" + str(o), "*pow(" + base.group(1) + ", " + str(o) + ")", string))
+		
+	#string result.group(1)
+
+	#for i in range(currOrder):
+	#	for j in range(currOrder):
+
 
 	#string.replace("h" + str(i*currOrder + j), "fast_pow(s" + )
 	
-	return string
+	#return string
 	
 def makeGraphNameList(pathToGraphsList, currOrder):	
 	# read graph names and init list with read names
@@ -74,7 +126,7 @@ def write0qpFile(outFile, pair):
 		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
 				+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
-		outFile.write("\t\t\tret += " + contribution + ";\n")	
+		outFile.write("\t\t\tret += " + convert(contribution) + ";\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
@@ -99,10 +151,14 @@ def writeKFile(outFile, pair):
 				with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
 						+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
 					contribution = file.read().replace("\n", "")
+				#if i==0 and j==1: # TODO: Remove!
+				#	convert(contribution)
+				#print(contribution)
 				if i == j:
-					outFile.write("\t\t\tret += " + contribution + ";\n")	
+					outFile.write("\t\t\tret += " + convert(contribution) + ";\n")	
+					print(convert(contribution))
 				else:
-					outFile.write("\t\t\tret += " + contribution + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
+					outFile.write("\t\t\tret += " + convert(contribution) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
@@ -120,7 +176,7 @@ def writeToFiles(sortedGraphsList):
 		# 0-Qp
 		write0qpFile(out0qpFile, pair)
 		# k != 0
-		writeKFile(outKFile, pair)
+		#writeKFile(outKFile, pair)
 		# k = 0
 		# TODO implement ...
 	
@@ -147,6 +203,17 @@ for currOrder in range(1, maxOrder+1):
 	
 	sortedGraphsList = makeGraphNameList(pathToGraphsList, currOrder)
 	writeToFiles(sortedGraphsList)
-	
-	
+
+#result1 = re.search('\*(.*)\^', s)
+#print(result1.group(1))
+
+#a = r''' Example * this is a very annoying string
+#that takes up multiple lines
+#and h@s a// kind{s} of stupid symbols in it
+#^2 String'''	
+#result = re.search('\*(.*)\^2', a, flags=re.DOTALL)
+#print(result.group(1))
+#print(re.sub('\*.*\^', "Pow(" + result.group(1) + ")", a, flags=re.DOTALL))
+
+
 	
