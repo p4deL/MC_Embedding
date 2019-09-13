@@ -2,7 +2,7 @@
 
 import operator
 import os
-import re
+#import re
 import sys
 from itertools import dropwhile
 
@@ -13,7 +13,7 @@ def listdir_nohidden(path):
         if not f.startswith('.'):
             retList.append(f)
     return retList
-    
+
 def isComment(string):
 	return (string.startswith('#') or string.startswith("\n"))
 
@@ -28,33 +28,33 @@ def findBetween(string, first, last):
 def reverse(string):
 	return string[::-1]
 
-def convert(string):
+def convert(string, lookupTable):
 	#substitute powers
+	# reverse string to start search from behind
 	revString = reverse(string)
 	second = 0
 	while True:	
+		# search remaining string
 		revString = revString[second:]
+		# find a power in string
 		first = revString.find("^")
-		#print(revString[second:])
 		if first == -1:
-			print("check")
-			return string
+			break
 		else:
+			# find exponent of power
 			exponent = revString[first-1] # FIXME works only for exponents with one digit 
+			# find base of power
 			second = revString[first:].find("*") + len(revString[:first-1])
-			#first = len(substring[:second]) - reverse(substring[:second]).find("*")
-			base = reverse(revString[first+1:second+1])
-			#print("first: "+ str(first), "second: " + str(second))
-			#print("base: " + base, "exponent: " + exponent)
+			base = reverse(revString[first+1:second+1])		
+			
+			# create replacement string of base
 			replacement = "pow(" + base + ", " + exponent + ")"
-			index = len(revString) - second -1
-		
-			string = string[:index] + replacement + string[index+len(base):]
+			# do substitution in actual string
+			index = len(revString) - second
+			string = string[:index-1] + replacement + string[index+1+len(base):]
 			
-			
-			#print(string[first:second])
-			#print(string)
-		#äconvert(string[second+1:])
+	for bond in lookupTable:
+		string = string.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[1]) + ", s" + str(bond[2]) + ")")
 	
 	# TODO: optimize, i.e. not necessary to iterate over every power
 	#for o in range(currOrder*6): #6 color bonds per white bond
@@ -64,7 +64,6 @@ def convert(string):
 	#		print(base)
 		#base = re.search('\*(.*)\^' + str(o), string)
 		#if base is not None:
-		#	print("base", base.group(1))
 		#	print(re.sub("\*.*\^" + str(o), "*pow(" + base.group(1) + ", " + str(o) + ")", string))
 		
 	#string result.group(1)
@@ -75,7 +74,31 @@ def convert(string):
 
 	#string.replace("h" + str(i*currOrder + j), "fast_pow(s" + )
 	
-	#return string
+	return string
+	
+def readFromFile(name):
+	readLine = nVertices = nExtraInfo = 0
+	lookupTable = []
+	
+	with open(name, "r") as file:
+		for line in file.readlines():
+			#line = line.lstrip()
+			if not (line.startswith("#") or line.startswith("\n")):
+				if readLine == 0:
+					nVertices = int(line)
+				elif readLine == 1:
+					nExtraInfo = int(line)
+				else:
+					line = line.replace(";\n", "")
+					bond = line.split(" ")
+					lookupTable.append(bond)
+					
+				readLine += 1
+	
+	# sort lookupTable in reverse order (for currect substitutions later on)			
+	lookupTable.sort(key=lambda bond: bond[0], reverse = True) 
+	
+	return (nVertices, nExtraInfo, lookupTable)
 	
 def makeGraphNameList(pathToGraphsList, currOrder):	
 	# read graph names and init list with read names
@@ -94,11 +117,12 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 	# iterate over graph names
 	for graphName in graphNamesList:
 		# read number of vertices from file only
-		with open(pathToGraphsList + "/" + graphName, "r") as file:
-			for line in dropwhile(isComment, file):
-				nVertices = int(line)
-				break
-
+		#with open(pathToGraphsList + "/" + graphName, "r") as file:
+		#	for line in dropwhile(isComment, file):
+		#		nVertices = int(line)
+		#		break
+		nVertices, nExtraInfo, lookupTable = readFromFile(pathToGraphsList + "/" + graphName)
+		
 		# extract graph number
 		graphNumber = graphName 
 		for o in range(1, currOrder+1):
@@ -109,9 +133,9 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 		sortedGraphsList[nVertices-1][1].append(baseName + graphNumber)		 
 	
 	print(sortedGraphsList)
-	return sortedGraphsList
+	return (sortedGraphsList, lookupTable)
 
-def write0qpFile(outFile, pair):
+def write0qpFile(outFile, pair, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
@@ -126,7 +150,7 @@ def write0qpFile(outFile, pair):
 		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
 				+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
-		outFile.write("\t\t\tret += " + convert(contribution) + ";\n")	
+		outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
@@ -134,7 +158,7 @@ def write0qpFile(outFile, pair):
 	outFile.write("\t#endif\n\n")
 	
 
-def writeKFile(outFile, pair):
+def writeKFile(outFile, pair, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
@@ -155,16 +179,16 @@ def writeKFile(outFile, pair):
 				#	convert(contribution)
 				#print(contribution)
 				if i == j:
-					outFile.write("\t\t\tret += " + convert(contribution) + ";\n")	
+					outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
 					print(convert(contribution))
 				else:
-					outFile.write("\t\t\tret += " + convert(contribution) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
+					outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
 	outFile.write("\t#endif\n\n")
 	
-def writeToFiles(sortedGraphsList):
+def writeToFiles(sortedGraphsList, lookupTable):
 	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
 	outKFile = open("Embedded_Functions_K.hpp", "w")
 
@@ -174,7 +198,7 @@ def writeToFiles(sortedGraphsList):
 	# iterate over pairs [nVertices, [graphName list]]
 	for pair in sortedGraphsList:
 		# 0-Qp
-		write0qpFile(out0qpFile, pair)
+		write0qpFile(out0qpFile, pair, lookupTable)
 		# k != 0
 		#writeKFile(outKFile, pair)
 		# k = 0
@@ -201,8 +225,8 @@ for currOrder in range(1, maxOrder+1):
 	#for nVertices in range(2, currOrder+2):
 	#directory = pathToGraphContributions + "/order" + str(currOrder)
 	
-	sortedGraphsList = makeGraphNameList(pathToGraphsList, currOrder)
-	writeToFiles(sortedGraphsList)
+	sortedGraphsList, lookupTable = makeGraphNameList(pathToGraphsList, currOrder)
+	writeToFiles(sortedGraphsList, lookupTable)
 
 #result1 = re.search('\*(.*)\^', s)
 #print(result1.group(1))
