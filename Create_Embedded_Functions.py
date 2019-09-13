@@ -3,7 +3,7 @@
 import operator
 import os
 #import re
-import sys
+import sys, getopt
 from itertools import dropwhile
 
 #lists all files in dir except hidden ones
@@ -29,7 +29,13 @@ def reverse(string):
 	return string[::-1]
 
 def convert(string, lookupTable):
+	string = string.lstrip("+")
+	if string[0] == "-":
+		string[0] = "-1*"
+	string = string.replace("(", "std::complex(")
+	
 	#substitute powers
+	
 	# reverse string to start search from behind
 	revString = reverse(string)
 	second = 0
@@ -135,7 +141,7 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 	print(sortedGraphsList)
 	return (sortedGraphsList, lookupTable)
 
-def write0qpFile(outFile, pair, lookupTable):
+def write0qpFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
@@ -150,7 +156,8 @@ def write0qpFile(outFile, pair, lookupTable):
 		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
 				+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
-		outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
+		if contribution != "":
+			outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
@@ -158,7 +165,7 @@ def write0qpFile(outFile, pair, lookupTable):
 	outFile.write("\t#endif\n\n")
 	
 
-def writeKFile(outFile, pair, lookupTable):
+def writeKFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
@@ -175,20 +182,17 @@ def writeKFile(outFile, pair, lookupTable):
 				with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName 
 						+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
 					contribution = file.read().replace("\n", "")
-				#if i==0 and j==1: # TODO: Remove!
-				#	convert(contribution)
-				#print(contribution)
-				if i == j:
-					outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
-					print(convert(contribution))
-				else:
-					outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
+				if contribution != "":
+					if i == j:
+						outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")	
+					else:
+						outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")	
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
 	outFile.write("\t#endif\n\n")
 	
-def writeToFiles(sortedGraphsList, lookupTable):
+def writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTable):
 	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
 	outKFile = open("Embedded_Functions_K.hpp", "w")
 
@@ -198,9 +202,9 @@ def writeToFiles(sortedGraphsList, lookupTable):
 	# iterate over pairs [nVertices, [graphName list]]
 	for pair in sortedGraphsList:
 		# 0-Qp
-		write0qpFile(out0qpFile, pair, lookupTable)
+		write0qpFile(out0qpFile, pathToGraphContributions, pair, currOrder, lookupTable)
 		# k != 0
-		#writeKFile(outKFile, pair)
+		writeKFile(outKFile, pathToGraphContributions, pair, currOrder, lookupTable)
 		# k = 0
 		# TODO implement ...
 	
@@ -214,19 +218,58 @@ def writeToFiles(sortedGraphsList, lookupTable):
 																			 #MAIN PROGRAM#
 																			 ##############
 #==================================================================================================#
-print("Number of arguments:", len(sys.argv), "arguments")
-print("Argument List:", str(sys.argv))
+def usage():
+	print("Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
 
-pathToGraphsList = sys.argv[1] 
-pathToGraphContributions = sys.argv[2]
-maxOrder = int(sys.argv[3])
-
-for currOrder in range(1, maxOrder+1): 
-	#for nVertices in range(2, currOrder+2):
-	#directory = pathToGraphContributions + "/order" + str(currOrder)
+def main(argv):
+	pathToGraphsList = pathToGraphContributions = ""
+	maxOrder = 0
+	found_l = found_c = found_o = False
+	try: 
+		opts, args = getopt.getopt(argv, "l:c:o:h", ["graphsListPath=", "graphContributionsPath=", "maxOrder=", "help"])
+	except getopt.GetoptError:
+		usage()
+		sys.exit(2)
+	for opt, arg in opts:
+		if opt in ("-h", "--help"):
+			print("Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
+		elif opt in ("-l", "--graphsListPath"):
+			pathToGraphsList = arg
+			found_l = True
+		elif opt in ("-c", "graphContributionsPath"):
+			pathToGraphContributions = arg
+			found_c = True
+		elif opt in ("-o", "--maxOrder"):
+			maxOrder = int(arg)	
+			found_c = True
 	
-	sortedGraphsList, lookupTable = makeGraphNameList(pathToGraphsList, currOrder)
-	writeToFiles(sortedGraphsList, lookupTable)
+	if not found_l:
+		print("Path to graphslist required")
+		usage()
+		sys.exit(2)
+	if not found_c:
+		print("Path to graph contributions required")
+		usage()
+		sys.exit(2)
+	if not found_o:
+		print("Maximal order must be specified")
+		usage()
+		sys.exit(2)
+		
+		
+	for currOrder in range(1, maxOrder+1): 
+		sortedGraphsList, lookupTable = makeGraphNameList(pathToGraphsList, currOrder)
+		writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTable)	
+
+if __name__ == "__main__":
+  main(sys.argv[1:])
+  print("test")
+
+#pathToGraphsList = sys.argv[1] 
+#pathToGraphContributions = sys.argv[2]
+#maxOrder = int(sys.argv[3])
+
+
 
 #result1 = re.search('\*(.*)\^', s)
 #print(result1.group(1))
