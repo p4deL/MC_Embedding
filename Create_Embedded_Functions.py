@@ -6,14 +6,20 @@ import os
 import sys, getopt
 from itertools import dropwhile
 
-#lists all files in dir except hidden ones
+#
+# lists all files in dir except hidden ones
+#
 def listdir_nohidden(path):
     retList = []
     for f in os.listdir(path):
         if not f.startswith('.'):
             retList.append(f)
     return retList
-
+    
+    
+#
+# converts fractional string number to float
+#
 def convertToFloat(fracStr):
     try:
         return float(fracStr)
@@ -26,21 +32,25 @@ def convertToFloat(fracStr):
             whole = 0
         frac = float(num) / float(denom)
         return whole - frac if whole < 0 else whole + frac
-
+        
+        
+#
+# checks if string is a comment
+#
 def isComment(string):
 	return (string.startswith('#') or string.startswith("\n"))
+	
 
-def findBetween(string, first, last):
-	try:
-		start = string.rindex(first) + len(first)
-		end = string.rindex(last, start)
-		return string[start:end]
-	except ValueError:
-		return None
-
+#
+# retuns reversed string
+#
 def reverse(string):
 	return string[::-1]
-
+	
+	
+#
+# converts contributions into suitable c++ format
+#
 def convert(string, lookupTable):
 	string = string.lstrip("+")
 	if string[0] == "-":
@@ -118,9 +128,13 @@ def convert(string, lookupTable):
 	for bond in lookupTable:
 		string = string.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[1]) + ", s" + str(bond[2]) + ")")
 	
-		
 	return string
+
 	
+#
+# read in number of vertices, number of extra info bits and lookup table for
+# bond number - vertices
+#
 def readFromFile(name):
 	readLine = nVertices = nExtraInfo = 0
 	lookupTable = []
@@ -145,6 +159,10 @@ def readFromFile(name):
 	
 	return (nVertices, nExtraInfo, lookupTable)
 	
+	
+#
+# reads in graphs list
+#
 def makeGraphNameList(pathToGraphsList, currOrder):	
 	# read graph names and init list with read names
 	with open(pathToGraphsList + "/_0_graphsList_order" + str(currOrder) + ".cfg", "r") as file:
@@ -161,11 +179,6 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 	
 	# iterate over graph names
 	for graphName in graphNamesList:
-		# read number of vertices from file only
-		#with open(pathToGraphsList + "/" + graphName, "r") as file:
-		#	for line in dropwhile(isComment, file):
-		#		nVertices = int(line)
-		#		break
 		nVertices, nExtraInfo, lookupTable = readFromFile(pathToGraphsList + "/" + graphName)
 		
 		# extract graph number
@@ -180,6 +193,10 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 	print(sortedGraphsList)
 	return (sortedGraphsList, lookupTable)
 
+
+#
+# write Embedded_Functions for 0qp
+#
 def write0qpFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
@@ -203,7 +220,10 @@ def write0qpFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable
 
 	outFile.write("\t#endif\n\n")
 	
-
+	
+#
+# write Embedded_Functions for 1qp
+#
 def writeKFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
 	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
@@ -231,6 +251,9 @@ def writeKFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
 	outFile.write("\t\t}\n")
 	outFile.write("\t#endif\n\n")
 	
+#
+# main write function 
+#
 def writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTable):
 	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
 	outKFile = open("Embedded_Functions_K.hpp", "w")
@@ -259,9 +282,16 @@ def writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTa
 																			 #MAIN PROGRAM#
 																			 ##############
 #==================================================================================================#
+
+#
+# usage of command line
+#
 def usage():
 	print("Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
 
+#
+# main function handles command line options and then iterates over all orders to process
+#
 def main(argv):
 	pathToGraphsList = pathToGraphContributions = ""
 	maxOrder = 0
