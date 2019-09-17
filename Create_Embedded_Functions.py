@@ -14,6 +14,19 @@ def listdir_nohidden(path):
             retList.append(f)
     return retList
 
+def convertToFloat(fracStr):
+    try:
+        return float(fracStr)
+    except ValueError:
+        num, denom = fracStr.split('/')
+        try:
+            leading, num = num.split(' ')
+            whole = float(leading)
+        except ValueError:
+            whole = 0
+        frac = float(num) / float(denom)
+        return whole - frac if whole < 0 else whole + frac
+
 def isComment(string):
 	return (string.startswith('#') or string.startswith("\n"))
 
@@ -32,13 +45,54 @@ def convert(string, lookupTable):
 	string = string.lstrip("+")
 	if string[0] == "-":
 		string[0] = "-1*"
-	string = string.replace("(", "std::complex(")
+		
+	# substitute fractions with float numbers #
+		
+	second = 0
+	revString = reverse(string)
 	
-	#substitute powers
+	while True:
+		# search remaining string
+		revString = revString[second:]
+		# find a closing bracket
+		first = revString.find(")")
+		
+		if first == -1:
+			break
+		# substitute imaginary part
+		
+		# find a comma to extract real number
+		second = revString[first:].find(",") + len(revString[:first])
+		
+		# get string number
+		strNumber = reverse(revString[first+1:second])
+		# calculate index in actual string
+		index = len(revString) - second
+		# substitute with floating point number
+		string = string[:index] + str(convertToFloat(strNumber)) + string[index+len(strNumber):]
+
+		# substitute real part
+		
+		first = second
+		# find an opening bracket
+		second = revString[first:].find("(") + len(revString[:first])
+		# get string number 
+		strNumber = reverse(revString[first+1:second])
+		# calculate index in actual string
+		index = len(revString) - second
+		# substitute with floating point number
+		string = string[:index] + str(convertToFloat(strNumber)) + string[index+len(strNumber):]
+		
+	# substitute prefactor brackets with std::complex #
+	
+	string = string.replace("(", "std::complex(")
+
+	# substitute powers #
 	
 	# reverse string to start search from behind
 	revString = reverse(string)
 	second = 0
+	
 	while True:	
 		# search remaining string
 		revString = revString[second:]
@@ -58,28 +112,13 @@ def convert(string, lookupTable):
 			# do substitution in actual string
 			index = len(revString) - second
 			string = string[:index-1] + replacement + string[index+1+len(base):]
-			
+	
+	# substitute bonds variables with power law # 
+	
 	for bond in lookupTable:
 		string = string.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[1]) + ", s" + str(bond[2]) + ")")
 	
-	# TODO: optimize, i.e. not necessary to iterate over every power
-	#for o in range(currOrder*6): #6 color bonds per white bond
-	#	base = findBetween(string, "^", "*" + str(o))
-	#	#print(string)
-	#	if base is not None:
-	#		print(base)
-		#base = re.search('\*(.*)\^' + str(o), string)
-		#if base is not None:
-		#	print(re.sub("\*.*\^" + str(o), "*pow(" + base.group(1) + ", " + str(o) + ")", string))
 		
-	#string result.group(1)
-
-	#for i in range(currOrder):
-	#	for j in range(currOrder):
-
-
-	#string.replace("h" + str(i*currOrder + j), "fast_pow(s" + )
-	
 	return string
 	
 def readFromFile(name):
@@ -196,6 +235,8 @@ def writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTa
 	out0qpFile = open("Embedded_Functions_0qp.hpp", "w")
 	outKFile = open("Embedded_Functions_K.hpp", "w")
 
+	out0qpFile.write("#include <complex>\n\n")
+
 	out0qpFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
 	outKFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
 	
@@ -241,7 +282,7 @@ def main(argv):
 			found_c = True
 		elif opt in ("-o", "--maxOrder"):
 			maxOrder = int(arg)	
-			found_c = True
+			found_o = True
 	
 	if not found_l:
 		print("Path to graphslist required")
@@ -262,25 +303,4 @@ def main(argv):
 		writeToFiles(sortedGraphsList, pathToGraphContributions, currOrder, lookupTable)	
 
 if __name__ == "__main__":
-  main(sys.argv[1:])
-  print("test")
-
-#pathToGraphsList = sys.argv[1] 
-#pathToGraphContributions = sys.argv[2]
-#maxOrder = int(sys.argv[3])
-
-
-
-#result1 = re.search('\*(.*)\^', s)
-#print(result1.group(1))
-
-#a = r''' Example * this is a very annoying string
-#that takes up multiple lines
-#and h@s a// kind{s} of stupid symbols in it
-#^2 String'''	
-#result = re.search('\*(.*)\^2', a, flags=re.DOTALL)
-#print(result.group(1))
-#print(re.sub('\*.*\^', "Pow(" + result.group(1) + ")", a, flags=re.DOTALL))
-
-
-	
+  main(sys.argv[1:])	
