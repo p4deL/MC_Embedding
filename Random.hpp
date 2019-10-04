@@ -45,7 +45,7 @@ long int random_int(long int min_included, long int max_included, rng_t &rng)
 */
 pos random_pos(long int min_included, long int max_included, rng_t &rng)
 {
-    return {{ random_int(min_included, max_included, rng), random_int(min_included, max_included, rng) }};
+    return {{ random_int(min_included, max_included, rng) }};
 }
 
 /**
@@ -91,5 +91,5 @@ coord_t random_zeta_double_sided(rng_t &rng)
 */
 pos random_rift(rng_t &rng)
 {
-    return {{ random_zeta_double_sided( rng ), random_zeta_double_sided( rng ) }};
+    return {{ random_zeta_double_sided( rng ) }};
 }

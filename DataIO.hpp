@@ -87,29 +87,19 @@ std::string get_output_filename( unsigned int sd)
   std::string cyl = "";
 
   #ifdef GS
-              ss << "TFIM_lr_2d_square" << cyl << "__MC__0qp__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+              ss << "TFIM_lr_1d_square" << cyl << "__MC__0qp__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
   #else
 
-    #ifdef KX
-      #if KX == 0 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__k0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 993
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky-Pi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 0 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx0_kyPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-2.09__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9913
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-1.05__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 43 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx4.19_ky-2.09__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+    #ifdef K
+      #if K == 0
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__k0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      #elif K == 12
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__k1.57__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      #elif K == 3 
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__kPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #endif
     #else
-      ss << "TFIM_lr_2d_square" << cyl << "__MC__kx" << kx << "_ky" << ky << "__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "TFIM_lr_1d_square" << cyl << "__MC__k" << k << "__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
     #endif
   #endif
   return ss.str();
@@ -124,28 +114,18 @@ std::string get_steps_output_filename( unsigned int sd)
   std::string cyl = "";
 
   #ifdef GS
-      ss << "TFIM_lr_2d_square" << cyl << "__MC__0qp__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "TFIM_lr_1d_square" << cyl << "__MC__0qp__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
   #else
-    #ifdef KX
-      #if KX == 0 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__k0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 993
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky-Pi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 0 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx0_kyPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-2.09__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9913
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-1.05__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 43 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx4.19_ky-2.09__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+    #ifdef K
+      #if K == 0 
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__k0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      #elif K == 12
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__k1.57__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      #elif K == 3         
+      ss << "TFIM_lr_1d_square" << cyl << "__MC__kPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #endif
     #else
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx" << kx << "_ky" << ky << "__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d_square" << cyl << "__MC__k" << k << "__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
     #endif
   #endif
 

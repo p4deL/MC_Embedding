@@ -4,31 +4,10 @@ SHARED_SOURCES = Lookup/Num_Weight_Adjustment_Steps.hpp Lookup/Embedded_Function
 CXX = clang++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test00N2_1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=2 -D PCUTORDER=2 -o MC_2d_square_kx0_ky0__O2_N2_1 Main.cpp
-	./MC_2d_square_kx0_ky0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-test00N2_2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=2 -D PCUTORDER=2 -o MC_2d_square_kx0_ky0__O2_N2_2 Main.cpp
-	./MC_2d_square_kx0_ky0__O2_N2_2 -dseed 1 -prift 0.3 -alpha 10 -rho 3.5 -target results/
-test00N3_1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kx0_ky0__O2_N3_1 Main.cpp
-	./MC_2d_square_kx0_ky0__O2_N3_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-test00N3_2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kx0_ky0__O2_N3_2 Main.cpp
-	./MC_2d_square_kx0_ky0__O2_N3_2 -dseed 1 -prift 0.3 -alpha 10 -rho 3.5 -target results/
+test0:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_square_k0__O2_N2_1 Main.cpp
+	./MC_1d_square_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
 
-testPiPiN2_1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=2 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N2_1 Main.cpp
-	./MC_2d_square_kxPi_kyPi__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-testPiPiN2_2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=2 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N2_2 Main.cpp
-	./MC_2d_square_kxPi_kyPi__O2_N2_2 -dseed 1 -prift 0.3 -alpha 10 -rho 3.5 -target results/
-testPiPiN3_1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N3_1 Main.cpp
-	./MC_2d_square_kxPi_kyPi__O2_N3_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-testPiPiN3_2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N3_2 Main.cpp
-	./MC_2d_square_kxPi_kyPi__O2_N3_2 -dseed 1 -prift 0.3 -alpha 10 -rho 3.5 -target results/	
 
 testPiPi:
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N2 Main.cpp

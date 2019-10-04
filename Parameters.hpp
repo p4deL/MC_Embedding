@@ -1,6 +1,6 @@
 #include <array>
 
-const int DIM = 2;
+const int DIM = 1;
 const int NMAX = 20;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
@@ -39,25 +39,7 @@ bool gammaSet = false;
 
 #ifndef KX
 	double kx;
-  bool kxSet = false, kySet = false;
-	#ifdef KY
-	#error Setting only KY is not supported atm
-	#else
-		double ky;
-		bool kSet = false;
-	#endif
+  bool kSet = false;
+#else
+	bool kSet = true;	
 #endif
-
-#ifndef KY
-#ifdef KX
-#error Setting only KX is not supported atm
-#endif
-#endif
-
-#ifdef KX
-  #ifdef KY
-  bool kxSet = true, kySet = true;
-  #endif
-#endif
-
-

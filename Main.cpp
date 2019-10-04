@@ -26,16 +26,10 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 	    gammaSet = true;
 		}
 
-		if(strstr(argfield[i], "-kx")) 
+		if(strstr(argfield[i], "-k")) 
 		{
-	    kx = atof(argfield[i+1]);
-	    kxSet = true;
-		}
-
-		if(strstr(argfield[i], "-ky")) 
-		{
-	    ky = atof(argfield[i+1]);
-	    kySet = true;
+	    k = atof(argfield[i+1]);
+	    kSet = true;
 		}
 
 		if(strstr(argfield[i], "-N")) 
@@ -99,9 +93,9 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 	}
 
 	#ifndef GS
-		  if ( !kxSet || !kySet )
+		  if ( !kSet )
 		  {
-		      std::cerr << "ERROR: Set a value for kx and ky!\n";
+		      std::cerr << "ERROR: Set a value for k!\n";
 		      std::abort();
 		  }
 	#endif
@@ -138,25 +132,16 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 	  std::cerr << "# Using GAMMA=" << GAMMA << std::endl;
 	}
 
-	#ifndef KX
+	#ifndef K
 		#ifndef GS
-		    if(!kxSet) 
+		    if(!kSet) 
 		    {
-		        std::cerr << "Set value for kx!" << std::endl;
+		        std::cerr << "Set value for k!" << std::endl;
 		        exit(1);
 		    }
 		#endif
 	#endif
 
-	#ifndef KY
-		#ifndef GS
-		    if(!kySet) 
-		    {
-		        std::cerr << "Set value for ky!" << std::endl;
-		        exit(1);
-		    }
-		#endif
-	#endif
 }
 
 /**
@@ -180,12 +165,12 @@ int main(int argc, const char* argv[])
   output_file << std::setprecision( std::numeric_limits< double >::max_digits10 );
   std::cout.precision ( std::numeric_limits< double >::max_digits10 );
 
-  std::cout << "# K = ( " << kx << ", " << ky << " )" << std::endl;
+  std::cout << "# K = " << k << std::endl;
   std::cout << "# N=" << N << ", O=" << ORDER << std::endl;
 
   // initialize somehow
 	for ( int j = 0 ; j != N; ++j )
-	  curr_state[j] =  {{ j, 0 }};
+	  curr_state[j] =  {{ j }};
 	
 	bool prev_calc_avail = check_and_load_previous_calculations();
 
@@ -195,7 +180,7 @@ int main(int argc, const char* argv[])
 		
 	  // reset site positions
 	  for(int j = 0 ; j != N; ++j)
-  		curr_state[j] =  {{ j, 0 }};
+  		curr_state[j] =  {{ j }};
 
 	  rng_data.seed(data_run_seed);
 

@@ -3,43 +3,39 @@
 
 // ===== pos =============================
 /** Adding two positions */
-pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0], lhs[1]+rhs[1]}}; }
+pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0]}}; }
 /** Subtracting two positions */
-pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0], lhs[1]-rhs[1]}}; }
+pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0]}}; }
 /** Tensor product of two positions */
-pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0], lhs*rhs[0]}};}
+pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0]}};}
 /** Compound add assignment of two positions */
-void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; lhs[1] += rhs[1]; }
+void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; }
 /** Compound subtract assignment of two positions */
-void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; lhs[1] -= rhs[1]; }
+void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; }
 /** equal operator of two positions */
-bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0] && lhs[1] == rhs[1]; }
+bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0]; }
 /** dot product of two positions */
-coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0] + lhs[1]*rhs[1]; }
+coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0]; }
 /** squarde distance between two positions */
 double squared_distance(const pos& lhs, const pos& rhs)
 {
 	pos diff = rhs-lhs;
 	double d1 = static_cast<double>(diff[0]);
-	double d2 = static_cast<double>(diff[1]);
-	
-	return ( d1*d1 + d2*d2 );
+		
+	return d1*d1;
 }
 
 #include "Random.hpp" // FIXME find better solution...
 /** add two positions safely within 128 bit*/
 void safe_add_128(pos& lhs, const pos& rhs)
 {
-    if ( static_cast<double>(lhs[0]) + rhs[0] > INT128_MAX
-        || static_cast<double>(lhs[1]) + rhs[1] > INT128_MAX
-        || static_cast<double>(lhs[0]) + rhs[0] < INT128_MIN
-        || static_cast<double>(lhs[1]) + rhs[1] < INT128_MIN )
+    if( static_cast<double>(lhs[0]) + rhs[0] > INT128_MAX
+        || static_cast<double>(lhs[0]) + rhs[0] < INT128_MIN)
     {
         throw OverflowError();
     }
 
     lhs[0] += rhs[0];
-    lhs[1] += rhs[1];
 }
 
 // ===== State ===============
@@ -62,16 +58,14 @@ void re_center(State &state)
 {
   // Using double to prevent overflow in the sum
   double center_x = 0;
-  double center_y = 0;
 
   // calculate center of mass
   for(int i = 0; i != N; ++i)
   {
     center_x += state[i][0];
-    center_y += state[i][1];
   }
 
-  pos center = {{ static_cast<coord_t>(center_x/N), static_cast<coord_t>(center_y/N) }};
+  pos center = {{ static_cast<coord_t>(center_x/N) }};
   
   for(int i = 0; i != N; ++i)
   {
