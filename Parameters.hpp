@@ -21,7 +21,7 @@ double weight_param = 1.;
 const uint64_t re_center_stepsize = 1000;
 
 time_t lastSavedTime;
-double printTimeInterval = 300; // Approximate time in seconds between two prints
+double printTimeInterval = 30; // Approximate time in seconds between two prints
 
 double rift_probability = 0.3;
 unsigned int data_run_seed;
@@ -39,12 +39,12 @@ bool gammaSet = false;
 
 #ifndef KX
 	double kx;
-    	bool kxSet = false, kySet = false;
+  bool kxSet = false, kySet = false;
 	#ifdef KY
 	#error Setting only KY is not supported atm
 	#else
-    		double ky;
-    		bool kSet = false;
+		double ky;
+		bool kSet = false;
 	#endif
 #endif
 
@@ -55,9 +55,9 @@ bool gammaSet = false;
 #endif
 
 #ifdef KX
-    #ifdef KY
-    bool kxSet = true, kySet = true;
-    #endif
+  #ifdef KY
+  bool kxSet = true, kySet = true;
+  #endif
 #endif
 
 

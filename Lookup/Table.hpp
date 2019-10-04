@@ -11,7 +11,7 @@ std::vector<double> tab_ref_value(2*tab_base+1);
 /** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
 double slow_pow(const pos &s1, const pos &s2)
 {
-	return std::pow (squared_distance (s1, s2), -ALPHA/2.0);
+	return std::pow(squared_distance (s1, s2), -ALPHA/2.0);
 }
 
 /** Looks up power of the distance \f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) in table */
@@ -38,6 +38,13 @@ double fast_pow_ref(coord_t diff)
 		return tab_ref_value[diff];
 	return slow_pow_ref (diff);
 }
+
+// ===== multiples =========================
+bool is_even( const __int128_t& num ) { return !(num - 2*(num/2)); }
+bool is_multiple_of_three( const __int128_t& num ) { return !(num - 3*(num/3)); }
+bool is_multiple_of_six( const __int128_t& num ) { return !(num - 6*(num/6)); }
+bool is_even( const int& num ) { return num%2 == 0; }
+bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0] + p[1]*p[1]); }
 
 //===== cosine ===========================
 /**
@@ -185,8 +192,8 @@ void tab_init ()
     tab_ref_value[tab_base+pos_x] = slow_pow_ref ( tab_base + pos_x );
     for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y)
     {
-      tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow ( {{ pos_x, pos_y }}, {{ .0, .0 }} );
-      tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k ( {{ pos_x, pos_y }} );
+      tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow( {{ pos_x, pos_y }}, {{ 0, 0 }} );
+      tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k( {{ pos_x, pos_y }} );
     }
   }
 }

@@ -19,7 +19,8 @@ bool metropolis_rejects(double p_accept, rng_t &rng)
 void one_shift_move(rng_t &rng, int which_to_move)
 {
 	pos old_position = curr_state[which_to_move];
-	curr_state[which_to_move] += random_pos(-N, N, rng);
+	pos shift = random_pos(-N, N, rng);
+	curr_state[which_to_move] = old_position + shift;
 	
 	Observables proposed_obs(curr_state);
 	
@@ -53,8 +54,9 @@ void one_rift_move(rng_t &rng, int which_to_move)
 	safe_add_128(proposed_state[which_to_move], diff);
 	Observables proposed_obs(proposed_state);
 	
-	double p_accept = ( (1. + abs(proposed_rift[0]))*(1. + abs(proposed_rift[1])) ) /
-		( (1. + abs(curr_rift[0]))*(1. + abs(curr_rift[1])) );
+	double p_accept = proposed_obs.weight() / curr_obs.weight() * pow( ( (1. + abs(proposed_rift[0]))*(1. + abs(proposed_rift[1])) ) /
+		( (1. + abs(curr_rift[0]))*(1. + abs(curr_rift[1])) ), GAMMA);
+	
 	if(!metropolis_rejects(p_accept, rng))
 	{
 		curr_state = proposed_state;
@@ -91,6 +93,7 @@ void MC_run()
 	// do num_steps many moves
 	for( ; step != num_steps || infinite_run; ++step)
 	{
+		
 		// do MC move and update stat estimates (\f$ref.sum = \langle \frac{f_0}{\pi} \rangle \f$ and \f$ target.sum = \langle \frac{f}{\pi} \rangle \f$, ...)
 		one_move(rng_data);
 		total_est_ref += curr_obs.reference / curr_obs.weight();

@@ -3,41 +3,43 @@
 
 // ===== pos =============================
 /** Adding two positions */
-pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0], lhs[1]+rhs[2]}}; }
+pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0], lhs[1]+rhs[1]}}; }
 /** Subtracting two positions */
-pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0], lhs[1]-rhs[2]}}; }
+pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0], lhs[1]-rhs[1]}}; }
 /** Tensor product of two positions */
 pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0], lhs*rhs[0]}};}
 /** Compound add assignment of two positions */
 void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; lhs[1] += rhs[1]; }
 /** Compound subtract assignment of two positions */
 void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; lhs[1] -= rhs[1]; }
+/** equal operator of two positions */
+bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0] && lhs[1] == rhs[1]; }
 /** dot product of two positions */
 coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0] + lhs[1]*rhs[1]; }
 /** squarde distance between two positions */
 double squared_distance(const pos& lhs, const pos& rhs)
 {
 	pos diff = rhs-lhs;
-	d1 = static_cast<double>(diff[0]);
-	d2 = static_cast<double(diff[1]);
+	double d1 = static_cast<double>(diff[0]);
+	double d2 = static_cast<double>(diff[1]);
 	
 	return ( d1*d1 + d2*d2 );
 }
 
 #include "Random.hpp" // FIXME find better solution...
 /** add two positions safely within 128 bit*/
-void safe_add_128(pos& p, const pos& p2)
+void safe_add_128(pos& lhs, const pos& rhs)
 {
-    if ( static_cast<double>(p[0]) + p2[0] > INT128_MAX
-        || static_cast<double>(p[1]) + p2[1] > INT128_MAX
-        || static_cast<double>(p[0]) + p2[0] < INT128_MIN
-        || static_cast<double>(p[1]) + p2[1] < INT128_MIN )
+    if ( static_cast<double>(lhs[0]) + rhs[0] > INT128_MAX
+        || static_cast<double>(lhs[1]) + rhs[1] > INT128_MAX
+        || static_cast<double>(lhs[0]) + rhs[0] < INT128_MIN
+        || static_cast<double>(lhs[1]) + rhs[1] < INT128_MIN )
     {
         throw OverflowError();
     }
 
-    p[0] += p2[0];
-    p[1] += p2[1];
+    lhs[0] += rhs[0];
+    lhs[1] += rhs[1];
 }
 
 // ===== State ===============
@@ -127,6 +129,7 @@ struct Observables
 	{
 		reference = 1.;
 		
+		// hard core constraint -> ignore these contributions
 		if(isOverlapping(state))
 			target = 0.;
 		else

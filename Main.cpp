@@ -171,7 +171,7 @@ int main(int argc, const char* argv[])
 	
 	init_output_filename( data_run_seed );
   init_steps_output_filename( data_run_seed );
-  tab_init (); // init lookup table for powers
+  tab_init(); // init lookup table for powers
 
   // Calculate some constants
   norm_doublesided_zeta = 1/(2*zeta(GAMMA)-1);// Normierung der Wsk. verteilung
@@ -186,14 +186,13 @@ int main(int argc, const char* argv[])
   // initialize somehow
 	for ( int j = 0 ; j != N; ++j )
 	  curr_state[j] =  {{ j, 0 }};
-	std::cout << "# System positions initialized to: \n# ";
-
+	
 	bool prev_calc_avail = check_and_load_previous_calculations();
 
 	if(!prev_calc_avail)
 	{
-	  determine_weight_constant(num_weight_adjusting_steps);
-
+		determine_weight_constant(num_weight_adjusting_steps);
+		
 	  // reset site positions
 	  for(int j = 0 ; j != N; ++j)
   		curr_state[j] =  {{ j, 0 }};
@@ -206,7 +205,7 @@ int main(int argc, const char* argv[])
 	}
 
 	std::cout << "# System positions initialized to: \n# ";
-	for ( int j = 0 ; j != N; ++j )
+	for(int j = 0 ; j != N; ++j)
   	std::cout << curr_state[j] << " ";
 	std::cout << std::endl << std::endl;
 
