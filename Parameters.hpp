@@ -37,8 +37,8 @@ bool alphaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
 
-#ifndef KX
-	double kx;
+#ifndef K
+	double k;
   bool kSet = false;
 #else
 	bool kSet = true;	
