@@ -46,6 +46,36 @@ bool is_multiple_of_six( const __int128_t& num ) { return !(num - 6*(num/6)); }
 bool is_even( const int& num ) { return num%2 == 0; }
 bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0]); }
 
+//===== cosine parameter =================
+#if defined Beta
+	#if Beta == 0
+		#define Cos(b) 1
+	
+	#elif Beta == 14
+		#define Cos(b) 0.70710678118654757
+	
+	#elif Beta == 13
+		#define Cos(b) 0.5
+	
+	#elif Beta == 12
+		#define Cos(b) 0
+	
+	#elif Beta == 23
+		#define Cos(b) -0.5
+	
+	#elif Beta == 34
+		#define Cos(b) -0.70710678118654746
+	
+	#elif Beta == 1
+		#define Cos(b) -1 
+
+	#else
+		#define Cos(b) cos(Beta)
+	#endif
+#else
+	#error Beta is not specified
+#endif
+
 //===== cosine ===========================
 /**
 	Lookup tables for Cosine	
@@ -72,7 +102,7 @@ bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0]); }
         return -1;
     }
     
-    inline int slow_cos_k ( const pos& p ) { return cos_k( p ); }
+    inline int slow_cos_k( const pos& p ) { return cos_k( p ); }
     
   #elif K == 12
     #warning Compiling code for k=1/2 PI
@@ -90,13 +120,13 @@ bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0]); }
         return 0;
     }
     
-    inline int slow_cos_k ( const pos& p ) { return cos_k( p ); }
+    inline int slow_cos_k( const pos& p ) { return cos_k( p ); }
    
    #endif
 
 #else
 
-  inline double slow_cos_k( const pos& p ) { return cos ( k*p[0] ); }
+  inline double slow_cos_k( const pos& p ) { return cos( k*p[0] ); }
 
   inline double cos_k( const pos& diff )
   {

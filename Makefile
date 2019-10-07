@@ -5,8 +5,8 @@ CXX = clang++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
 test0:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_square_k0__O2_N2_1 Main.cpp
-	./MC_1d_square_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D Beta=12 -D K=0 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_k0__O2_N2_1 Main.cpp
+	./MC_1d_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
 
 
 testPiPi:
@@ -122,29 +122,6 @@ triafscreened:
 		done;\
 	done
 
-43pim23pi:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.43PIm23PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-
-23pim13pi:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.23PIm13PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-
-general:
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
