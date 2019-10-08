@@ -164,7 +164,7 @@ def readFromFile(name):
 ###
 # reads in graphs list
 ###
-def makeGraphNameList(pathToGraphsList, currOrder):
+def makeGraphList(pathToGraphsList, currOrder):
 	# read graph names and init list with read names
 	with open(pathToGraphsList + "/_0_graphsList_order" + str(currOrder) + ".cfg", "r") as file:
 		graphNamesList = file.readlines()
@@ -172,16 +172,18 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 
 	# Make sorted list with pairs of number of vertices and list of graph names,
 	# for example:
-	# [[2, ['pcut_LatticeModel_order1_graph_1']]]
-	# [[2, ['pcut_LatticeModel_order2_graph_1']], [3, ['pcut_LatticeModel_order2_graph_6']]]
+	# [[2, ['pcut_LatticeModel_order1_graph_1', symmetryNumber, nExtraInfo, lookupTable]]]
+	# [[2, ['pcut_LatticeModel_order2_graph_1', symmetryNumber, nExtraInfo, lookupTable]], 
+	#		[3, ['pcut_LatticeModel_order2_graph_6', symmetryNumber, nExtraInfo, lookupTable]]]
 
 	# init with number of vertices
-	sortedGraphsList = [[x, []] for x in range(2, currOrder + 2)]
-
+	sortedGraphList = [[x, []] for x in range(2, currOrder + 2)]
+	
 	# iterate over graph names
 	for graphName in graphNamesList:
+		
 		symmetryNumber, nVertices, nExtraInfo, lookupTable = readFromFile(pathToGraphsList + "/" + graphName)
-
+	
 		# extract graph number
 		graphNumber = graphName
 		for o in range(1, currOrder + 1):
@@ -189,27 +191,31 @@ def makeGraphNameList(pathToGraphsList, currOrder):
 
 		# append pair to sorted list
 		baseName = "pcut_LatticeModel_order" + str(currOrder) + "_graph"
-		sortedGraphsList[nVertices - 2][1].append(baseName + graphNumber)
+		
+		sortedGraphList[nVertices - 2][1].append([baseName + graphNumber, symmetryNumber, nExtraInfo, lookupTable])
 
-	# print(sortedGraphsList)
-	return (sortedGraphsList, lookupTable)
+
+	return sortedGraphList
 
 
 ###
 # write Embedded_Functions for 0qp
 ###
-def write0qpFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable):
-	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
+def write0qpFile(outFile, pathToGraphContributions, graphList, nVertices, currOrder):
+	outFile.write("\t#if NSITES == " + str(nVertices) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
 	outFile.write("\t\t\tdouble ret = 0;\n")
 
 	# init site positions
-	for n in range(pair[0]):
+	for n in range(nVertices):
 		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iteratoe over graph names and load 0QP contribution of graph
-	for graphName in pair[1]:
+	for graph in graphList:
+		graphName = graph[0]
+		lookupTable = graph[3]
+			
 		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName
 							+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
@@ -225,20 +231,23 @@ def write0qpFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable
 ###
 # write Embedded_Functions for 1qp
 ###
-def writeKFile(outFile, pathToGraphContributions, pair, currOrder, lookupTable, kEqual0=False):
-	outFile.write("\t#if NSITES == " + str(pair[0]) + "\n")
+def writeKFile(outFile, pathToGraphContributions, graphList, nVertices, currOrder, kEqual0=False):
+	outFile.write("\t#if NSITES == " + str(nVertices) + "\n")
 	outFile.write("\t\tdouble f ( const State &state ) \n")
 	outFile.write("\t\t{\n")
 	outFile.write("\t\t\tdouble ret = 0;\n")
 
 	# init site positions
-	for n in range(pair[0]):
+	for n in range(nVertices):
 		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load contribution of graph
-	for graphName in pair[1]:
-		for i in range(pair[0]):
-			for j in range(i, pair[0]):
+	for graph in graphList:
+		graphName = graph[0]
+		lookupTable = graph[3]
+		
+		for i in range(nVertices):
+			for j in range(i, nVertices):
 				with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName
 									+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
 					contribution = file.read().replace("\n", "")
@@ -317,8 +326,7 @@ def main(argv):
 
 	for currOrder in range(1, maxOrder + 1):
 
-		sortedGraphsList, lookupTable = makeGraphNameList(pathToGraphsList, currOrder)
-
+		sortedGraphList = makeGraphList(pathToGraphsList, currOrder)
 		# out0qpFile.write("#include <complex>\n\n")
 
 		out0qpFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
@@ -326,15 +334,14 @@ def main(argv):
 		outK0File.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
 
 		# iterate over pairs [nVertices, [graphName list]]
-		print(lookupTable)
-		print(sortedGraphsList)
-		for pair in sortedGraphsList:
+		for (nVertices, graphList) in sortedGraphList:
+		
 			# 0-QP
-			write0qpFile(out0qpFile, pathToGraphContributions, pair, currOrder, lookupTable)
+			write0qpFile(out0qpFile, pathToGraphContributions, graphList, nVertices, currOrder)
 			# k != 0
-			writeKFile(outKFile, pathToGraphContributions, pair, currOrder, lookupTable)
+			writeKFile(outKFile, pathToGraphContributions, graphList, nVertices, currOrder)
 			# k = 0
-			writeKFile(outK0File, pathToGraphContributions, pair, currOrder, lookupTable, True)
+			writeKFile(outK0File, pathToGraphContributions, graphList, nVertices, currOrder, True)
 
 		out0qpFile.write("#endif\n\n\n")
 		outKFile.write("#endif\n\n\n")

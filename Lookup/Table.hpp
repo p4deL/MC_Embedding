@@ -74,6 +74,7 @@ bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0] + p[1]*p[1]); }
     
     inline int slow_cos_k ( const pos& p ) { return cos_k( p ); }
     
+    
   #elif KX == 3 && KY == 993
     #warning Compiling code for k=(PI,-PI)
 
