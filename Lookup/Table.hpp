@@ -49,28 +49,28 @@ bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0]); }
 //===== cosine parameter =================
 #if defined Beta
 	#if Beta == 0
-		#define Cos(b) 1
+		#define cos(b) 1
 	
 	#elif Beta == 14
-		#define Cos(b) 0.70710678118654757
+		#define cos(b) 0.70710678118654757
 	
 	#elif Beta == 13
-		#define Cos(b) 0.5
+		#define cos(b) 0.5
 	
 	#elif Beta == 12
-		#define Cos(b) 0
+		#define cos(b) 0
 	
 	#elif Beta == 23
-		#define Cos(b) -0.5
+		#define cos(b) -0.5
 	
 	#elif Beta == 34
-		#define Cos(b) -0.70710678118654746
+		#define cos(b) -0.70710678118654746
 	
 	#elif Beta == 1
-		#define Cos(b) -1 
-
+		#define cos(b) -1 
+		
 	#else
-		#define Cos(b) cos(Beta)
+		#define cos(b) cos(Beta)
 	#endif
 #else
 	#error Beta is not specified

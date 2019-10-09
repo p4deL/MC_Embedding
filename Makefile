@@ -4,31 +4,9 @@ SHARED_SOURCES = Lookup/Num_Weight_Adjustment_Steps.hpp Lookup/Embedded_Function
 CXX = clang++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test0:
+test:
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D Beta=12 -D K=0 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_k0__O2_N2_1 Main.cpp
 	./MC_1d_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-
-
-testPiPi:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kxPi_kyPi__O2_N2 Main.cpp
-	./MC_2d_square_kxPi_kyPi__O2_N2 -dseed 1 -prift 0.3 -alpha 10 -target results/
-		
-firstordergen:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=2 -D PCUTORDER=1 -o MC_2d_triangular_kgen__O1_N2 Main.cpp
-	./MC_2d_triangular_kgen__O1_N2 -dseed 1 -prift 0.3 -kx 2.0944 -ky -2.0944 -alpha 10 -target results/
-
-firstorderaf:
-	g++ -std=c++11 -static -g -Wall -Wextra -O0 -DNDEBUG -D KX=23 -D KY=9923 -D NSITES=2 -D PCUTORDER=1 -o MC_2d_triangular_kx23Pi_ky-23Pi__O1_N2 Main.cpp
-	./MC_2d_triangular_kx23Pi_ky-23Pi__O1_N2 -dseed 1 -prift 0.3 -alpha 10 -target results/
-
-test:
-	rm -f detailed.out debug.out results/*
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=2 -D PCUTORDER=2 -D K=3 -o MC_2d_triangular Main.cpp
-	#./MC_2d_triangular -dseed 1 -prift 0.3 -alpha 4 -target results/
-generaltest:
-	rm -f detailed.out debug.out results/*
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=2 -D PCUTORDER=2 -o MC_2d_triangular Main.cpp
-	#./MC_2d_triangular -dseed 1 -prift 0.3 -alpha 4 -target results/
 	
 doc :
 	doxygen MCEmbedding.dox
@@ -38,144 +16,53 @@ gs:
 		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
 				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 ] ; then \
-					make MC2D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+					make MC1D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 				fi \
 			fi \
 		done;\
 	done
 
 pi:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
+	for ORDER in 1 2 3 4 5 6 7; do \
+		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-					make MC2D.PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+					make MC1D.PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 				fi \
 		    fi \
 		done;\
 	done
 
-pimpi:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.PIMPI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-
 zero:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
+	for ORDER in 1 2 3 4 5 6 7; do \
+		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+		         	make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 		         fi \
 		    fi \
 		done;\
 	done
 
-zeropi:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.0PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
 
-pizero:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.PI0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-
-# triangular lattice antiferro gap
-triaf:
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.23PIm23PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-# triangular lattice antiferro gap
-triafscreened:
-	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.23PIm23PI.AFSCREENED.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
-
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				if [ $$(( $${ORDER}%2 )) -eq 0 -o $${NSITES} -gt 2 -o $${ORDER} -eq 1 ] ; then \
-		         	make MC2D.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-		         fi \
-		    fi \
-		done;\
-	done
 
 all:
-	make general
+	make gs
 	make zero
-	make triaf
 	make pi
-	make pimpi
-	make 43pim23pi
-	make 23pim13pi
-	make zeropi
-	make pizero
 
-MC2D.E0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D GS -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_0qp__O$(ORDER)_N$(NSITES)
+MC1D.E0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D GS -D Beta=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_0qp__O$(ORDER)_N$(NSITES)
 
 
-MC2D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=3 -D KY=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kPi__O$(ORDER)_N$(NSITES)
+MC1D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D K=3 -D Beta=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kPi__O$(ORDER)_N$(NSITES)
 
-MC2D.PIMPI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=3 -D KY=993 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kxPi_ky-Pi__O$(ORDER)_N$(NSITES)
+MC1D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D K=0 -D Beta=0  -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_k0__O$(ORDER)_N$(NSITES)
 
-MC2D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_k0__O$(ORDER)_N$(NSITES)
-
-MC2D.0PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kx0_kyPi__O$(ORDER)_N$(NSITES)
-
-MC2D.PI0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=3 -D KY=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kxPi_ky0__O$(ORDER)_N$(NSITES)
-
-MC2D.23PIm13PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=23 -D KY=9913 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kx23Pi_ky-13Pi__O$(ORDER)_N$(NSITES)
-
-MC2D.23PIm23PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=23 -D KY=9923 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kx23Pi_ky-23Pi__O$(ORDER)_N$(NSITES)
-
-MC2D.23PIm23PI.AFSCREENED.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=23 -D KY=9923 -D ANTIFERRO_SCREENING -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kx23Pi_ky-23Pi__O$(ORDER)_N$(NSITES)
-
-MC2D.43PIm23PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D KX=43 -D KY=9923 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kx43Pi_ky-23Pi__O$(ORDER)_N$(NSITES)
-
-MC2D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_triangular_kgen__O$(ORDER)_N$(NSITES)
+MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D Beta=0  -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kgen__O$(ORDER)_N$(NSITES)
 
 clean:
 	rm -f MC_2d_triangular_k*_O*N*

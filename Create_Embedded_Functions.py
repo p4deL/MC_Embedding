@@ -100,6 +100,8 @@ def convert(string, lookupTable):
 	# substitute powers #
 
 	# reverse string to start search from behind
+	string = string.replace("Cos[b]", "cos(b)")
+	
 	revString = reverse(string)
 	second = 0
 
