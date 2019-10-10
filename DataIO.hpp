@@ -66,16 +66,16 @@ std::istream& operator>>( std::istream& src, __int128_t &value )
 /** outstream postions */
 std::ostream & operator<< (std::ostream &os, const pos &rhs) 
 { 
-	return os << " (" << rhs[0] << ", " << rhs[1] << ")"; 
+	return os << " (" << rhs[0] << ")"; 
 }
 
 // ===== State ===============
 /** outstream states */
 std::ostream &operator<< (std::ostream &os, const State &rhs)
 {
-  os << " (" << rhs[0][0] << "," << rhs[0][1] << ")";
+  os << " (" << rhs[0][0] << ")";
   for (int i = 1; i != N; ++i)
-  	os << " (" << rhs[i][0] << "," << rhs[i][1] << ")";
+  	os << " (" << rhs[i][0] << ")";
   return os;
 }
 
@@ -184,7 +184,7 @@ bool readData( std::string fullFileName )
 
     for (int site = 0; site < N; ++site)
     {
-      ss >> curr_state[site][0] >> curr_state[site][1];
+      ss >> curr_state[site][0];
     }
     ss >> rng_data;
         
@@ -272,7 +272,7 @@ void writeCurrentStatusToFile()
   output_file << "# Positions of the sites" << std::endl;
 
   for (int site = 0; site < N; ++site)
-    output_file << curr_state[site][0] << " " << curr_state[site][1] << std::endl;
+    output_file << curr_state[site][0] << std::endl;
     
   output_file << std::endl; 
 
@@ -289,7 +289,7 @@ void writeCurrentStatusToFile()
 
   output_file << step << '\t' << estimate_target_integral( total_est_ref, total_est_target );        
   for ( int ii = 0; ii!=N; ii++ )
-    output_file << '\t' << curr_state[ii][0] << '\t' << curr_state[ii][1];
+    output_file << '\t' << curr_state[ii][0];
     
   output_file << std::endl;
 

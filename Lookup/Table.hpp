@@ -79,12 +79,11 @@ bool abs_is_even( const pos& p ) { return is_even(p[0]*p[0]); }
 //===== cosine ===========================
 /**
 	Lookup tables for Cosine	
-	KX, KY
+	K
 	3 means PI, 23 means 2/3 Pi
 	99 in front means a minus sign
 */
 #if defined K
-// #if defined(KX) && defined(KY) && !defined(CYLINDER)
   #if K == 0 
     double k = 0;
     inline int cos_k( const pos& p ) { (void) p; return 1; } // Suppress unused parameter warning

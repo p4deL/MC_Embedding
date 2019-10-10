@@ -54,8 +54,8 @@ void one_rift_move(rng_t &rng, int which_to_move)
 	safe_add_128(proposed_state[which_to_move], diff);
 	Observables proposed_obs(proposed_state);
 	
-	double p_accept = proposed_obs.weight() / curr_obs.weight() * pow( ( (1. + abs(proposed_rift[0]))*(1. + abs(proposed_rift[1])) ) /
-		( (1. + abs(curr_rift[0]))*(1. + abs(curr_rift[1])) ), GAMMA);
+	double p_accept = proposed_obs.weight() / curr_obs.weight() * pow( (1. + abs(proposed_rift[0])) /
+		(1. + abs(curr_rift[0])), GAMMA);
 	
 	if(!metropolis_rejects(p_accept, rng))
 	{
