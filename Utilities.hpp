@@ -35,7 +35,7 @@ void safe_add_128(pos& lhs, const pos& rhs)
         throw OverflowError();
     }
 
-    lhs[0] += rhs[0];
+    lhs += rhs;
 }
 
 // ===== State ===============
