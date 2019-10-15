@@ -33,9 +33,9 @@ double slow_pow_ref(coord_t diff) { return pow(1 + diff, -RHO); }
 /** Looks up power of the difference (\f$(1+\Delta)^{-\alpha} \f$) in table*/
 double fast_pow_ref(coord_t diff)
 {
-	if ( diff <= 2*tab_base )
+	if( diff <= 2*tab_base )
 		return tab_ref_value[diff];
-	return slow_pow_ref (diff);
+	return slow_pow_ref(diff);
 }
 
 // ===== multiples =========================
@@ -141,7 +141,7 @@ void tab_init ()
 {
   for (int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
   {
-    tab_ref_value[pos_x+tab_base] = slow_pow_ref ( tab_base + pos_x );
+    tab_ref_value[pos_x+tab_base] = slow_pow_ref( tab_base + pos_x );
     tab_value[pos_x+tab_base] = slow_pow( {{ pos_x }}, {{ 0 }} );
     tab_value_cosine[pos_x+tab_base] = slow_cos_k( {{ pos_x }} );
   }

@@ -90,6 +90,9 @@ void one_move(rng_t &rng)
 */
 void MC_run()
 {
+	
+	curr_obs.evaluate(curr_state);
+	
 	// do num_steps many moves
 	for( ; step != num_steps || infinite_run; ++step)
 	{
@@ -104,6 +107,7 @@ void MC_run()
     {
       // calculate CMS and recenter
       re_center(curr_state);
+
 
 			// save progress
       time_t now = time (NULL);

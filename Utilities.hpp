@@ -85,7 +85,7 @@ struct Stats
 	/** mean value is actual estimate */
 	double mean() const { return sum / num; }
 	/** standard deviation of estimate */
-	double stddev() const { double m = mean(); return std::sqrt(sum_sq/N - m*m); }
+	double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
 	
 	/** Compound add assignment: Increases Stats values by double value */
 	void operator+=(double x) { sum += x; sum_sq += x*x; num++;}
@@ -135,7 +135,7 @@ struct Observables
       for (int component = 0; component != DIM; ++component)
       {
       	coord_t dist = state[idx+1][component] - state[idx][component];
-      	reference *= fast_pow_ref ( abs( dist ) );
+      	reference *= fast_pow_ref( abs( dist ) );
       }
     }
 	}
