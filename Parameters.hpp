@@ -18,10 +18,10 @@ uint64_t step = 0;
 double weight_param = 1.;
 #include "Lookup/Num_Weight_Adjustment_Steps.hpp"
 // double num_weight_adjusting_steps =100000;
-const uint64_t re_center_stepsize = 1000;
+const uint64_t re_center_stepsize = 10000000;
 
 time_t lastSavedTime;
-double printTimeInterval = 30; // Approximate time in seconds between two prints
+double printTimeInterval = 3; // Approximate time in seconds between two prints
 
 double rift_probability = 0.3;
 unsigned int data_run_seed;

@@ -91,7 +91,7 @@ struct Stats
 	/** mean value is actual estimate */
 	double mean() const { return sum / num; }
 	/** standard deviation of estimate */
-	double stddev() const { double m = mean(); return std::sqrt(sum_sq/N - m*m); }
+	double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
 	
 	/** Compound add assignment: Increases Stats values by double value */
 	void operator+=(double x) { sum += x; sum_sq += x*x; num++;}

@@ -4,15 +4,18 @@ SHARED_SOURCES = Lookup/Num_Weight_Adjustment_Steps.hpp Lookup/Embedded_Function
 CXX = clang++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=4 -D PCUTORDER=5 -o MC_2d_square__k0__O5_N4 Main.cpp
-	./MC_2d_square__k0__O5_N4 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
-test2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=3 -D PCUTORDER=2 -o MC_square__kx3.1416_ky1.5708__O2_N3 Main.cpp
-	./MC_square__kx3.1416_ky1.5708__O2_N3 -dseed 1 -prift 0.3 -kx 3.1416 -ky 1.5708 -alpha 4 -rho 2 -target results/
-test3:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D NSITES=4 -D PCUTORDER=5 -o MC_2d_square__kx3.1416_ky1.5708__O5_N4 Main.cpp
-	./MC_2d_square__kx3.1416_ky1.5708__O5_N4 -dseed 1 -prift 0.3 -kx 3.1416 -ky 1.5708 -alpha 4 -rho 2 -target results/
+testO7N3:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=7 -o MC_2d_square__kPi__O7_N3 Main.cpp
+	./MC_2d_square__kPi__O7_N3 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
+testO7N4:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=4 -D PCUTORDER=7 -o MC_2d_square__kPi__O7_N4 Main.cpp
+	./MC_2d_square__kPi__O7_N4 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
+testO7N5:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=5 -D PCUTORDER=7 -o MC_2d_square__kPi__O7_N5 Main.cpp
+	./MC_2d_square__kPi__O7_N5 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
+testO7N8:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=8 -D PCUTORDER=7 -o MC_2d_square__kPi__O7_N8 Main.cpp
+	./MC_2d_square__kPi__O7_N8 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
 	
 test00N3_2:
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_square_kx0_ky0__O2_N3_2 Main.cpp

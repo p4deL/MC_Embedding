@@ -90,6 +90,8 @@ void one_move(rng_t &rng)
 */
 void MC_run()
 {
+	curr_obs.evaluate(curr_state);	
+	
 	// do num_steps many moves
 	for( ; step != num_steps || infinite_run; ++step)
 	{
