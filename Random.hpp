@@ -40,15 +40,6 @@ long int random_int(long int min_included, long int max_included, rng_t &rng)
 }
 
 /**
-	Unifrom integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$ for
-	each of the two coordinates.
-*/
-pos random_pos(long int min_included, long int max_included, rng_t &rng)
-{
-    return {{ random_int(min_included, max_included, rng) }};
-}
-
-/**
 	Get a random sign.
 */
 double random_sign(rng_t &rng)
@@ -56,7 +47,17 @@ double random_sign(rng_t &rng)
     return random_uniform(rng) < 0.5 ? -1. : 1.;
 }
 
-double norm_doublesided_zeta = -1; //1/(2*zeta(GAMMA)-1);
+/** \f$\zeta\f$-function */
+double zeta(double s) { return boost::math::zeta <double>(s); }
+
+double prob_zeta (double alpha, long int x)
+{
+    if (x <= 0)
+        return 0.;
+    else
+        return pow (x, -alpha) / zeta (alpha);
+}
+
 /**
 	Draw a zeta variate
 	\f[
@@ -65,31 +66,25 @@ double norm_doublesided_zeta = -1; //1/(2*zeta(GAMMA)-1);
 	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
 */
 // FIXME roughly a factor of 2 slower than Marsaglia
-coord_t random_zeta_double_sided(rng_t &rng)
+coord_t random_zeta(double alpha, rng_t &rng)
 {
   // see if we want to return 0
-  if (random_uniform (rng) < norm_doublesided_zeta )
-  	return 0;
-  // 1...infty:
+  if (random_uniform(rng) < zeta(alpha) )
+  	return 1;
+  // 2...infty:
   // simple rejection-sampling scheme
-
   for (;;)
   {
-    double x = pow (random_uniform (rng), -1 / (GAMMA-1));
+    double x = pow (1 - random_uniform(rng), -1 / (alpha-1));
     
-    if (x >= ULTRALONGINT_MAX_HALF )
-    	throw OverflowError ();
-    
-    coord_t ret = x + 1;
-    if (x * pow ( random_uniform (rng), -1 / GAMMA) > ret)
-      return random_sign( rng ) * (ret - 1);
+   if (x >= ULTRALONGINT_MAX_HALF)
+     throw OverflowError();
+
+   coord_t ret = x + 1;
+   if (x * pow (1 - random_uniform (rng), -1 / alpha) > ret)
+	   return ret;
   }
 }
 
-/**
-	Draw double sided \f$\zeta\f$-distribution for each coordinate
-*/
-pos random_rift(rng_t &rng)
-{
-    return {{ random_zeta_double_sided( rng ) }};
-}
+
+

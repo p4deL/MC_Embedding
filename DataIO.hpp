@@ -62,20 +62,12 @@ std::istream& operator>>( std::istream& src, __int128_t &value )
 	return src;
 }
 
-// ===== pos =================
-/** outstream postions */
-std::ostream & operator<< (std::ostream &os, const pos &rhs) 
-{ 
-	return os << " (" << rhs[0] << ")"; 
-}
-
 // ===== State ===============
 /** outstream states */
 std::ostream &operator<< (std::ostream &os, const State &rhs)
 {
-  os << " (" << rhs[0][0] << ")";
-  for (int i = 1; i != N; ++i)
-  	os << " (" << rhs[i][0] << ")";
+  for (int i = 0; i != N; ++i)
+  	os << " (" << rhs[i] << ")";
   return os;
 }
 
@@ -87,19 +79,19 @@ std::string get_output_filename( unsigned int sd)
   std::string cyl = "";
 
   #ifdef GS
-              ss << "TFIM_lr_1d_square" << cyl << "__MC__0qp__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+              ss << "TFIM_lr_1d" << cyl << "__MC__0qp__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
   #else
 
     #ifdef K
       #if K == 0
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__k0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__k0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #elif K == 12
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__k1.57__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__k1.57__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #elif K == 3 
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__kPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__kPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #endif
     #else
-      ss << "TFIM_lr_1d_square" << cyl << "__MC__k" << k << "__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "TFIM_lr_1d" << cyl << "__MC__k" << k << "__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
     #endif
   #endif
   return ss.str();
@@ -114,18 +106,18 @@ std::string get_steps_output_filename( unsigned int sd)
   std::string cyl = "";
 
   #ifdef GS
-      ss << "TFIM_lr_1d_square" << cyl << "__MC__0qp__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "TFIM_lr_1d" << cyl << "__MC__0qp__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
   #else
     #ifdef K
       #if K == 0 
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__k0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__k0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #elif K == 12
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__k1.57__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__k1.57__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #elif K == 3         
-      ss << "TFIM_lr_1d_square" << cyl << "__MC__kPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "TFIM_lr_1d" << cyl << "__MC__kPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
       #endif
     #else
-        ss << "TFIM_lr_1d_square" << cyl << "__MC__k" << k << "__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "TFIM_lr_1d" << cyl << "__MC__k" << k << "__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
     #endif
   #endif
 
@@ -172,7 +164,7 @@ bool readData( std::string fullFileName )
     double current_integral_value, ref_integral;
     int dummy_N, dummy_ORDER;
 
-    ss >> dummy_ORDER >> dummy_N >> ALPHA >> RHO >> GAMMA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
+    ss >> dummy_ORDER >> dummy_N >> ALPHA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
          >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
          >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
 
@@ -184,7 +176,7 @@ bool readData( std::string fullFileName )
 
     for (int site = 0; site < N; ++site)
     {
-      ss >> curr_state[site][0];
+      ss >> curr_state[site];
     }
     ss >> rng_data;
         
@@ -239,12 +231,6 @@ void writeCurrentStatusToFile()
 
   output_file << "# alpha" << std::endl 
               << ALPHA << std::endl << std::endl; 
-
-  output_file << "# rho" << std::endl 
-              << RHO << std::endl << std::endl; 
-
-  output_file << "# gamma" << std::endl 
-              << GAMMA << std::endl << std::endl; 
               
   output_file << "# Reference integral: " << std::endl
               << reference_integral() << std::endl << std::endl;
@@ -272,7 +258,7 @@ void writeCurrentStatusToFile()
   output_file << "# Positions of the sites" << std::endl;
 
   for (int site = 0; site < N; ++site)
-    output_file << curr_state[site][0] << std::endl;
+    output_file << curr_state[site] << std::endl;
     
   output_file << std::endl; 
 
@@ -289,7 +275,7 @@ void writeCurrentStatusToFile()
 
   output_file << step << '\t' << estimate_target_integral( total_est_ref, total_est_target );        
   for ( int ii = 0; ii!=N; ii++ )
-    output_file << '\t' << curr_state[ii][0];
+    output_file << '\t' << curr_state[ii];
     
   output_file << std::endl;
 

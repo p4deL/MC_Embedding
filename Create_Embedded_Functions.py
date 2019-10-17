@@ -210,7 +210,7 @@ def write0qpFile(outFile, pathToGraphContributions, graphList, nVertices, currOr
 
 	# init site positions
 	for n in range(nVertices):
-		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
+		outFile.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iteratoe over graph names and load 0QP contribution of graph
 	for graph in graphList:
@@ -240,7 +240,7 @@ def writeKFile(outFile, pathToGraphContributions, graphList, nVertices, currOrde
 
 	# init site positions
 	for n in range(nVertices):
-		outFile.write("\t\t\tpos s" + str(n) + " = state[" + str(n) + "];\n")
+		outFile.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load contribution of graph
 	for graph in graphList:

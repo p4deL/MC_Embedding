@@ -14,18 +14,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 	    alphaSet = true;
 		}
 
-		if(strstr(argfield[i], "-rho")) 
-		{
-	    RHO = atof(argfield[i+1]);
-	    rhoSet = true;
-		}
-
-		if(strstr(argfield[i], "-gamma")) 
-		{
-	    GAMMA = atof(argfield[i+1]);
-	    gammaSet = true;
-		}
-
 		if(strstr(argfield[i], "-k")) 
 		{
 	    k = atof(argfield[i+1]);
@@ -91,45 +79,11 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 		  std::cerr << "Conflicting arguments: Program set to run infinitely long, but also maximum number of steps given!" << std::endl;
 		  exit(1);
 	}
-
-	#ifndef GS
-		  if ( !kSet )
-		  {
-		      std::cerr << "ERROR: Set a value for k!\n";
-		      std::abort();
-		  }
-	#endif
 	
 	if(!alphaSet)
 	{
 		std::cerr << "Set value for alpha!" << std::endl;
 		exit(1);
-	}
-	if(!rhoSet)
-	{
-		// Setting rho to ALPHA/2 for values of ALPHA <= 7
-		// Maximum value of RHO necessary due to problems in convergence for larger ALPHA, high orders
-		if(ALPHA >= 9)
-	    RHO = 3;
-		else if(ALPHA >= 7)
-	    RHO = 3;
-		else
-	    RHO = ALPHA / 2;
-
-		// Minimum value for af interactions where alpha<2 is allowed!
-		if(ALPHA <= 2)
-	    RHO = 1.05;
-		    		
-		std::cerr << "# No value for RHO set, using RHO=" << RHO << std::endl;
-	}
-	if(!gammaSet)
-	{
-	  GAMMA = RHO;
-	  std::cerr << "# No value for GAMMA set, using GAMMA=" << GAMMA << std::endl;
-	}
-	else
-	{
-	  std::cerr << "# Using GAMMA=" << GAMMA << std::endl;
 	}
 
 	#ifndef K
@@ -158,9 +112,6 @@ int main(int argc, const char* argv[])
   init_steps_output_filename( data_run_seed );
   tab_init(); // init lookup table for powers
 
-  // Calculate some constants
-  norm_doublesided_zeta = 1/(2*zeta(GAMMA)-1);// Normierung der Wsk. verteilung
-
   // Set output precisions
   output_file << std::setprecision( std::numeric_limits< double >::max_digits10 );
   std::cout.precision ( std::numeric_limits< double >::max_digits10 );
@@ -170,17 +121,17 @@ int main(int argc, const char* argv[])
 
   // initialize somehow
 	for ( int j = 0 ; j != N; ++j )
-	  curr_state[j] =  {{ j }};
+	  curr_state[j] = j;
 	
 	bool prev_calc_avail = check_and_load_previous_calculations();
 
 	if(!prev_calc_avail)
 	{
 		determine_weight_constant(num_weight_adjusting_steps);
-		
+
 	  // reset site positions
 	  for(int j = 0 ; j != N; ++j)
-  		curr_state[j] =  {{ j }};
+  		curr_state[j] = j;
 
 	  rng_data.seed(data_run_seed);
 

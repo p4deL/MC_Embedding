@@ -1,18 +1,15 @@
 #include <array>
 
 const int DIM = 1;
-const int NMAX = 20;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
 
 typedef __int128_t coord_t;
-typedef std::array<coord_t, DIM> pos;
-typedef std::array <pos, NMAX> State;
+typedef std::array <coord_t, N> State;
 
 // Parameters
 double ALPHA = 3.0;
-double RHO = ALPHA / 2;
-double GAMMA = RHO;
+double exponent_for_rift_moves = 1.5 + ALPHA;
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;

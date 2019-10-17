@@ -6,7 +6,11 @@ CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
 test:
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D Beta=12 -D K=0 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_k0__O2_N2_1 Main.cpp
-	./MC_1d_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -rho 2.5 -target results/
+	./MC_1d_k0__O2_N2_1 -dseed 1 -prift 0.3 -alpha 5 -target results/
+	
+test1dO7N8:
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D Beta=12 -D K=3 -D NSITES=8 -D PCUTORDER=7 -o MC_1d_kPi__O7_N8 Main.cpp
+	./MC_1d_kPi__O7_N8 -dseed 1 -prift 0.3 -alpha 4 -target results/	
 	
 doc :
 	doxygen MCEmbedding.dox

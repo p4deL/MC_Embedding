@@ -3,31 +3,31 @@
 
 // ===== pos =============================
 /** Adding two positions */
-pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0]}}; }
+//pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0]}}; }
 /** Subtracting two positions */
-pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0]}}; }
+//pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0]}}; }
 /** Tensor product of two positions */
-pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0]}};}
+//pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0]}};}
 /** Compound add assignment of two positions */
-void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; }
+//void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; }
 /** Compound subtract assignment of two positions */
-void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; }
+//void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; }
 /** equal operator of two positions */
-bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0]; }
+//bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0]; }
 /** dot product of two positions */
-coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0]; }
+//coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0]; }
 /** squarde distance between two positions */
-double squared_distance(const pos& lhs, const pos& rhs)
+/*double squared_distance(const pos& lhs, const pos& rhs)
 {
 	pos diff = rhs-lhs;
 	double d1 = static_cast<double>(diff[0]);
 		
 	return d1*d1;
-}
+}*/
 
 #include "Random.hpp" // FIXME find better solution...
 /** add two positions safely within 128 bit*/
-void safe_add_128(pos& lhs, const pos& rhs)
+/*void safe_add_128(pos& lhs, const pos& rhs)
 {
     if( static_cast<double>(lhs[0]) + rhs[0] > INT128_MAX
         || static_cast<double>(lhs[0]) + rhs[0] < INT128_MIN)
@@ -36,7 +36,7 @@ void safe_add_128(pos& lhs, const pos& rhs)
     }
 
     lhs += rhs;
-}
+}*/
 
 // ===== State ===============
 /** Test if two indices of a state are overlapping */
@@ -57,15 +57,15 @@ bool isOverlapping (const State &state)
 void re_center(State &state)
 {
   // Using double to prevent overflow in the sum
-  double center_x = 0;
+  double center = 0;
 
   // calculate center of mass
   for(int i = 0; i != N; ++i)
   {
-    center_x += state[i][0];
+    center += state[i];
   }
 
-  pos center = {{ static_cast<coord_t>(center_x/N) }};
+	center = static_cast<coord_t>(center/N);
   
   for(int i = 0; i != N; ++i)
   {
@@ -80,7 +80,7 @@ struct Stats
 	double sum, sum_sq, num;
 
 	/** Default constructor */
-	Stats() { sum = sum_sq, num = 0; }
+	Stats() { sum = sum_sq = num = 0; }
 	
 	/** mean value is actual estimate */
 	double mean() const { return sum / num; }
@@ -112,6 +112,7 @@ inline __int128_t abs ( __int128_t x )
 struct Observables
 {
 	double reference, target;
+	State sorted_pos;
 	
 	/** Default constructor */
 	Observables() { reference = 1.; target = 0.; }
@@ -121,36 +122,33 @@ struct Observables
 	/** compute and update observable variables  */
 	void evaluate(const State &state)
 	{
-		reference = 1.;
-		
-		// hard core constraint -> ignore these contributions
-		if(isOverlapping(state))
-			target = 0.;
-		else
-			target = f(state);
+		// target integrand
+		//std::cout << "target before: " << target << std::endl;
+		target = f(state);
+		//std::cout << "target: " << target << std::endl;
 			
-		// calc reference integral
-    for (int idx = 0; idx < N-1; ++idx)
+		// calc reference integrand
+    reference = 1.;
+    sorted_pos = state;
+    std::sort(sorted_pos.begin(), sorted_pos.end());
+
+    for (int idx = 1; idx < N; ++idx)
     {
-      for (int component = 0; component != DIM; ++component)
-      {
-      	coord_t dist = state[idx+1][component] - state[idx][component];
-      	reference *= fast_pow_ref( abs( dist ) );
-      }
+			coord_t dist = sorted_pos[idx] - sorted_pos[idx-1];
+			//std::cout << static_cast<int>(dist) << std::endl;
+			reference *= fast_pow(dist);
     }
+		//std::cout << "ref: " << reference << std::endl;
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-	double weight() { return std::hypot(target, weight_param*reference); }
+	double weight() { return std::hypot(weight_param*reference, target); }
 
 };
 
 // ===== integrals =======================
-
-/** \f$\zeta\f$-function */
-double zeta(double s) { return boost::math::zeta <double> (s); }
-/** reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(d(N-1)) \f$*/
-double reference_integral() { return pow(2*zeta (RHO) - 1, DIM*(N-1)); }
+/** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$*/
+double reference_integral() { return pow(zeta(ALPHA), N-1)*tgamma(N+1); } 
 
 /** 
 	Calculates target integral from MC averages and reference integral:
