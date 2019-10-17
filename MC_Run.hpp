@@ -16,8 +16,9 @@ bool metropolis_rejects(double p_accept, rng_t &rng)
  		p_{accept} = \frac{\pi(b)}{pi(a)}. 
 	\f] 
 */
-void one_shift_move(rng_t &rng, int which_to_move)
+void one_shift_move(rng_t &rng)
 {
+	int which_to_move = random_int(0, N-1, rng); 
 	pos old_position = curr_state[which_to_move];
 	pos shift = random_pos(-N, N, rng);
 	curr_state[which_to_move] = old_position + shift;
@@ -32,6 +33,41 @@ void one_shift_move(rng_t &rng, int which_to_move)
 		curr_obs = proposed_obs;
 }
 
+
+void one_rift_move(rng_t &rng)
+{
+    int where_to_rift = random_int(0, N-2, rng);
+    pos curr_rift = curr_state[where_to_rift+1] - curr_state[where_to_rift];
+
+    pos proposed_rift = random_rift(rng);
+
+    pos diff = proposed_rift - curr_rift;
+
+    State proposed_state = curr_state;
+
+    for (int i = where_to_rift + 1; i != N; ++i)
+    {
+    	safe_add_128(proposed_state[i], diff);
+    }
+
+    Observables proposed_obs(proposed_state);
+
+    double p_accept = proposed_obs.weight () / curr_obs.weight ()
+        * pow ( 
+            ( (1. + abs( proposed_rift[0])) * ( 1. + abs( proposed_rift[1])) ) 
+                / ( (1. + abs( curr_rift[0])) * (1. + abs( curr_rift[1])) ) 
+            ,GAMMA);
+
+    if (!metropolis_rejects (p_accept, rng))
+    {
+        // accept move
+        curr_state = proposed_state;
+        curr_obs = proposed_obs;
+    }
+}
+
+
+
 /**
 	Rift moves are implement to downsize the graph on the lattice in order to return to embedding 
 	contributions with larger weights. We choose a random offset site and and calculate a new rift
@@ -42,8 +78,9 @@ void one_shift_move(rng_t &rng, int which_to_move)
 	\f]
 	where \f$ A \f$ is the rift probability. 
 */
-void one_rift_move(rng_t &rng, int which_to_move)
+void one_single_site_rift_move(rng_t &rng)
 {
+	int which_to_move = random_int(0, N-1, rng); 
 	int reference_offset = random_int(1, N-1, rng);
 	pos curr_rift = curr_state[which_to_move] - curr_state[(which_to_move + reference_offset) % N];
 	
@@ -70,13 +107,15 @@ void one_rift_move(rng_t &rng, int which_to_move)
 void one_move(rng_t &rng)
 {
 	double rng_num = random_uniform(rng);
-	int which_to_move = random_int(0, N-1, rng); 
+	
 	try
 	{
-		if(rng_num < rift_probability)
-			one_rift_move(rng, which_to_move);
+		if(rng_num < rift_probability - 0.2)
+			one_single_site_rift_move(rng);
+		else if(rng_num < rift_probability)
+			one_rift_move(rng);
 		else
-			one_shift_move(rng, which_to_move);
+			one_shift_move(rng);
 	}
 	catch(OverflowError)
 	{
