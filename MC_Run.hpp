@@ -38,9 +38,7 @@ void one_rift_move(rng_t &rng)
 {
     int where_to_rift = random_int(0, N-2, rng);
     pos curr_rift = curr_state[where_to_rift+1] - curr_state[where_to_rift];
-
     pos proposed_rift = random_rift(rng);
-
     pos diff = proposed_rift - curr_rift;
 
     State proposed_state = curr_state;

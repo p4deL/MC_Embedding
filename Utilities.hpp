@@ -98,9 +98,9 @@ struct Stats
 	/** Compound add assignment of two Stats objects */
 	Stats &operator+=(const Stats &other) 
 	{ 
-		sum = other.sum; 
-		sum_sq = other.sum_sq; 
-		num = other.num; 
+		sum += other.sum; 
+		sum_sq += other.sum_sq; 
+		num += other.num; 
 		return *this;
 	}	
 };
@@ -141,13 +141,13 @@ struct Observables
       for (int component = 0; component != DIM; ++component)
       {
       	coord_t dist = state[idx+1][component] - state[idx][component];
-      	reference *= fast_pow_ref ( abs( dist ) );
+      	reference *= fast_pow_ref(abs(dist));
       }
     }
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-	double weight() { return std::hypot(target, weight_param*reference); }
+	double weight() { return std::hypot(reference, weight_param*target); }
 
 };
 
@@ -156,7 +156,7 @@ struct Observables
 /** \f$\zeta\f$-function */
 double zeta(double s) { return boost::math::zeta <double> (s); }
 /** reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(d(N-1)) \f$*/
-double reference_integral() { return pow(2*zeta (RHO) - 1, DIM*(N-1)); }
+double reference_integral() { return pow(2*zeta(RHO) - 1, DIM*(N-1)); }
 
 /** 
 	Calculates target integral from MC averages and reference integral:
