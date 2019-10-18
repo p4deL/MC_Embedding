@@ -256,7 +256,7 @@ def writeKFile(outFile, pathToGraphContributions, graphList, nVertices, currOrde
 						outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")
 					else:
 						outFile.write(
-							"\t\t\tret += " + convert(contribution, lookupTable) + "*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
+							"\t\t\tret += (" + convert(contribution, lookupTable) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
 
 	outFile.write("\n\t\t\treturn ret;\n")
 	outFile.write("\t\t}\n")
