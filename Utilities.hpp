@@ -142,7 +142,7 @@ struct Observables
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-	double weight() { return std::hypot(weight_param*reference, target); }
+	double weight() { return std::hypot(reference, weight_param*target); }
 
 };
 

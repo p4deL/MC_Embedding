@@ -191,7 +191,7 @@ void determine_weight_constant(const uint64_t num_steps)
 	Stats est_ref, est_target;
 	//std::cout << curr_state << std::endl;
 	// do num_steps many moves
-	for(uint64_t wstep = 0; wstep != 3/*num_steps*/; ++wstep)
+	for(uint64_t wstep = 0; wstep != num_steps; ++wstep)
 	{
 		// do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
 		one_move(rng_weight);
@@ -201,6 +201,6 @@ void determine_weight_constant(const uint64_t num_steps)
 	}
 	
 	// determine weight_param C = |f_0/f|
-	weight_param = std::fabs(est_target.sum / est_ref.sum);
-	std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
+	weight_param = std::fabs(est_ref.sum / est_target.sum);
+	std::cout << "# ref/target (weight parameter) = " << weight_param << std::endl;
 }
