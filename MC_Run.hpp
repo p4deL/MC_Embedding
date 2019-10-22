@@ -50,11 +50,8 @@ void one_rift_move(rng_t &rng)
 
     Observables proposed_obs(proposed_state);
 
-    double p_accept = proposed_obs.weight () / curr_obs.weight ()
-        * pow ( 
-            ( (1. + abs( proposed_rift[0])) * ( 1. + abs( proposed_rift[1])) ) 
-                / ( (1. + abs( curr_rift[0])) * (1. + abs( curr_rift[1])) ) 
-            ,GAMMA);
+		double p_accept = proposed_obs.weight() / curr_obs.weight() * pow( ( (1. + abs(proposed_rift[0]))*(1. + abs(proposed_rift[1])) ) /
+			( (1. + abs(curr_rift[0]))*(1. + abs(curr_rift[1])) ), GAMMA);
 
     if (!metropolis_rejects (p_accept, rng))
     {
@@ -108,10 +105,12 @@ void one_move(rng_t &rng)
 	
 	try
 	{
-		if(rng_num < rift_probability - 0.2)
+		if(rng_num < rift_probability/3)
 			one_single_site_rift_move(rng);
 		else if(rng_num < rift_probability)
 			one_rift_move(rng);
+		//if(rng_num < rift_probability)
+		//	one_single_site_rift_move(rng);
 		else
 			one_shift_move(rng);
 	}
@@ -144,13 +143,18 @@ void MC_run()
       // calculate CMS and recenter
       re_center(curr_state);
 
+
+
 			// save progress
-      time_t now = time (NULL);
-      if ( (now - lastSavedTime) > printTimeInterval )
+			if ( (step % print_stepsize) == 0 )
+      { 
+      	writeCurrentStatusToFile();
+      }
+      /*if ( (now - lastSavedTime) > printTimeInterval )
       {
         writeCurrentStatusToFile();
         lastSavedTime = now;
-      }
+      }*/
     }
 	}
 }

@@ -154,7 +154,7 @@ struct Observables
 // ===== integrals =======================
 
 /** \f$\zeta\f$-function */
-double zeta(double s) { return boost::math::zeta <double> (s); }
+double zeta(double s) { return boost::math::zeta<double> (s); }
 /** reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(d(N-1)) \f$*/
 double reference_integral() { return pow(2*zeta(RHO) - 1, DIM*(N-1)); }
 
