@@ -92,66 +92,6 @@ void one_rift_move(rng_t &rng)
   }
 }
 
-
-/*void one_rift_move(rng_t &rng)
-{
-	int which_to_move = random_int(0, N-1, rng); 
-	int reference_offset = random_int(1, N-1, rng);
-	pos curr_rift = curr_state[which_to_move] - curr_state[(which_to_move + reference_offset) % N];
-	
-	pos proposed_rift = random_rift(rng);
-	pos diff = proposed_rift - curr_rift;
-	
-	State proposed_state = curr_state;
-	safe_add_128(proposed_state[which_to_move], diff);
-	Observables proposed_obs(proposed_state);
-	
-	double p_accept = proposed_obs.weight() / curr_obs.weight() * pow( (1. + abs(proposed_rift[0])) /
-		(1. + abs(curr_rift[0])), GAMMA);
-	
-	if(!metropolis_rejects(p_accept, rng))
-	{
-		curr_state = proposed_state;
-		curr_obs = proposed_obs;
-	}
-}*/
-
-
-/*void one_swap_move(rng_t &rng)
-{
-	// determine which particles to swap
-	int which_to_swap_1 = random_int (0, N-1, rng);
-	int which_to_swap_2 = random_int (0, N-1, rng);
-
-	if(which_to_swap_1 != which_to_swap_2)
-	{
-		coord_t old_position_1 = curr_state[which_to_swap_1];
-		coord_t old_position_2 = curr_state[which_to_swap_2];
-		coord_t new_position_1 = old_position_2;
-		coord_t new_position_2 = old_position_1;
-
-		curr_state[which_to_swap_1] = new_position_1;
-		curr_state[which_to_swap_2] = new_position_2;
-
-		Observables proposed_obs(curr_state);
-
-		// Metropolis algoritm
-		double p_accept = proposed_obs.weight() / curr_obs.weight();
-		
-		if(metropolis_rejects (p_accept, rng))
-		{
-		  // reject move, undo
-		  curr_state[which_to_swap_1] = old_position_1;
-		  curr_state[which_to_swap_2] = old_position_2;
-		}
-		else
-		{
-		  // accept move
-		  curr_obs = proposed_obs;
-		}
-	}
-}*/
-
 /** 
 	One MC move. Draw random number for particle to move and a second random number in [0,1). 
 	If the second number is smaller than rift probability do a rift_move otherwise do a shift_move. 
@@ -162,15 +102,9 @@ void one_move(rng_t &rng)
   {
     double rand_num = random_uniform(rng);
     if(rand_num < rift_probability)
-    {
       one_rift_move(rng);
-    }
-		//else if (swap_moves && rand_num < (rift_probability + swap_probability) )
-		//	one_swap_move (rng);
     else
-    {
       one_shift_move(rng);
-    }
   }
   catch(OverflowError)
   {
@@ -226,13 +160,13 @@ void determine_weight_constant(const uint64_t num_steps)
 	// pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
 	curr_obs.evaluate(curr_state);
 	Stats est_ref, est_target;
-	//std::cout << curr_state << std::endl;
+
 	// do num_steps many moves
 	for(uint64_t wstep = 0; wstep != num_steps; ++wstep)
 	{
 		// do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
 		one_move(rng_weight);
-		//std::cout << curr_state << " " << curr_obs.target << " " << curr_obs.reference << std::endl;
+
 		est_ref += curr_obs.reference / curr_obs.weight();
 		est_target += curr_obs.target / curr_obs.weight();
 	}

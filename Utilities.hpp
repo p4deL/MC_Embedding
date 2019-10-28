@@ -116,9 +116,7 @@ struct Observables
 	void evaluate(const State &state)
 	{
 		// target integrand
-		//std::cout << "target before: " << target << std::endl;
 		target = f(state);
-		//std::cout << "target: " << target << std::endl;
 			
 		// calc reference integrand
     reference = 1.;
@@ -127,12 +125,9 @@ struct Observables
 
     for (int idx = 1; idx < N; ++idx)
     {
-			//coord_t dist = sorted_pos[idx] - sorted_pos[idx-1];
 			coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
-			//std::cout << static_cast<int>(dist) << std::endl;
 			reference *= fast_pow(dist);
     }
-		//std::cout << "ref: " << reference << std::endl;
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
