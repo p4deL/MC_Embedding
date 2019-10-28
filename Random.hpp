@@ -12,9 +12,9 @@ typedef std::mt19937_64 rng_t;
 	Make them shorter to prevent nans in evaluating the function
 	I encountered an error when a vertex was at 247178859504137599207807
 */
-__int128_t INT128_MAX = 1000000000000000;
-__int128_t INT128_MIN = -1000000000000000;
-__int128_t ULTRALONGINT_MAX_HALF = 500000000000000;
+__int128_t INT128_MAX = ( (__uint128_t) -1 ) >> 1;
+__int128_t INT128_MIN = -INT128_MAX - 1;
+__int128_t ULTRALONGINT_MAX_HALF = INT128_MAX / 2;
 
 /**
 	Overflow Error
@@ -36,7 +36,7 @@ double random_uniform(rng_t &rng)
 long int random_int(long int min_included, long int max_included, rng_t &rng)
 {
     std::uniform_int_distribution<long int> dis(min_included, max_included);
-    return dis (rng);
+    return dis(rng);
 }
 
 /**
@@ -47,21 +47,34 @@ double random_sign(rng_t &rng)
     return random_uniform(rng) < 0.5 ? -1. : 1.;
 }
 
-/** \f$\zeta\f$-function */
-double zeta(double s) { return boost::math::zeta <double>(s); }
 
-double prob_zeta (double alpha, long int x)
+/** power with integer exponent */
+double pow(coord_t base, int exp)
 {
-    if (x <= 0)
-        return 0.;
-    else
-        return pow (x, -alpha) / zeta (alpha);
+	return std::pow(static_cast<double>(base), static_cast<double>(exp));
+}
+
+/** power with double exponent */
+double pow(coord_t base, double exp)
+{
+    return std::pow(static_cast<double>(base), exp);
+}
+
+/** \f$\zeta\f$-function */
+double zeta(double s) { return boost::math::zeta<double>(s); }
+
+double prob_zeta(double alpha, long int x)
+{
+	if (x <= 0)
+		return 0.;
+	else
+  	return pow(x, -alpha) / zeta(alpha);
 }
 
 /**
 	Draw a zeta variate
 	\f[
-		P(x = \Delta_{new}) = \frac{1}{ 2\zeta(\gamma)-1 } \frac{1}{(1 + |\Delta_{new}|)^{\gamma}}
+		P(x = \Delta_{new}) = \frac{1}{ \zeta(\alpha)} \frac{1}{|\Delta_{new}|^{\alpha}}
 	\f]
 	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
 */
@@ -69,7 +82,7 @@ double prob_zeta (double alpha, long int x)
 coord_t random_zeta(double alpha, rng_t &rng)
 {
   // see if we want to return 0
-  if (random_uniform(rng) < zeta(alpha) )
+  if(random_uniform(rng) < 1. / zeta(alpha) )
   	return 1;
   // 2...infty:
   // simple rejection-sampling scheme

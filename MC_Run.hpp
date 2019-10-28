@@ -18,38 +18,36 @@ bool metropolis_rejects(double p_accept, rng_t &rng)
 */
 void one_shift_move(rng_t &rng)
 {
-	int which_to_move = random_int(0, N-1, rng); 
+	// determine which particle to move
+	int which_to_move = random_int(0, N-1, rng);
 	coord_t old_position = curr_state[which_to_move];
-	coord_t shift = random_int(-N, N, rng);
-	coord_t new_position = old_position + shift;
-		
-  // check for overlaps, reject if found
-  /*if(new_position != old_position && isOverlapping(curr_state))
+	coord_t new_position = old_position + random_int (-N, N, rng);
+
+	// check for overlaps, reject if found
+	if(new_position != old_position)
 	{
-		new_position = old_position;
-	} */
-    // check for overlaps, reject if found
-  if (new_position != old_position)
-  {
-      for (int j = 0 ; j != N; ++j)
-      {
-          if (curr_state[j] == new_position)
-          {
-              // don't move, we would run into overlap
-              new_position = old_position;
-              break;
-          }
-      }
-  }
+		for(int j = 0 ; j != N; ++j)
+		{
+		  if(curr_state[j] == new_position)
+		  {
+		    // don't move, we would run into overlap
+		    new_position = old_position;
+		    break;
+		  }
+		}
+	}
+
 	curr_state[which_to_move] = new_position;
 	Observables proposed_obs(curr_state);
-	
+
 	double p_accept = proposed_obs.weight() / curr_obs.weight();
-	
-	if(metropolis_rejects(p_accept, rng))
-		curr_state[which_to_move] = old_position;
+
+	if (metropolis_rejects(p_accept, rng))
+	  // reject move, undo
+	  curr_state[which_to_move] = old_position;
 	else
-		curr_obs = proposed_obs;
+	  // accept move
+	  curr_obs = proposed_obs;
 }
 
 /**
@@ -64,33 +62,34 @@ void one_shift_move(rng_t &rng)
 */
 void one_rift_move(rng_t &rng)
 {
-	int where_to_rift = random_int (0, N-2, rng);
-	coord_t base = curr_obs.sorted_pos[where_to_rift];
-	coord_t current_rift = curr_obs.sorted_pos[where_to_rift+1]
-		  - curr_obs.sorted_pos[where_to_rift];
+  int where_to_rift = random_int(0, N-2, rng);
+  coord_t base = curr_obs.sorted_pos[where_to_rift];
+  coord_t current_rift = curr_obs.sorted_pos[where_to_rift+1]
+      - curr_obs.sorted_pos[where_to_rift];
+   
+  double exponent_for_rift_moves = 1.5 + ALPHA;
+  coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
 
-	coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
-
-	State proposed_state = curr_state;
-	for (int i = 0 ; i != N; ++i)
-	{
+  State proposed_state = curr_state;
+  for(int i = 0 ; i != N; ++i)
+  {
 		if (proposed_state[i] > base)
     	proposed_state[i] += proposed_rift - current_rift;
-	}
+  }
 
-	Observables proposed_obs(proposed_state);
+  Observables proposed_obs(proposed_state);
 
-	// Metropolis-Hastings
-	// FIXME one pow() call and two zeta() could be saved
-	double p_accept = proposed_obs.weight () / curr_obs.weight ()
-		  * prob_zeta (exponent_for_rift_moves, current_rift) / prob_zeta (exponent_for_rift_moves, proposed_rift);
-
-	if (!metropolis_rejects (p_accept, rng))
-	{
+  // Metropolis-Hastings
+  // FIXME one pow() call and two zeta() could be saved
+  double p_accept = proposed_obs.weight() / curr_obs.weight()
+      * prob_zeta(exponent_for_rift_moves, current_rift) / prob_zeta(exponent_for_rift_moves, proposed_rift);
+    
+  if(!metropolis_rejects(p_accept, rng))
+  {
 		// accept move
 		curr_state = proposed_state;
 		curr_obs = proposed_obs;
-	}
+  }
 }
 
 
@@ -117,26 +116,67 @@ void one_rift_move(rng_t &rng)
 	}
 }*/
 
+
+/*void one_swap_move(rng_t &rng)
+{
+	// determine which particles to swap
+	int which_to_swap_1 = random_int (0, N-1, rng);
+	int which_to_swap_2 = random_int (0, N-1, rng);
+
+	if(which_to_swap_1 != which_to_swap_2)
+	{
+		coord_t old_position_1 = curr_state[which_to_swap_1];
+		coord_t old_position_2 = curr_state[which_to_swap_2];
+		coord_t new_position_1 = old_position_2;
+		coord_t new_position_2 = old_position_1;
+
+		curr_state[which_to_swap_1] = new_position_1;
+		curr_state[which_to_swap_2] = new_position_2;
+
+		Observables proposed_obs(curr_state);
+
+		// Metropolis algoritm
+		double p_accept = proposed_obs.weight() / curr_obs.weight();
+		
+		if(metropolis_rejects (p_accept, rng))
+		{
+		  // reject move, undo
+		  curr_state[which_to_swap_1] = old_position_1;
+		  curr_state[which_to_swap_2] = old_position_2;
+		}
+		else
+		{
+		  // accept move
+		  curr_obs = proposed_obs;
+		}
+	}
+}*/
+
 /** 
 	One MC move. Draw random number for particle to move and a second random number in [0,1). 
 	If the second number is smaller than rift probability do a rift_move otherwise do a shift_move. 
 */
 void one_move(rng_t &rng)
 {
-	double rng_num = random_uniform(rng);
-	
-	try
-	{
-		if(rng_num < rift_probability)
-			one_rift_move(rng);
-		else
-			one_shift_move(rng);
-	}
-	catch(OverflowError)
-	{
-		// ignore. individual steps assure that previous state
-    // is restored, i.e. the step is rejected.
-	}
+  try
+  {
+    double rand_num = random_uniform(rng);
+    if(rand_num < rift_probability)
+    {
+      one_rift_move(rng);
+    }
+		//else if (swap_moves && rand_num < (rift_probability + swap_probability) )
+		//	one_swap_move (rng);
+    else
+    {
+      one_shift_move(rng);
+    }
+  }
+  catch(OverflowError)
+  {
+      // ignore. individual steps assure that previous state
+      // is restored, i.e. the step is rejected.
+  }
 }
 
 /** 
@@ -148,29 +188,26 @@ void MC_run()
 	curr_obs.evaluate(curr_state);
 	
 	// do num_steps many moves
-	for( ; step != num_steps || infinite_run; ++step)
+	for (; step != num_steps || infinite_run; ++step )
 	{
 		
 		// do MC move and update stat estimates (\f$ref.sum = \langle \frac{f_0}{\pi} \rangle \f$ and \f$ target.sum = \langle \frac{f}{\pi} \rangle \f$, ...)
 		one_move(rng_data);
-		total_est_ref += curr_obs.reference / curr_obs.weight();
-		total_est_target += curr_obs.target / curr_obs.weight();
+    total_est_ref += curr_obs.reference / curr_obs.weight ();
+    total_est_target += curr_obs.target / curr_obs.weight ();
 		
 		// after re_center_stepsize many steps recenter
-    if(step % re_center_stepsize == 0)
-    {
-      // calculate CMS and recenter
-      re_center(curr_state);
-
-
-			// save progress
-      time_t now = time (NULL);
-      if ( (now - lastSavedTime) > printTimeInterval )
-      {
+		// save progress
+	  if ( step % re_center_stepsize == 0 )
+	  {
+	    //re_center();
+			
+	    if ( (step % print_stepsize) == 0 )
+	    {
+	    	//save progress 
         writeCurrentStatusToFile();
-        lastSavedTime = now;
-      }
-    }
+	    }
+		}
 	}
 }
 
@@ -201,6 +238,6 @@ void determine_weight_constant(const uint64_t num_steps)
 	}
 	
 	// determine weight_param C = |f_0/f|
-	weight_param = std::fabs(est_ref.sum / est_target.sum);
-	std::cout << "# ref/target (weight parameter) = " << weight_param << std::endl;
+	weight_param = est_target.sum / est_ref.sum;
+	std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }

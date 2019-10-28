@@ -80,7 +80,7 @@ struct Stats
 	double sum, sum_sq, num;
 
 	/** Default constructor */
-	Stats() { sum = sum_sq = num = 0; }
+	Stats() { sum = sum_sq = num = 0.; }
 	
 	/** mean value is actual estimate */
 	double mean() const { return sum / num; }
@@ -88,23 +88,16 @@ struct Stats
 	double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
 	
 	/** Compound add assignment: Increases Stats values by double value */
-	void operator+=(double x) { sum += x; sum_sq += x*x; num++;}
+	void operator+=(double x) { sum += x; sum_sq += x*x; num+=1.;}
 	/** Compound add assignment of two Stats objects */
 	Stats &operator+=(const Stats &other) 
 	{ 
-		sum = other.sum; 
-		sum_sq = other.sum_sq; 
-		num = other.num; 
+		sum += other.sum; 
+		sum_sq += other.sum_sq; 
+		num += other.num; 
 		return *this;
 	}	
 };
-
-// ===== 128 bit =========================
-/** 128 bit absolute value */
-inline __int128_t abs ( __int128_t x )
-{
-    return x<0 ? -x : x;
-}
 
 // ===== observables =====================
 #include "Lookup/Embedded_Functions.hpp" // include the functions to be evaluated
@@ -134,7 +127,8 @@ struct Observables
 
     for (int idx = 1; idx < N; ++idx)
     {
-			coord_t dist = sorted_pos[idx] - sorted_pos[idx-1];
+			//coord_t dist = sorted_pos[idx] - sorted_pos[idx-1];
+			coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
 			//std::cout << static_cast<int>(dist) << std::endl;
 			reference *= fast_pow(dist);
     }
@@ -142,7 +136,7 @@ struct Observables
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-	double weight() { return std::hypot(reference, weight_param*target); }
+	double weight() { return std::hypot(weight_param*reference, target); }
 
 };
 

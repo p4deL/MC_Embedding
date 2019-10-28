@@ -7,14 +7,18 @@ std::vector<double> tab_value(2*tab_base+1);
 std::vector<double> tab_value_cosine(2*tab_base+1);
 
 //===== powers ===========================
+
+/** 128 bit absolute value */
+inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
+
 /** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
 double slow_pow(coord_t diff)
 {
-	return std::pow(abs(diff), -ALPHA);
+	return pow(abs(diff), -ALPHA);
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table */
-double fast_pow (coord_t diff)
+double fast_pow(coord_t diff)
 {
 	if( (diff >= -tab_base && diff <= tab_base) )
 	  return tab_value[diff+tab_base];
