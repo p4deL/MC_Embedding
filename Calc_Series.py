@@ -1,11 +1,24 @@
+# Calc_Series.py
+#
+# Created on: 2019-10-28
+# Author: padelhardt
+#
+# Program calculates a gap series form the Monte Carlo Embeddings for alpha by taking the mean over num_seeds
+# many contributions and adding up all contributions for a given order o.
+# Usage: Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value>
+# -n <number of seeds>
+#
+import getopt
 import os
-import sys, getopt
+import sys
 from numpy import array
 from numpy import append
 from numpy import sqrt
 
 
 def list_files(path_to_contributions, base_name):
+	# lists all files with base_name in given directory
+
 	ret_list = []
 	for f in os.listdir(path_to_contributions):
 		if f.startswith(base_name):
@@ -13,21 +26,90 @@ def list_files(path_to_contributions, base_name):
 
 	return ret_list
 
-def usage():
-	print("Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value> -n <number of seeds>")
 
-def main(argv):
+def process(path_to_contributions, info_tuple):
+	# tries to load all target integral contributions from files, add contributions of same order and writes the
+	# resulting prefactors with errors into gap series file
+
+	k_value, max_order, alpha, numb_seeds = info_tuple
+	prefactor_list = []
+	# iterate over all orders to determine the corresponding prefactors
+	for o in range(1, max_order + 1):
+		print("order", o)
+		# values to be added from the site specific contributions
+		site_specific_contributions = array([])
+		site_specific_contributions_err = array([])
+
+		# iterate over number of sites
+		for n in range(2, o + 2):
+			# list all files with given base name
+			name = "TFIM_lr_1d__MC__k" + k_value + "__order" + str(o) + "_alpha" + alpha + "_N" + str(n) + "_rift_seed"
+			filename_list = list_files(path_to_contributions, name)
+
+			# if everything went correctly in previous calculation this should hold
+			if len(filename_list) == numb_seeds:
+				# iterate over files to obtain target integral values for each file
+				target_integrals = array([])
+				for filename in filename_list:
+					with open(path_to_contributions + filename, 'r') as file:
+						target_found = False
+						for line in file.readlines():
+							# read in the line with the target integral value
+							if target_found:
+								target_integrals = append(target_integrals, float(line))
+								break
+							# target integral line is up to come
+							if line.startswith("# Target integral"):
+								target_found = True
+
+						if not target_found:
+							print("no target integral value found")
+							sys.exit(1)
+
+				# calculate stats
+				mean = target_integrals.mean()
+				std_dev = target_integrals.std(ddof=1)
+				std_err = std_dev / sqrt(numb_seeds)
+				site_specific_contributions = append(site_specific_contributions, mean)
+				site_specific_contributions_err = append(site_specific_contributions_err, std_err * std_err)
+
+			# If there are no contribution in this order don't do anything
+			elif len(filename_list) == 0:
+				print("No contributions for order " + str(o) + " and N=" + str(n) + ". Skipping...")
+
+			# too few or too many files are found
+			else:
+				print("number of seeds does not match the number of available files at order " + str(o) + " and N=" + str(n))
+				sys.exit(1)
+
+		# determine prefactor for given order and append
+		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
+
+	# write result to gap series file
+	with open(path_to_contributions + "gap_series_alpha" + str(alpha) + "_o" + str(max_order), 'w') as out_file:
+		out_file.write("#order\tprefactor\terror\n")
+		for count, pair in enumerate(prefactor_list, 1):
+			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
+
+
+def usage():
+	print("Usage: Calc_Series.py -p <path to contributions> -k <k value as string> "
+				"-o <maximal order> -a <alpha value> -n <number of seeds>")
+
+
+def param_use(argv):
 	path_to_contributions = k_value = ""
-	max_order = alpha = numbSeeds = 0
+	max_order = alpha = numb_seeds = 0
 	found_path = found_k = found_order = found_alpha = found_seed = False
 	try:
-		opts, args = getopt.getopt(argv, 'p:k:o:a:n:h', ['pathToContributions=', 'kValue=', 'maxOrder=', 'alpha=', 'numbSeeds=', 'help'])
+		opts, args = getopt.getopt(argv, 'p:k:o:a:n:h',
+															 ['pathToContributions=', 'kValue=', 'maxOrder=', 'alpha=', 'numbSeeds=', 'help'])
 	except getopt.GetoptError:
 		usage()
 		sys.exit(1)
 
 	for opt, arg in opts:
-		if opt in ("-p", "--pathToContributions"):
+		if opt in ("-p", "--pathToContributions"): # TODO what if string does not end with /?
 			path_to_contributions = arg
 			found_path = True
 		elif opt in ("-k", "--kValue"):
@@ -40,7 +122,7 @@ def main(argv):
 			alpha = arg
 			found_alpha = True
 		elif opt in ("-n", "--numbSeed"):
-			numbSeeds = int(arg)
+			numb_seeds = int(arg)
 			found_seed = True
 		elif opt in ("-h", "--help"):
 			usage()
@@ -67,66 +149,12 @@ def main(argv):
 		usage()
 		sys.exit(1)
 
-	prefactor_list = []
-
-	# iterate over all orders to determine the corresponding prefactors
-	for o in range(1, max_order+1):
-		print("order", o)
-		# values to be added from the site specific contributions
-		contributions_site_specific = array([])
-		contributions_site_specific_err = array([])
-
-		# iterate over number of sites
-		for n in range(2, o+2):
-			# list all files with given base name
-			name = "TFIM_lr_1d__MC__k" + k_value + "__order" + str(o) + "_alpha" + alpha + "_N" + str(n) + "_rift_seed"
-			filename_list = list_files(path_to_contributions, name)
-
-			# number of files should coincide with number of seeds
-			if len(filename_list) == numbSeeds:
-				# iterate over files to obtain target integral values
-				target_integrals = array([])
-				for filename in filename_list:
-					# open files
-					with open(path_to_contributions + filename, 'r') as file:
-						target_found = False
-						for line in file.readlines():
-							# read in the line with the target integral value
-							if target_found:
-								target_integrals = append(target_integrals, float(line))
-								break
-							# set found variable to true if target integral line is up to come
-							if line.startswith("# Target integral"):
-								target_found = True
-
-						# if no target integral value is found abort porgram
-						if not target_found:
-							print("no target integral value found")
-							sys.exit(1)
-
-				# calculate stats and concatenate to contributions array
-				mean = target_integrals.mean()
-				std_dev = target_integrals.std(ddof=1)
-				std_err = std_dev/sqrt(numbSeeds)
-				contributions_site_specific = append(contributions_site_specific, mean)
-				contributions_site_specific_err = append(contributions_site_specific_err, std_err*std_err)
-
-			# If there are no contribution in this order don't do anything
-			elif len(filename_list) == 0:
-				print("No contributions for order " + str(o) + " and N=" + str(n) + ". Skipping...")
-
-			# too few or too many files are found, abort program
-			else:
-				print("number of seeds does not match the number of available files at order " + str(o) + " and N=" + str(n))
-				sys.exit(1)
-
-		# determine prefactor for given order and append to prefactor array
-		prefactor_list.append([contributions_site_specific.sum(), sqrt(contributions_site_specific_err.sum())])
-
-	print(prefactor_list)
+	return path_to_contributions, (k_value, max_order, alpha, numb_seeds)
 
 
-
+def main(argv):
+	path_to_contributions, info_tuple = param_use(argv)
+	process(path_to_contributions, info_tuple)
 
 if __name__ == "__main__":
 	main(sys.argv[1:])
