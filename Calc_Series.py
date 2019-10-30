@@ -5,7 +5,7 @@
 #
 # Program calculates a gap series form the Monte Carlo Embeddings for alpha by taking the mean over num_seeds
 # many contributions and adding up all contributions for a given order o.
-# Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value>
+# Usage: Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value>
 # -n <number of seeds>
 #
 import getopt
