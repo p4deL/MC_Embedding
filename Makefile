@@ -1,7 +1,7 @@
 SHELL:=/bin/bash
 SHARED_SOURCES = Lookup/Num_Weight_Adjustment_Steps.hpp Lookup/Embedded_Functions.hpp Makefile
 
-CXX = clang++
+CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
 testO7N6:
@@ -40,6 +40,8 @@ doc :
 	doxygen MCEmbedding.dox
 
 gs:
+	module load boost; \
+	module load gcc; \
 	for ORDER in 2 3 4 5 6 7; do \
 		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -51,6 +53,8 @@ gs:
 	done
 
 pi:
+	module load boost; \
+	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7; do \
 		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -62,6 +66,8 @@ pi:
 	done
 
 zero:
+	module loadboost; \
+	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7; do \
 		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -81,19 +87,16 @@ all:
 
 MC1D.E0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D GS -D Beta=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_0qp__O$(ORDER)_N$(NSITES)
-	./MC_1d_0qp__O${ORDER}_N${NSITES} -dseed 1 -prfit 0.3 -alpha 4 -target results/GS/alpha4 & 
-
+ 
 MC1D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D K=3 -D Beta=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kPi__O$(ORDER)_N$(NSITES)
-	./MC_1d_kPi__O${ORDER}_N${NSITES} -dseed 10 -prfit 0.3 -alpha 4 -target results/AF/alpha4 & 
 
 MC1D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D K=0 -D Beta=0  -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_k0__O$(ORDER)_N$(NSITES)
-	./MC_1d_k0__O${ORDER}_N${NSITES} -dseed 1 -prfit 0.3 -alpha 4 -target results/Ferro/alpha4 & 
-
+ 
 MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D Beta=0  -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kgen__O$(ORDER)_N$(NSITES)
-	./MC_1d_kgen__O${ORDER}_N${NSITES} -dseed 1 -prfit 0.3 -alpha 4 -target results/alpha4 & 
+ 
 
 clean:
 	rm -f MC_2d_triangular_k*_O*N*

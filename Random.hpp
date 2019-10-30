@@ -47,6 +47,11 @@ double random_sign(rng_t &rng)
     return random_uniform(rng) < 0.5 ? -1. : 1.;
 }
 
+/** power with double base and integer exponent */
+inline double pow(double base, int exp)
+{
+	return std::pow(base, exp);
+}
 
 /** power with integer exponent */
 double pow(coord_t base, int exp)
@@ -63,7 +68,7 @@ double pow(coord_t base, double exp)
 /** \f$\zeta\f$-function */
 double zeta(double s) { return boost::math::zeta<double>(s); }
 
-double prob_zeta(double alpha, long int x)
+double prob_zeta(double alpha, coord_t x)
 {
 	if (x <= 0)
 		return 0.;
