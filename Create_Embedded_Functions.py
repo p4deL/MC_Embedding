@@ -1,30 +1,35 @@
-#!/usr/bin/python
-
-import operator
+# Create_Embedded_Functions.py
+#
+# Created on: 2019-08-16
+# Author: padelhardt
+#
+# Program takes graph contribution and converts them into c++ readable contributions and puts together contribution
+# of same order and same number of sites.
+# Usage:  Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions>
+# -o <maximal order>
+#
+import getopt
 import os
-import sys, getopt
-from itertools import dropwhile
+import sys
 
 
-###
-# lists all files in dir except hidden ones
-###
 def listdir_nohidden(path):
-	retList = []
+	# lists all files in dir except hidden ones
+
+	ret_list = []
 	for f in os.listdir(path):
 		if not f.startswith('.'):
-			retList.append(f)
-	return retList
+			ret_list.append(f)
+	return ret_list
 
 
-###
-# converts fractional string number to float
-###
-def convertToFloat(fracStr):
+def convert_to_float(frac_str):
+	# converts fractional string number to float
+
 	try:
-		return float(fracStr)
+		return float(frac_str)
 	except ValueError:
-		num, denom = fracStr.split('/')
+		num, denom = frac_str.split('/')
 		try:
 			leading, num = num.split(' ')
 			whole = float(leading)
@@ -34,282 +39,209 @@ def convertToFloat(fracStr):
 		return whole - frac if whole < 0 else whole + frac
 
 
-###
-# checks if string is a comment
-###
-def isComment(string):
-	return (string.startswith('#') or string.startswith("\n"))
+def is_comment(string):
+	return string.startswith('#') or string.startswith("\n")
 
 
-###
-# retuns reversed string
-###
 def reverse(string):
 	return string[::-1]
 
 
-###
-# converts contributions into suitable c++ format
-###
-def convert(string, lookupTable):
-	# string = string.lstrip("+")
-	# if string[0] == "-":
-	#	string[0] = "-1*"
-
-	# substitute fractions with float numbers #
-
-	# second = 0
-	# revString = reverse(string)
-	#
-	# while True:
-	#	# search remaining string
-	#	revString = revString[second:]
-	#	# find a closing bracket
-	#	first = revString.find(")")
-	#	
-	#	if first == -1:
-	#		break
-	#	# substitute imaginary part
-	#	
-	#	# find a comma to extract real number
-	#	second = revString[first:].find(",") + len(revString[:first])
-	#	
-	#	# get string number
-	#	strNumber = reverse(revString[first+1:second])
-	#	# calculate index in actual string
-	#	index = len(revString) - second
-	#	# substitute with floating point number
-	#	string = string[:index] + str(convertToFloat(strNumber)) + string[index+len(strNumber):]
-	#
-	#	# substitute real part
-	#	
-	#	first = second
-	#	# find an opening bracket
-	#	second = revString[first:].find("(") + len(revString[:first])
-	#	# get string number 
-	#	strNumber = reverse(revString[first+1:second])
-	#	# calculate index in actual string
-	#	index = len(revString) - second
-	#	# substitute with floating point number
-	#	string = string[:index] + str(convertToFloat(strNumber)) + string[index+len(strNumber):]
+def convert(string, lookup_table):
+	# converts graph contributions into suitable c++ format
 
 	# substitute prefactor brackets with std::complex #
-
 	# string = string.replace("(", "std::complex(")
-
-	# substitute powers #
 
 	# reverse string to start search from behind
 	string = string.replace("Cos[b]", "cos(b)")
-	
-	revString = reverse(string)
+
+	rev_string = reverse(string)
 	second = 0
 
 	while True:
 		# search remaining string
-		revString = revString[second:]
+		rev_string = rev_string[second:]
 		# find a power in string
-		first = revString.find("^")
+		first = rev_string.find("^")
 		if first == -1:
 			break
 		else:
 			# find exponent of power
-			exponent = revString[first - 1]  # FIXME works only for exponents with one digit
+			exponent = rev_string[first - 1]  # FIXME works only for exponents with one digit
 			# find base of power
-			second = revString[first:].find("*") + len(revString[:first - 1])
-			base = reverse(revString[first + 1:second + 1])
+			second = rev_string[first:].find("*") + len(rev_string[:first - 1])
+			base = reverse(rev_string[first + 1:second + 1])
 
 			# create replacement string of base
 			replacement = "pow(" + base + ", " + exponent + ")"
 			# do substitution in actual string
-			index = len(revString) - second
+			index = len(rev_string) - second
 			string = string[:index - 1] + replacement + string[index + 1 + len(base):]
 
 	# substitute bonds variables with power law # 
 
-	for bond in lookupTable:
+	for bond in lookup_table:
 		string = string.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
 	return string
 
 
-###
-# read in number of vertices, number of extra info bits and lookup table for
-# bond number - vertices
-###
-def readFromFile(name):
-	readLine = symmetryNumber = nVertices = nExtraInfo = 0
-	lookupTable = []
+def read_file(name):
+	# read in number of vertices, number of extra info bits and lookup table for
+	# bond number - vertices
+
+	read_line = symmetry_number = n_vertices = n_extra_info = 0
+	lookup_table = []
 
 	with open(name, "r") as file:
 		for line in file.readlines():
 			if line.startswith("# Symmetry number"):
-				symmetryNumber = int(line.replace("# Symmetry number = ", ""))
+				symmetry_number = int(line.replace("# Symmetry number = ", ""))
 			elif not (line.startswith("#") or line.startswith("\n")):
-				if readLine == 0:
-					nVertices = int(line)
-				elif readLine == 1:
-					nExtraInfo = int(line)
-				elif readLine > 1:
+				if read_line == 0:
+					n_vertices = int(line)
+				elif read_line == 1:
+					n_extra_info = int(line)
+				elif read_line > 1:
 					line = line.replace(";\n", "")
 					bond = line.split(" ")
-					lookupTable.append(bond)
+					lookup_table.append(bond)
 
-				readLine += 1
+				read_line += 1
 
-	# sort lookupTable in reverse order (for currect substitutions later on)			
-	lookupTable.sort(key=lambda bond: bond[0], reverse=True)
+	# sort lookupTable in reverse order (for correct substitutions later on)
+	lookup_table.sort(key=lambda bond: bond[0], reverse=True)
 
-	return (symmetryNumber, nVertices, nExtraInfo, lookupTable)
+	return symmetry_number, n_vertices, n_extra_info, lookup_table
 
 
-###
-# reads in graphs list
-###
-def makeGraphList(pathToGraphsList, currOrder):
+def make_graph_list(path_to_graph_list, curr_order):
+	#
+
 	# read graph names and init list with read names
-	with open(pathToGraphsList + "/_0_graphsList_order" + str(currOrder) + ".cfg", "r") as file:
-		graphNamesList = file.readlines()
-	graphNamesList = [line.replace("\n", "") for line in graphNamesList]
+	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
+		graph_name_list = file.readlines()
+	graph_name_list = [line.replace("\n", "") for line in graph_name_list]
 
 	# Make sorted list with pairs of number of vertices and list of graph names,
 	# for example:
-	# [[2, ['pcut_LatticeModel_order1_graph_1', symmetryNumber, nExtraInfo, lookupTable]]]
-	# [[2, ['pcut_LatticeModel_order2_graph_1', symmetryNumber, nExtraInfo, lookupTable]], 
-	#		[3, ['pcut_LatticeModel_order2_graph_6', symmetryNumber, nExtraInfo, lookupTable]]]
+	# [[2, ['pcut_LatticeModel_order1_graph_1', symmetry_number, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order2_graph_1', symmetry_number, n_extra_info, lookup_table]],
+	#		[3, ['pcut_LatticeModel_order2_graph_6', symmetry_number, n_extra_info, lookup_table]]]
 
 	# init with number of vertices
-	sortedGraphList = [[x, []] for x in range(2, currOrder + 2)]
-	
+	sorted_graph_list = [[x, []] for x in range(2, curr_order + 2)]
+
 	# iterate over graph names
-	for graphName in graphNamesList:
-		
-		symmetryNumber, nVertices, nExtraInfo, lookupTable = readFromFile(pathToGraphsList + "/" + graphName)
-	
+	for graph_name in graph_name_list:
+
+		symmetry_number, n_vertices, n_extra_info, lookup_table = read_file(path_to_graph_list + "/" + graph_name)
+
 		# extract graph number
-		graphNumber = graphName
-		for o in range(1, currOrder + 1):
-			graphNumber = graphNumber.replace("_order" + str(o) + ".cfg", "")
+		graph_number = graph_name
+		for o in range(1, curr_order + 1):
+			graph_number = graph_number.replace("_order" + str(o) + ".cfg", "")
 
 		# append pair to sorted list
-		baseName = "pcut_LatticeModel_order" + str(currOrder) + "_graph"
-		
-		sortedGraphList[nVertices - 2][1].append([baseName + graphNumber, symmetryNumber, nExtraInfo, lookupTable])
+		base_name = "pcut_LatticeModel_order" + str(curr_order) + "_graph"
+
+		sorted_graph_list[n_vertices - 2][1].append([base_name + graph_number, symmetry_number, n_extra_info, lookup_table])
+
+	return sorted_graph_list
 
 
-	return sortedGraphList
+def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order):
+	# write Embedded_Functions for 0qp
 
-###
-# write Embedded_Functions for 0qp
-###
-def write0qpFile(outFile, pathToGraphContributions, graphList, nVertices, currOrder):
-	outFile.write("\t#if NSITES == " + str(nVertices) + "\n")
-	outFile.write("\t\tdouble f ( const State &state ) \n")
-	outFile.write("\t\t{\n")
-	outFile.write("\t\t\tdouble ret = 0;\n")
+	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
+	out_file.write("\t\tdouble f ( const State &state ) \n")
+	out_file.write("\t\t{\n")
+	out_file.write("\t\t\tdouble ret = 0;\n")
 
 	# init site positions
-	for n in range(nVertices):
-		outFile.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+	for n in range(n_vertices):
+		out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
 
-	# iteratoe over graph names and load 0QP contribution of graph
-	for graph in graphList:
-		graphName = graph[0]
-		lookupTable = graph[3]
-			
-		with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName
+	# iterate over graph names and load 0QP contribution of graph
+	for graph in graph_list:
+		graph_name = graph[0]
+		lookup_table = graph[3]
+
+		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
 							+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
 		if contribution != "" and contribution != "0" and contribution != "0.":
-			outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")
+			out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
 
-	outFile.write("\n\t\t\treturn ret;\n")
-	outFile.write("\t\t}\n")
+	out_file.write("\n\t\t\treturn ret;\n")
+	out_file.write("\t\t}\n")
 
-	outFile.write("\t#endif\n\n")
+	out_file.write("\t#endif\n\n")
 
 
-###
-# write Embedded_Functions for 1qp
-###
-def writeKFile(outFile, pathToGraphContributions, graphList, nVertices, currOrder, kEqual0=False):
-	outFile.write("\t#if NSITES == " + str(nVertices) + "\n")
-	outFile.write("\t\tdouble f ( const State &state ) \n")
-	outFile.write("\t\t{\n")
-	outFile.write("\t\t\tdouble ret = 0;\n")
+def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order, k_equal_0=False):
+	# write Embedded_Functions for 1qp
+	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
+	out_file.write("\t\tdouble f ( const State &state ) \n")
+	out_file.write("\t\t{\n")
+	out_file.write("\t\t\tdouble ret = 0;\n")
 
 	# init site positions
-	for n in range(nVertices):
-		outFile.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+	for n in range(n_vertices):
+		out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load contribution of graph
-	for graph in graphList:
-		graphName = graph[0]
-		lookupTable = graph[3]
-		
-		for i in range(nVertices):
-			for j in range(i, nVertices):
-				with open(pathToGraphContributions + "/order" + str(currOrder) + "/" + graphName
+	for graph in graph_list:
+		graph_name = graph[0]
+		lookup_table = graph[3]
+
+		for i in range(n_vertices):
+			for j in range(i, n_vertices):
+				with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
 									+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
 					contribution = file.read().replace("\n", "")
 				if contribution != "" and contribution != "0" and contribution != "0.":
-					if i == j or kEqual0 == True:
-						outFile.write("\t\t\tret += " + convert(contribution, lookupTable) + ";\n")
+					if i == j or k_equal_0:
+						out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
 					else:
-						outFile.write(
-							"\t\t\tret += (" + convert(contribution, lookupTable) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
+						out_file.write(
+							"\t\t\tret += (" + convert(contribution, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
 
-	outFile.write("\n\t\t\treturn ret;\n")
-	outFile.write("\t\t}\n")
-	outFile.write("\t#endif\n\n")
-
-
-# ==================================================================================================#
-###############
-# MAIN PROGRAM#
-###############
-# ==================================================================================================#
-
-###
-# usage of command line
-###
-def usage():
-	print(
-		"Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
+	out_file.write("\n\t\t\treturn ret;\n")
+	out_file.write("\t\t}\n")
+	out_file.write("\t#endif\n\n")
 
 
-###
-# main function handles command line options and then iterates over all orders to process
-###
-def main(argv):
-	pathToGraphsList = pathToGraphContributions = ""
-	maxOrder = 0
+def param_use(argv):
+	path_to_graph_list = path_to_graph_contributions = ""
+	max_order = 0
 	found_l = found_c = found_o = False
 	try:
-		opts, args = getopt.getopt(argv, "l:c:o:h", ["graphsListPath=", "graphContributionsPath=", "maxOrder=", "help"])
+		opts, args = getopt.getopt(argv, "l:c:o:h", ["graphListPath=", "graphContributionsPath=", "maxOrder=", "help"])
 	except getopt.GetoptError:
 		usage()
 		sys.exit(2)
 	for opt, arg in opts:
 		if opt in ("-h", "--help"):
 			print(
-				"Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
+				"Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -o <maximal order>")
 		elif opt in ("-l", "--graphsListPath"):
-			pathToGraphsList = arg
-			if pathToGraphsList[-1] == "/":
-				pathToGraphsList = pathToGraphsList[:-1]
+			path_to_graph_list = arg
+			if path_to_graph_list[-1] == "/":
+				path_to_graph_list = path_to_graph_list[:-1]
 			found_l = True
-		elif opt in ("-c", "graphContributionsPath"):
-			pathToGraphContributions = arg
-			if pathToGraphContributions[-1] == "/":
-				pathToGraphContributions = pathToGraphContributions[:-1]
+		elif opt in ("-c", "--graphContributionsPath"):
+			path_to_graph_contributions = arg
+			if path_to_graph_contributions[-1] == "/":
+				path_to_graph_contributions = path_to_graph_contributions[:-1]
 			found_c = True
 		elif opt in ("-o", "--maxOrder"):
-			maxOrder = int(arg)
+			max_order = int(arg)
 			found_o = True
 
 	if not found_l:
-		print("Path to graphslist required")
+		print("Path to graphlist required")
 		usage()
 		sys.exit(2)
 	if not found_c:
@@ -321,36 +253,43 @@ def main(argv):
 		usage()
 		sys.exit(2)
 
-	out0qpFile = open("Lookup/Embedded_Functions_0qp.hpp", "w")
-	outKFile = open("Lookup/Embedded_Functions_K.hpp", "w")
-	outK0File = open("Lookup/Embedded_Functions_K_0.hpp", "w")
+	return path_to_graph_list, path_to_graph_contributions, max_order
 
-	for currOrder in range(1, maxOrder + 1):
 
-		sortedGraphList = makeGraphList(pathToGraphsList, currOrder)
+def usage():
+	print(
+		"Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions> -o <maximal order>")
+
+
+def main(argv):
+	path_to_graph_list, path_to_graph_contributions, max_order = param_use(argv)
+
+	out_0qp_file = open("Lookup/Embedded_Functions_0qp.hpp", "w")
+	out_k_file = open("Lookup/Embedded_Functions_K.hpp", "w")
+	out_k0_file = open("Lookup/Embedded_Functions_K_0.hpp", "w")
+
+	for curr_order in range(1, max_order + 1):
+
+		sorted_graph_list = make_graph_list(path_to_graph_list, curr_order)
 		# out0qpFile.write("#include <complex>\n\n")
 
-		out0qpFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
-		outKFile.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
-		outK0File.write("#if PCUTORDER == " + str(currOrder) + "\n\n")
+		out_0qp_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
+		out_k_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
+		out_k0_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
 
-		# iterate over pairs [nVertices, [graphName list]]
-		for (nVertices, graphList) in sortedGraphList:
-		
-			# 0-QP
-			write0qpFile(out0qpFile, pathToGraphContributions, graphList, nVertices, currOrder)
-			# k != 0
-			writeKFile(outKFile, pathToGraphContributions, graphList, nVertices, currOrder)
-			# k = 0
-			writeKFile(outK0File, pathToGraphContributions, graphList, nVertices, currOrder, True)
+		# iterate over pairs [n_vertices, [graph_name list]]
+		for (n_vertices, graph_list) in sorted_graph_list:
+			write_0qp_file(out_0qp_file, path_to_graph_contributions, graph_list, n_vertices, curr_order)
+			write_k_file(out_k_file, path_to_graph_contributions, graph_list, n_vertices, curr_order)
+			write_k_file(out_k0_file, path_to_graph_contributions, graph_list, n_vertices, curr_order, True)
 
-		out0qpFile.write("#endif\n\n\n")
-		outKFile.write("#endif\n\n\n")
-		outK0File.write("#endif\n\n\n")
+		out_0qp_file.write("#endif\n\n\n")
+		out_k_file.write("#endif\n\n\n")
+		out_k0_file.write("#endif\n\n\n")
 
-	out0qpFile.close()
-	outKFile.close()
-	outK0File.close()
+	out_0qp_file.close()
+	out_k_file.close()
+	out_k0_file.close()
 
 
 if __name__ == "__main__":
