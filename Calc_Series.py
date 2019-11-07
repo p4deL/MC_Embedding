@@ -63,7 +63,8 @@ def process(path_to_contributions, info_tuple):
 								target_found = True
 
 						if not target_found:
-							print("no target integral value found")
+							print("@" + path_to_contributions + filename)
+							print("no target integral value found. Exiting...")
 							sys.exit(1)
 
 				# calculate stats
@@ -86,7 +87,8 @@ def process(path_to_contributions, info_tuple):
 		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
 	# write result to gap series file
-	with open(path_to_contributions + "gap_series_alpha" + str(alpha) + "_o" + str(max_order), 'w') as out_file:
+	with open(path_to_contributions + "gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
+						'w') as out_file:
 		out_file.write("#order\tprefactor\terror\n")
 		for count, pair in enumerate(prefactor_list, 1):
 			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
@@ -109,7 +111,7 @@ def param_use(argv):
 		sys.exit(1)
 
 	for opt, arg in opts:
-		if opt in ("-p", "--pathToContributions"): # TODO what if string does not end with /?
+		if opt in ("-p", "--pathToContributions"):  # TODO what if string does not end with /?
 			path_to_contributions = arg
 			found_path = True
 		elif opt in ("-k", "--kValue"):
@@ -155,6 +157,7 @@ def param_use(argv):
 def main(argv):
 	path_to_contributions, info_tuple = param_use(argv)
 	process(path_to_contributions, info_tuple)
+
 
 if __name__ == "__main__":
 	main(sys.argv[1:])
