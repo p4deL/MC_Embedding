@@ -9,6 +9,7 @@ typedef std::array<coord_t, N> State;
 
 // Parameters
 double ALPHA = 2.0;
+
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;

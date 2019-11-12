@@ -36,36 +36,6 @@ bool is_multiple_of_four( const __int128_t& num ) { return !(num - 4*(num/4)); }
 bool is_multiple_of_six( const __int128_t& num ) { return !(num - 6*(num/6)); }
 bool is_even( const int& num ) { return num%2 == 0; }
 
-//===== cosine parameter =================
-#if defined Beta
-	#if Beta == 0
-		#define cos(b) 1
-	
-	#elif Beta == 14
-		#define cos(b) 0.70710678118654757
-	
-	#elif Beta == 13
-		#define cos(b) 0.5
-	
-	#elif Beta == 12
-		#define cos(b) 0
-	
-	#elif Beta == 23
-		#define cos(b) -0.5
-	
-	#elif Beta == 34
-		#define cos(b) -0.70710678118654746
-	
-	#elif Beta == 1
-		#define cos(b) -1 
-		
-	#else
-		#define cos(b) cos(Beta)
-	#endif
-#else
-	#error Beta is not specified
-#endif
-
 //===== cosine ===========================
 /**
 	Lookup tables for Cosine	
@@ -129,7 +99,7 @@ bool is_even( const int& num ) { return num%2 == 0; }
 /** Initializes lookup tables (cosine, powers) */
 void tab_init ()
 {
-  for (int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
+  for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
   {
     tab_value[pos_x+tab_base] = slow_pow(pos_x);
     tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);

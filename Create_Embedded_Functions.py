@@ -5,8 +5,7 @@
 #
 # Program takes graph contribution and converts them into c++ readable contributions and puts together contribution
 # of same order and same number of sites.
-# Usage:  Usage: Create_Embedded_Functions.py -l <path to graphslist> -c <path to graph contributions>
-# -o <maximal order>
+# Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -o <maximal order>
 #
 import getopt
 import os
@@ -54,7 +53,6 @@ def convert(string, lookup_table):
 	# string = string.replace("(", "std::complex(")
 
 	# reverse string to start search from behind
-	string = string.replace("Cos[b]", "cos(b)")
 
 	rev_string = reverse(string)
 	second = 0
@@ -75,6 +73,7 @@ def convert(string, lookup_table):
 
 			# create replacement string of base
 			replacement = "pow(" + base + ", " + exponent + ")"
+
 			# do substitution in actual string
 			index = len(rev_string) - second
 			string = string[:index - 1] + replacement + string[index + 1 + len(base):]
@@ -117,7 +116,6 @@ def read_file(name):
 
 
 def make_graph_list(path_to_graph_list, curr_order):
-	#
 
 	# read graph names and init list with read names
 	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
@@ -145,7 +143,6 @@ def make_graph_list(path_to_graph_list, curr_order):
 
 		# append pair to sorted list
 		base_name = "pcut_LatticeModel_order" + str(curr_order) + "_graph"
-
 		sorted_graph_list[n_vertices - 2][1].append([base_name + graph_number, symmetry_number, n_extra_info, lookup_table])
 
 	return sorted_graph_list

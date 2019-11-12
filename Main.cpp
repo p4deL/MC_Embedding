@@ -85,7 +85,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 		std::cerr << "Set value for alpha!" << std::endl;
 		exit(1);
 	}
-
+	
 	#ifndef K
 		#ifndef GS
 		    if(!kSet) 
@@ -139,13 +139,21 @@ int main(int argc, const char* argv[])
 	  output_file << "# Step\tRunning mean\tVertex positions" << std::endl;
 	  output_file.close();
 	}
+		
 
 	std::cout << "# System positions initialized to: \n# ";
 	for(int j = 0 ; j != N; ++j)
   	std::cout << curr_state[j] << " ";
 	std::cout << std::endl << std::endl;
 
-	MC_run();
+	if(weight_param == 0) 
+	{
+		// these graph do not contribute so target integral should to zero but do not divide by zero
+		total_est_ref.sum = 1;
+		writeCurrentStatusToFile();
+	}	
+	else
+		MC_run();
 
   return 0;
 }

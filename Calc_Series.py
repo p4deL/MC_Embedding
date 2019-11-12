@@ -69,7 +69,7 @@ def process(path_to_contributions, info_tuple):
 
 				# calculate stats
 				mean = target_integrals.mean()
-				std_dev = target_integrals.std(ddof=1)
+				std_dev = target_integrals.std(ddof=1)  # FIXME should be set to zero for only one seed
 				std_err = std_dev / sqrt(numb_seeds)
 				site_specific_contributions = append(site_specific_contributions, mean)
 				site_specific_contributions_err = append(site_specific_contributions_err, std_err * std_err)
