@@ -1,14 +1,15 @@
 // print_stepsize should be a multiple of re_center_stepsize
 // Set print_stepsize to print output every < 1min ?!
 
-#if PCUTORDER <= 5
-  const uint64_t print_stepsize = 60000000;
+#if PCUTORDER <= 4
+  const uint64_t print_stepsize = 10000000;
 #else
-	#if PCUTORDER <= 7 || ( PCUTORDER==8 && (NSITES==2||NSITES==3||NSITES==7||NSITES==8||NSITES==9) ) || ( PCUTORDER==9 && (NSITES==3||NSITES==9||NSITES==10) )
-	  const uint64_t print_stepsize = 10000000;
-	#endif
-	#if ( PCUTORDER==8 && (NSITES==4||NSITES==5||NSITES==6) ) || ( PCUTORDER==9 && (NSITES==4||NSITES==8) )        
-	  const uint64_t print_stepsize = 2000000;
+	#if PCUTORDER <= 5 || ( PCUTORDER==6 && (NSITES==2||NSITES==6||NSITES==7) ) || ( PCUTORDER==7 && (NSITES==2||NSITES==7||NSITES==8) )
+	  const uint64_t print_stepsize = 5000000;
+	#else
+		#if PCUTORDER <=8      
+	  	const uint64_t print_stepsize = 2000000;
+		#endif
 	#endif
 	#if PCUTORDER==9 && (NSITES==5||NSITES==6||NSITES==7) 
 	  const uint64_t print_stepsize = 500000;
