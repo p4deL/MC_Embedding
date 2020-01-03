@@ -51,9 +51,10 @@ def convert(string, lookup_table):
 
 	# substitute prefactor brackets with std::complex #
 	# string = string.replace("(", "std::complex(")
+	# converts to strange mathematica output c++ flaoting point number format
+	string = string.replace("*^", "e") 
 
 	# reverse string to start search from behind
-
 	rev_string = reverse(string)
 	second = 0
 
