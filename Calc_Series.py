@@ -11,6 +11,7 @@
 import getopt
 import os
 import sys
+from uncertainties import ufloat
 from numpy import array
 from numpy import append
 from numpy import sqrt
@@ -25,6 +26,15 @@ def list_files(path_to_contributions, base_name):
 			ret_list.append(f)
 
 	return ret_list
+
+
+def round_sci(values_list):
+	results_list = []
+	for value, value_err in values_list:
+		u_value = ufloat(value, value_err)
+		results_list.append('{:eSL}'.format(u_value))
+
+	return results_list
 
 
 def process(path_to_contributions, info_tuple):
@@ -92,6 +102,12 @@ def process(path_to_contributions, info_tuple):
 		out_file.write("#order\tprefactor\terror\n")
 		for count, pair in enumerate(prefactor_list, 1):
 			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
+
+	rounded = round_sci(prefactor_list)
+	with open(path_to_contributions + "latex_gap_series__k_alpha" + str(alpha) + ".dat",
+						'w') as out_file:
+		for res in rounded:
+			out_file.write(res + '\n')
 
 
 def usage():
