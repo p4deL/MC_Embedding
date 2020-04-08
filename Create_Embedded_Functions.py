@@ -46,12 +46,176 @@ def reverse(string):
 	return string[::-1]
 
 
+def simplify(string):
+	# TODO Description
+	tmp_list = string.split("+")
+	poly_list = []
+	# iterate over summands
+	for summand in tmp_list:
+
+		# input real solver
+		monomial_list = summand.split("-")
+
+		# handling special cases if first monomial has a negative sign
+		# TODO really needed?
+		#if monomial_list[0] == "(":
+		#	monomial_list[1] = "-(" + monomial_list[1]
+		#	monomial_list.pop(0)
+
+		#print(monomial_list)
+		for idx, monomial in enumerate(monomial_list):
+			if monomial != "":
+				tmp_str = monomial.replace(" ", "")
+				if idx == 0:
+					poly_list.append("+" + tmp_str)
+				else:
+					poly_list.append("-" + tmp_str)
+
+	#print(poly_list)
+	return poly_list
+
+
+def eq_sec_entry_lists(sorted_list_1, sorted_list_2):
+	for el_1, el_2 in zip(sorted_list_1, sorted_list_2):
+		if el_1[1] != el_2[1]:
+			return False
+
+	return True
+
+
+def convert_3(poly_list, lookup_table):
+	# converts graph contributions as poly_list into suitable c++ format
+
+	#for monomial in poly_list:
+	#	# converts to strange mathematica output c++ floating point number format
+	#	monomial = monomial.replace("*^", "e")
+
+	#exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
+	out_str = ""
+	data_list = []
+	for monomial in poly_list:
+		monomial = monomial.replace("*^", "e")
+		#for bond in lookup_table:
+		#	monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+
+		inner_list = []
+		for idx, el in enumerate(monomial.split("*")):
+			if idx == 0:
+				inner_list.append(float(el))
+				inner_list.append([])
+			else:
+				param_pos = el.find("x")
+				exp_pos = el.find("^")
+				if exp_pos != -1:
+					exponent = int(el[exp_pos+1:])
+					param_number = int(el[param_pos+1:exp_pos])
+					inner_list[1].append([param_number, exponent])
+				else:
+					param_number = int(el[param_pos + 1:])
+					inner_list[1].append([param_number, 1])
+
+		data_list.append(inner_list)
+
+
+	# cosmetics
+	#if out_str[:2] == "*+":
+	#	out_str = out_str[2:]
+	#if out_str[:2] == "*-":
+	#	out_str = out_str[1:]
+	#out_str = out_str.replace("*+", " + ")
+	#out_str = out_str.replace("*-", " - ")
+
+	# sort sort bonds by exponents
+	data_list = [[el[0], sorted(el[1], key=lambda x: x[1], reverse=True)] for el in data_list]
+	# sort by prefactors
+	data_list = sorted(data_list, key=lambda x: x[0])
+
+	reduced_data_list = []
+	if len(data_list) > 1:
+		idx_red = 0
+		for idx, el in enumerate(data_list):
+			if idx == 0:
+				reduced_data_list.append(el)
+			elif reduced_data_list[idx_red][0] == el[0] and eq_sec_entry_lists(reduced_data_list[idx_red][1], el[1]):
+				reduced_data_list[idx_red][0] += el[0]
+			else:
+				reduced_data_list.append(el)
+				idx_red += 1
+	else:
+		reduced_data_list = data_list
+
+	print(reduced_data_list)
+
+	out_str = ""
+	for idx, monomial in enumerate(reduced_data_list):
+		prefactor = monomial[0]
+		if idx == 0:
+			out_str += str(prefactor)
+		elif prefactor < 0:
+			out_str += " - " + str(abs(prefactor))
+		else:
+			out_str += " + " + str(prefactor)
+
+		for el in monomial[1]:
+			param_number = str(el[0])
+			exponent = str(el[1])
+			if exponent == "1":
+				out_str += "*x" + param_number
+			else:
+				out_str += "*pow(x" + param_number + ", " + exponent + ")"
+
+	for bond in lookup_table:
+		out_str = out_str.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+
+
+	print(out_str)
+
+
+	return out_str
+
+
+def convert_2(poly_list, lookup_table):
+	# converts graph contributions as poly_list into suitable c++ format
+
+	#for monomial in poly_list:
+	#	# converts to strange mathematica output c++ floating point number format
+	#	monomial = monomial.replace("*^", "e")
+
+	#exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
+	out_str = ""
+	for monomial in poly_list:
+		monomial = monomial.replace("*^", "e")
+		for bond in lookup_table:
+			monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+
+		for el in monomial.split("*"):
+			pos = el.find("^")
+			if pos != -1:
+				exponent = el[pos+1:]
+				base = el[:pos]
+				tmp_str = "pow(" + base + ", " + exponent + ")"
+			else:
+				tmp_str = el
+
+			out_str += "*" + tmp_str
+
+	# cosmetics
+	if out_str[:2] == "*+":
+		out_str = out_str[2:]
+	if out_str[:2] == "*-":
+		out_str = out_str[1:]
+	out_str = out_str.replace("*+", " + ")
+	out_str = out_str.replace("*-", " - ")
+	print(out_str)
+	return out_str
+
+
 def convert(string, lookup_table):
-	# converts graph contributions into suitable c++ format
+	# converts string graph contributions into suitable c++ format
 
 	# substitute prefactor brackets with std::complex #
 	# string = string.replace("(", "std::complex(")
-	# converts to strange mathematica output c++ flaoting point number format
+	# converts to strange mathematica output c++ floating point number format
 	string = string.replace("*^", "e")
 
 	# reverse string to start search from behind
@@ -79,8 +243,7 @@ def convert(string, lookup_table):
 			index = len(rev_string) - second
 			string = string[:index - 1] + replacement + string[index + 1 + len(base):]
 
-	# substitute bonds variables with power law # 
-
+	# substitute bonds variables with power law #
 	for bond in lookup_table:
 		string = string.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
@@ -117,7 +280,6 @@ def read_file(name):
 
 
 def make_graph_list(path_to_graph_list, curr_order):
-
 	# read graph names and init list with read names
 	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
 		graph_name_list = file.readlines()
@@ -170,7 +332,11 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 							+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
 		if contribution != "" and contribution != "0" and contribution != "0.":
-			out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
+			#out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
+			poly_list = simplify(contribution)
+			out_file.write("\t\t\tret += " + convert_3(poly_list, lookup_table) + ";\n")
+
+
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
