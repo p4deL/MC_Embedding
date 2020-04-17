@@ -129,6 +129,8 @@ def param_use(argv):
 	for opt, arg in opts:
 		if opt in ("-p", "--pathToContributions"):  # TODO what if string does not end with /?
 			path_to_contributions = arg
+			if path_to_contributions[-1] == "/":
+				path_to_contributions = path_to_contributions[:-1]
 			found_path = True
 		elif opt in ("-k", "--kValue"):
 			k_value = arg
