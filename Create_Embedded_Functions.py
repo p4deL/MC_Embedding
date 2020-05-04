@@ -5,7 +5,8 @@
 #
 # Program takes graph contribution and converts them into c++ readable contributions and puts together contribution
 # of same order and same number of sites.
-# Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -o <maximal order>
+# Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -m <model name>
+# 	-o <maximal order>
 #
 import getopt
 import os
@@ -57,12 +58,10 @@ def simplify(string):
 		monomial_list = summand.split("-")
 
 		# handling special cases if first monomial has a negative sign
-		# TODO really needed?
 		#if monomial_list[0] == "(":
 		#	monomial_list[1] = "-(" + monomial_list[1]
 		#	monomial_list.pop(0)
 
-		#print(monomial_list)
 		for idx, monomial in enumerate(monomial_list):
 			if monomial != "":
 				tmp_str = monomial.replace(" ", "")
@@ -86,16 +85,16 @@ def eq_sec_entry_lists(sorted_list_1, sorted_list_2):
 def convert_3(poly_list, lookup_table):
 	# converts graph contributions as poly_list into suitable c++ format
 
-	#for monomial in poly_list:
+	# for monomial in poly_list:
 	#	# converts to strange mathematica output c++ floating point number format
 	#	monomial = monomial.replace("*^", "e")
 
-	#exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
+	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
 	out_str = ""
 	data_list = []
 	for monomial in poly_list:
 		monomial = monomial.replace("*^", "e")
-		#for bond in lookup_table:
+		# for bond in lookup_table:
 		#	monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
 		inner_list = []
@@ -107,24 +106,15 @@ def convert_3(poly_list, lookup_table):
 				param_pos = el.find("x")
 				exp_pos = el.find("^")
 				if exp_pos != -1:
-					exponent = int(el[exp_pos+1:])
-					param_number = int(el[param_pos+1:exp_pos])
+					exponent = int(el[exp_pos + 1:])
+					param_number = int(el[param_pos + 1:exp_pos])
 					inner_list[1].append([param_number, exponent])
 				else:
 					param_number = int(el[param_pos + 1:])
 					inner_list[1].append([param_number, 1])
 
 		data_list.append(inner_list)
-
-
-	# cosmetics
-	#if out_str[:2] == "*+":
-	#	out_str = out_str[2:]
-	#if out_str[:2] == "*-":
-	#	out_str = out_str[1:]
-	#out_str = out_str.replace("*+", " + ")
-	#out_str = out_str.replace("*-", " - ")
-
+	print(data_list)
 	# sort sort bonds by exponents
 	data_list = [[el[0], sorted(el[1], key=lambda x: x[1], reverse=True)] for el in data_list]
 	# sort by prefactors
@@ -143,8 +133,6 @@ def convert_3(poly_list, lookup_table):
 				idx_red += 1
 	else:
 		reduced_data_list = data_list
-
-	print(reduced_data_list)
 
 	out_str = ""
 	for idx, monomial in enumerate(reduced_data_list):
@@ -167,21 +155,17 @@ def convert_3(poly_list, lookup_table):
 	for bond in lookup_table:
 		out_str = out_str.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
-
-	print(out_str)
-
-
 	return out_str
 
 
 def convert_2(poly_list, lookup_table):
 	# converts graph contributions as poly_list into suitable c++ format
 
-	#for monomial in poly_list:
+	# for monomial in poly_list:
 	#	# converts to strange mathematica output c++ floating point number format
 	#	monomial = monomial.replace("*^", "e")
 
-	#exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
+	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
 	out_str = ""
 	for monomial in poly_list:
 		monomial = monomial.replace("*^", "e")
@@ -191,7 +175,7 @@ def convert_2(poly_list, lookup_table):
 		for el in monomial.split("*"):
 			pos = el.find("^")
 			if pos != -1:
-				exponent = el[pos+1:]
+				exponent = el[pos + 1:]
 				base = el[:pos]
 				tmp_str = "pow(" + base + ", " + exponent + ")"
 			else:
@@ -279,7 +263,7 @@ def read_file(name):
 	return symmetry_number, n_vertices, n_extra_info, lookup_table
 
 
-def make_graph_list(path_to_graph_list, curr_order):
+def make_graph_list(path_to_graph_list, model, curr_order):
 	# read graph names and init list with read names
 	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
 		graph_name_list = file.readlines()
@@ -305,7 +289,7 @@ def make_graph_list(path_to_graph_list, curr_order):
 			graph_number = graph_number.replace("_order" + str(o) + ".cfg", "")
 
 		# append pair to sorted list
-		base_name = "pcut_LatticeModel_order" + str(curr_order) + "_graph"
+		base_name = "pcut_" + model + "_order" + str(curr_order) + "_graph"
 		sorted_graph_list[n_vertices - 2][1].append([base_name + graph_number, symmetry_number, n_extra_info, lookup_table])
 
 	return sorted_graph_list
@@ -332,11 +316,9 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 							+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
 		if contribution != "" and contribution != "0" and contribution != "0.":
-			#out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
+			# out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
 			poly_list = simplify(contribution)
 			out_file.write("\t\t\tret += " + convert_3(poly_list, lookup_table) + ";\n")
-
-
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -378,18 +360,19 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 
 
 def param_use(argv):
-	path_to_graph_list = path_to_graph_contributions = ""
+	path_to_graph_list = path_to_graph_contributions = model = ""
 	max_order = 0
-	found_l = found_c = found_o = False
+	found_l = found_c = found_m = found_o = False
 	try:
-		opts, args = getopt.getopt(argv, "l:c:o:h", ["graphListPath=", "graphContributionsPath=", "maxOrder=", "help"])
+		opts, args = getopt.getopt(argv, "l:c:m:o:h", ["graphListPath=", "graphContributionsPath=", "model=", "maxOrder=", "help"])
 	except getopt.GetoptError:
 		usage()
 		sys.exit(2)
 	for opt, arg in opts:
 		if opt in ("-h", "--help"):
 			print(
-				"Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -o <maximal order>")
+				"Usage: Create_Embedded_Functions.py -l <path to graph list> -c <path to graph contributions> -m <model name> "
+				"-o <maximal order>")
 		elif opt in ("-l", "--graphsListPath"):
 			path_to_graph_list = arg
 			if path_to_graph_list[-1] == "/":
@@ -400,6 +383,9 @@ def param_use(argv):
 			if path_to_graph_contributions[-1] == "/":
 				path_to_graph_contributions = path_to_graph_contributions[:-1]
 			found_c = True
+		elif opt in ("-m", "--model"):
+			model = arg
+			found_m = True
 		elif opt in ("-o", "--maxOrder"):
 			max_order = int(arg)
 			found_o = True
@@ -412,12 +398,16 @@ def param_use(argv):
 		print("Path to graph contributions required")
 		usage()
 		sys.exit(2)
+	if not found_m:
+		print("Name of model must be specified")
+		usage()
+		sys.exit(2)
 	if not found_o:
 		print("Maximal order must be specified")
 		usage()
 		sys.exit(2)
 
-	return path_to_graph_list, path_to_graph_contributions, max_order
+	return path_to_graph_list, path_to_graph_contributions, model, max_order
 
 
 def usage():
@@ -426,7 +416,7 @@ def usage():
 
 
 def main(argv):
-	path_to_graph_list, path_to_graph_contributions, max_order = param_use(argv)
+	path_to_graph_list, path_to_graph_contributions, model, max_order = param_use(argv)
 
 	out_0qp_file = open("Lookup/Embedded_Functions_0qp.hpp", "w")
 	out_k_file = open("Lookup/Embedded_Functions_K.hpp", "w")
@@ -434,7 +424,7 @@ def main(argv):
 
 	for curr_order in range(1, max_order + 1):
 
-		sorted_graph_list = make_graph_list(path_to_graph_list, curr_order)
+		sorted_graph_list = make_graph_list(path_to_graph_list, model, curr_order)
 		# out0qpFile.write("#include <complex>\n\n")
 
 		out_0qp_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")

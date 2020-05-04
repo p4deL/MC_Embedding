@@ -42,8 +42,8 @@ doc :
 gs:
 	module load boost; \
 	module load gcc; \
-	for ORDER in 2 3 4 5 6 7; do \
-		for NSITES in 2 3 4 5 6 7 8; do \
+	for ORDER in 2 3 4 5 6 7 8 9; do \
+		for NSITES in 2 3 4 5 6 7 8 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
 				make MC1D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
@@ -53,8 +53,8 @@ gs:
 pi:
 	module load boost; \
 	module load gcc; \
-	for ORDER in 1 2 3 4 5 6 7; do \
-		for NSITES in 2 3 4 5 6 7 8; do \
+	for ORDER in 1 2 3 4 5 6 7 8 9; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 				make MC1D.PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
@@ -64,8 +64,8 @@ pi:
 zero:
 	module loadboost; \
 	module load gcc; \
-	for ORDER in 1 2 3 4 5 6 7; do \
-		for NSITES in 2 3 4 5 6 7 8; do \
+	for ORDER in 1 2 3 4 5 6 7 8 9; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 		  	make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
