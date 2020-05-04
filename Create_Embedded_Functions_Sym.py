@@ -8,6 +8,7 @@
 # Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist>
 # -c <path to graph contributions> -m <model name>	-o <maximal order>
 #
+# TODO Add comments!
 import getopt
 import os
 import re
@@ -71,7 +72,6 @@ def contribution_to_poly_list(string):
 				else:
 					poly_list.append("-" + tmp_str)
 
-	# print(poly_list)
 	return poly_list
 
 
@@ -83,15 +83,13 @@ def eq_sec_entry_lists(sorted_list_1, sorted_list_2):
 	return True
 
 
-def convert_0qp(poly_list, lookup_table):
+def convert(poly_list, sym_numb, lookup_table):
 	# converts graph contributions as poly_list into suitable c++ format
 
 	# for monomial in poly_list:
 	#	# converts to strange mathematica output c++ floating point number format
 	#	monomial = monomial.replace("*^", "e")
 
-	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
-	out_str = ""
 	data_list = []
 	for monomial in poly_list:
 		monomial = monomial.replace("*^", "e")
@@ -115,7 +113,7 @@ def convert_0qp(poly_list, lookup_table):
 					inner_list[1].append([param_number, 1])
 
 		data_list.append(inner_list)
-	# print(data_list)
+
 	# sort sort bonds by exponents
 	data_list = [[el[0], sorted(el[1], key=lambda x: x[1], reverse=True)] for el in data_list]
 	# sort by prefactors
@@ -137,7 +135,10 @@ def convert_0qp(poly_list, lookup_table):
 
 	out_str = ""
 	for idx, monomial in enumerate(reduced_data_list):
-		prefactor = monomial[0]
+		if sym_numb == -1:  # no individual symmetry number (0qp)
+			prefactor = monomial[0]
+		else:  # individual symmetry number for this specific hopping (1qp)
+			prefactor = monomial[0] * int(sym_numb)
 		if idx == 0:
 			out_str += str(prefactor)
 		elif prefactor < 0:
@@ -159,7 +160,7 @@ def convert_0qp(poly_list, lookup_table):
 	return out_str
 
 
-def convert_1qp(poly_list, sym_numb, lookup_table):
+def convert_1qp_safe(poly_list, sym_numb, lookup_table):
 	# converts graph contributions as poly_list into suitable c++ format
 
 	# for monomial in poly_list:
@@ -169,7 +170,7 @@ def convert_1qp(poly_list, sym_numb, lookup_table):
 	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
 	out_str = ""
 	for monomial in poly_list:
-		print(monomial)
+
 		monomial = monomial.replace("*^", "e")
 		for bond in lookup_table:
 			monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
@@ -191,7 +192,6 @@ def convert_1qp(poly_list, sym_numb, lookup_table):
 
 			out_str += "*" + tmp_str
 
-	print(out_str)
 	# cosmetics
 	if out_str[:2] == "*+":
 		out_str = out_str[2:]
@@ -199,7 +199,6 @@ def convert_1qp(poly_list, sym_numb, lookup_table):
 		out_str = out_str[1:]
 	out_str = out_str.replace("*+", " + ")
 	out_str = out_str.replace("*-", " - ")
-	print(out_str)
 
 	return out_str
 
@@ -298,13 +297,11 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 		graph_name = graph[0]
 		lookup_table = graph[4]
 
-		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
-							+ "_0qp.dat", "r") as file:
+		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
 		if contribution != "" and contribution != "0" and contribution != "0.":
-			# out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
 			poly_list = contribution_to_poly_list(contribution)
-			out_file.write("\t\t\tret += " + convert_0qp(poly_list, lookup_table) + ";\n")
+			out_file.write("\t\t\tret += " + convert(poly_list, -1, lookup_table) + ";\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -329,32 +326,19 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 		hopping_list = graph[2]
 		lookup_table = graph[4]
 
-		print(graph_name)
 		for (i, j, sym_numb) in hopping_list:
 
-			with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
-								+ "_site_" + i + "_to_" + j + ".dat", "r") as file:
+			with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_site_" + i + "_to_" + j
+								+ ".dat", "r") as file:
 				contribution = file.read().replace("\n", "")
 			if contribution != "" and contribution != "0" and contribution != "0.":
 				poly_list = contribution_to_poly_list(contribution)
 				if i == j or k_equal_0:
-					out_file.write("\t\t\tret += " + convert_1qp(poly_list, sym_numb, lookup_table) + ";\n")
+					out_file.write("\t\t\tret += " + convert(poly_list, sym_numb, lookup_table) + ";\n")
 				else:
 					out_file.write(
-						"\t\t\tret += (" + convert_1qp(poly_list, sym_numb, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
+						"\t\t\tret += (" + convert(poly_list, sym_numb, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
 							i) + ");\n")
-
-	# for i in range(n_vertices):
-	#	for j in range(i, n_vertices):
-	#		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
-	#							+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
-	#			contribution = file.read().replace("\n", "")
-	#		if contribution != "" and contribution != "0" and contribution != "0.":
-	#			if i == j or k_equal_0:
-	#				out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
-	#			else:
-	#				out_file.write(
-	#					"\t\t\tret += (" + convert(contribution, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -366,8 +350,8 @@ def param_use(argv):
 	max_order = 0
 	found_l = found_c = found_m = found_o = False
 	try:
-		opts, args = getopt.getopt(argv, "l:c:m:o:h",
-															 ["graphListPath=", "graphContributionsPath=", "model=", "maxOrder=", "help"])
+		opts, args = getopt.getopt(argv, "l:c:m:o:h", ["graphListPath=", "graphContributionsPath=", "model=", "maxOrder=",
+																									 "help"])
 	except getopt.GetoptError:
 		usage()
 		sys.exit(2)
