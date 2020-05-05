@@ -14,8 +14,7 @@ import sys
 
 
 def listdir_nohidden(path):
-	# lists all files in dir except hidden ones
-
+	"""List all files in path except hidden ones."""
 	ret_list = []
 	for f in os.listdir(path):
 		if not f.startswith('.'):
@@ -24,8 +23,7 @@ def listdir_nohidden(path):
 
 
 def convert_to_float(frac_str):
-	# converts fractional string number to float
-
+	"""Convert fractional string number to float."""
 	try:
 		return float(frac_str)
 	except ValueError:
@@ -40,28 +38,33 @@ def convert_to_float(frac_str):
 
 
 def is_comment(string):
+	"""Test for comment or empty line."""
 	return string.startswith('#') or string.startswith("\n")
 
 
 def reverse(string):
+	"""Return reversed string."""
 	return string[::-1]
 
 
-def simplify(string):
-	# TODO Description
+def contribution_to_poly_list(string):
+	"""Transform string polynomial to list of monomials."""
 	tmp_list = string.split("+")
 	poly_list = []
+
 	# iterate over summands
 	for summand in tmp_list:
 
 		# input real solver
 		monomial_list = summand.split("-")
 
+		# Probably not needed
 		# handling special cases if first monomial has a negative sign
-		#if monomial_list[0] == "(":
+		# if monomial_list[0] == "(":
 		#	monomial_list[1] = "-(" + monomial_list[1]
 		#	monomial_list.pop(0)
 
+		# iterate over monomials and add correct sign
 		for idx, monomial in enumerate(monomial_list):
 			if monomial != "":
 				tmp_str = monomial.replace(" ", "")
@@ -70,108 +73,24 @@ def simplify(string):
 				else:
 					poly_list.append("-" + tmp_str)
 
-	#print(poly_list)
 	return poly_list
 
 
-def eq_sec_entry_lists(sorted_list_1, sorted_list_2):
-	for el_1, el_2 in zip(sorted_list_1, sorted_list_2):
-		if el_1[1] != el_2[1]:
-			return False
+def convert(poly_list, lookup_table):
+	"""Substitute the perturbation parameters in the contribution (list of monomials) by the vertices connected by the
+	associated link of the graph using the lookup table and convert the contribution to a single string in the proper
+	C++ format for the MCMC program. Lastly, return the string.
+	"""
 
-	return True
-
-
-def convert_3(poly_list, lookup_table):
-	# converts graph contributions as poly_list into suitable c++ format
-
-	# for monomial in poly_list:
-	#	# converts to strange mathematica output c++ floating point number format
-	#	monomial = monomial.replace("*^", "e")
-
-	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
-	out_str = ""
-	data_list = []
-	for monomial in poly_list:
-		monomial = monomial.replace("*^", "e")
-		# for bond in lookup_table:
-		#	monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
-
-		inner_list = []
-		for idx, el in enumerate(monomial.split("*")):
-			if idx == 0:
-				inner_list.append(float(el))
-				inner_list.append([])
-			else:
-				param_pos = el.find("x")
-				exp_pos = el.find("^")
-				if exp_pos != -1:
-					exponent = int(el[exp_pos + 1:])
-					param_number = int(el[param_pos + 1:exp_pos])
-					inner_list[1].append([param_number, exponent])
-				else:
-					param_number = int(el[param_pos + 1:])
-					inner_list[1].append([param_number, 1])
-
-		data_list.append(inner_list)
-	print(data_list)
-	# sort sort bonds by exponents
-	data_list = [[el[0], sorted(el[1], key=lambda x: x[1], reverse=True)] for el in data_list]
-	# sort by prefactors
-	data_list = sorted(data_list, key=lambda x: x[0])
-
-	reduced_data_list = []
-	if len(data_list) > 1:
-		idx_red = 0
-		for idx, el in enumerate(data_list):
-			if idx == 0:
-				reduced_data_list.append(el)
-			elif reduced_data_list[idx_red][0] == el[0] and eq_sec_entry_lists(reduced_data_list[idx_red][1], el[1]):
-				reduced_data_list[idx_red][0] += el[0]
-			else:
-				reduced_data_list.append(el)
-				idx_red += 1
-	else:
-		reduced_data_list = data_list
-
-	out_str = ""
-	for idx, monomial in enumerate(reduced_data_list):
-		prefactor = monomial[0]
-		if idx == 0:
-			out_str += str(prefactor)
-		elif prefactor < 0:
-			out_str += " - " + str(abs(prefactor))
-		else:
-			out_str += " + " + str(prefactor)
-
-		for el in monomial[1]:
-			param_number = str(el[0])
-			exponent = str(el[1])
-			if exponent == "1":
-				out_str += "*x" + param_number
-			else:
-				out_str += "*pow(x" + param_number + ", " + exponent + ")"
-
-	for bond in lookup_table:
-		out_str = out_str.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
-
-	return out_str
-
-
-def convert_2(poly_list, lookup_table):
-	# converts graph contributions as poly_list into suitable c++ format
-
-	# for monomial in poly_list:
-	#	# converts to strange mathematica output c++ floating point number format
-	#	monomial = monomial.replace("*^", "e")
-
-	# exp_param_list = [monomial.replace("*^", "e").split("*") for monomial in poly_list]
+	# iterate over monomials
 	out_str = ""
 	for monomial in poly_list:
 		monomial = monomial.replace("*^", "e")
+		# replace parameters by iterating over lookup table to find sites
 		for bond in lookup_table:
 			monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
+		# replace powers
 		for el in monomial.split("*"):
 			pos = el.find("^")
 			if pos != -1:
@@ -190,53 +109,12 @@ def convert_2(poly_list, lookup_table):
 		out_str = out_str[1:]
 	out_str = out_str.replace("*+", " + ")
 	out_str = out_str.replace("*-", " - ")
-	print(out_str)
+
 	return out_str
 
 
-def convert(string, lookup_table):
-	# converts string graph contributions into suitable c++ format
-
-	# substitute prefactor brackets with std::complex #
-	# string = string.replace("(", "std::complex(")
-	# converts to strange mathematica output c++ floating point number format
-	string = string.replace("*^", "e")
-
-	# reverse string to start search from behind
-	rev_string = reverse(string)
-	second = 0
-
-	while True:
-		# search remaining string
-		rev_string = rev_string[second:]
-		# find a power in string
-		first = rev_string.find("^")
-		if first == -1:
-			break
-		else:
-			# find exponent of power
-			exponent = rev_string[first - 1]  # FIXME works only for exponents with one digit
-			# find base of power
-			second = rev_string[first:].find("*") + len(rev_string[:first - 1])
-			base = reverse(rev_string[first + 1:second + 1])
-
-			# create replacement string of base
-			replacement = "pow(" + base + ", " + exponent + ")"
-
-			# do substitution in actual string
-			index = len(rev_string) - second
-			string = string[:index - 1] + replacement + string[index + 1 + len(base):]
-
-	# substitute bonds variables with power law #
-	for bond in lookup_table:
-		string = string.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
-
-	return string
-
-
-def read_file(name):
-	# read in number of vertices, number of extra info bits and lookup table for
-	# bond number - vertices
+def read_bondfile(name):
+	"""Read in the number of vertices, number fo extra info bits and lookup table of bond file."""
 
 	read_line = symmetry_number = n_vertices = n_extra_info = 0
 	lookup_table = []
@@ -264,12 +142,15 @@ def read_file(name):
 
 
 def make_graph_list(path_to_graph_list, model, curr_order):
-	# read graph names and init list with read names
+	"""Read graph names and make a (complicated) list where all symmetry reduced hoppings of those graphs are sorted by
+	the number of vertices of the associated graph.
+	"""
+	# read graph list
 	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
 		graph_name_list = file.readlines()
 	graph_name_list = [line.replace("\n", "") for line in graph_name_list]
 
-	# Make sorted list with pairs of number of vertices and list of graph names,
+	# Goal: Make sorted list with pairs of number of vertices and list of graph names,
 	# for example:
 	# [[2, ['pcut_LatticeModel_order1_graph_1', symmetry_number, n_extra_info, lookup_table]]]
 	# [[2, ['pcut_LatticeModel_order2_graph_1', symmetry_number, n_extra_info, lookup_table]],
@@ -281,7 +162,8 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 	# iterate over graph names
 	for graph_name in graph_name_list:
 
-		symmetry_number, n_vertices, n_extra_info, lookup_table = read_file(path_to_graph_list + "/" + graph_name)
+		# extract info from bondfile
+		symmetry_number, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
 
 		# extract graph number
 		graph_number = graph_name
@@ -296,7 +178,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 
 
 def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order):
-	# write Embedded_Functions for 0qp
+	"""Write graph 0qp contributions of current order and number of vertices to file."""
 
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
 	out_file.write("\t\tdouble f ( const State &state ) \n")
@@ -312,13 +194,15 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 		graph_name = graph[0]
 		lookup_table = graph[3]
 
+		# read graph contribution
 		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
 							+ "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
+
+		# if non-zero contribution, convert
 		if contribution != "" and contribution != "0" and contribution != "0.":
-			# out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
-			poly_list = simplify(contribution)
-			out_file.write("\t\t\tret += " + convert_3(poly_list, lookup_table) + ";\n")
+			poly_list = contribution_to_poly_list(contribution)
+			out_file.write("\t\t\tret += " + convert(poly_list, lookup_table) + ";\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -327,7 +211,7 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 
 
 def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order, k_equal_0=False):
-	# write Embedded_Functions for 1qp
+	"""Write graph 0qp contributions of current order and number of vertices to file."""
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
 	out_file.write("\t\tdouble f ( const State &state ) \n")
 	out_file.write("\t\t{\n")
@@ -342,17 +226,23 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 		graph_name = graph[0]
 		lookup_table = graph[3]
 
+		# iterate over all hoppings
 		for i in range(n_vertices):
 			for j in range(i, n_vertices):
+
+				# read graph contribution
 				with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name
 									+ "_site_" + str(i) + "_to_" + str(j) + ".dat", "r") as file:
 					contribution = file.read().replace("\n", "")
+
+				# if non-zero contribution, convert
 				if contribution != "" and contribution != "0" and contribution != "0.":
-					if i == j or k_equal_0:
-						out_file.write("\t\t\tret += " + convert(contribution, lookup_table) + ";\n")
+					poly_list = contribution_to_poly_list(contribution)
+					if i == j or k_equal_0:  # cosine is always one in this case
+						out_file.write("\t\t\tret += " + convert(poly_list, lookup_table) + ";\n")
 					else:
 						out_file.write(
-							"\t\t\tret += (" + convert(contribution, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
+							"\t\t\tret += (" + convert(poly_list, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(i) + ");\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -360,6 +250,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 
 
 def param_use(argv):
+	"""Read parameter input."""
 	path_to_graph_list = path_to_graph_contributions = model = ""
 	max_order = 0
 	found_l = found_c = found_m = found_o = False
@@ -422,11 +313,12 @@ def main(argv):
 	out_k_file = open("Lookup/Embedded_Functions_K.hpp", "w")
 	out_k0_file = open("Lookup/Embedded_Functions_K_0.hpp", "w")
 
+	# iterate over orders
 	for curr_order in range(1, max_order + 1):
-
+		print("order " + str(curr_order))
 		sorted_graph_list = make_graph_list(path_to_graph_list, model, curr_order)
-		# out0qpFile.write("#include <complex>\n\n")
 
+		# write current order to file
 		out_0qp_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
 		out_k_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
 		out_k0_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
