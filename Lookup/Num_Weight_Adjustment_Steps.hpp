@@ -11,8 +11,12 @@
 	  	const uint64_t print_stepsize = 2000000;
 		#endif
 	#endif
-	#if PCUTORDER==9 && (NSITES==5||NSITES==6||NSITES==7) 
-	  const uint64_t print_stepsize = 500000;
+	#if PCUTORDER==9
+		#if (NSITES==5||NSITES==6||NSITES==7) 
+			const uint64_t print_stepsize = 1000000;
+		#else
+			const uint64_t print_stepsize = 5000000;
+		#endif
 	#endif
 	#if PCUTORDER==10 && (NSITES==2)
 	  const uint64_t print_stepsize = 50000000;
