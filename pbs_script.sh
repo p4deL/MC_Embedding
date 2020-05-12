@@ -2,7 +2,7 @@
 #
 ## emmy
 # time, number of nodes and processes per node
-#PBS -l walltime=24:00:00,nodes=7:ppn=40 
+#PBS -l walltime=00:10:00,nodes=3:ppn=40 
 # name of process
 #PBS -N MC_k_Pi 
 # mail adress
@@ -15,14 +15,14 @@
 #PBS -j oe
 
 # variables to be set in advance
-declare -a seeds=(1 2 3 4 5 6 7 8 9 10)
-alpha=4
+declare -a seeds=(1 2 3 4)
+alpha=3
 k=3.14
 kstring=Pi
 
 # variables and dirs
-TMPDIR=${FASTTMP}"/Runs/MC/1D/AF/ALPHA"$alpha
-RESULTSDIR=/home/vault/mpt1/mpt1010h/results/MC/1D/AF/ALPHA$alpha
+TMPDIR=${FASTTMP}"/Runs/MC/1D/AF/Ising/ALPHA"$alpha
+RESULTSDIR=/home/vault/mpt1/mpt1010h/results/MC/1D/AF/test/ALPHA$alpha
 
 orderMin=1
 orderMax=7
@@ -39,6 +39,7 @@ module load boost/1.61.0-sysgcc
 echo 
 
 # Create folders
+mkdir -p ${TMPDIR}/bin
 mkdir -p ${TMPDIR}/nohup
 mkdir -p ${TMPDIR}/results
 mkdir -p ${RESULTSDIR}
