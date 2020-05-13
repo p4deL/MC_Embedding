@@ -86,7 +86,7 @@ def contribution_to_poly_list(string):
 				if idx == 0:
 					poly_list.append("+" + decrypt_floats_in_str(tmp_str))
 				else:
-					poly_list.append("-" + tmp_str)
+					poly_list.append("-" + decrypt_floats_in_str(tmp_str))
 
 	return poly_list
 
