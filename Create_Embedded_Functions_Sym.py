@@ -48,8 +48,22 @@ def reverse(string):
 	return string[::-1]
 
 
+def encrypt_floats_in_str(string):
+	"""Replaces exponent format: 'e-' with 'e$' and 'e+' with 'e§'."""
+	return string.replace("e-", "e$").replace("e+", "e§")
+
+
+def decrypt_floats_in_str(string):
+	"""Replaces exponent format: 'e$' with 'e-' and 'e§' with 'e+'."""
+	return string.replace("e$", "e-").replace("e§", "e+")
+
+
 def contribution_to_poly_list(string):
 	"""Transform string polynomial to list of monomials."""
+
+	string = string.replace("*^", "e")  # replace strange mathematica floating point format
+	string = encrypt_floats_in_str(string)  # do this to split monomials correctly
+
 	tmp_list = string.split("+")
 	poly_list = []
 	
@@ -61,7 +75,7 @@ def contribution_to_poly_list(string):
 
 		# Probably not needed
 		# handling special cases if first monomial has a negative sign
-		# if monomial_list[0] == "(":
+		#if monomial_list[0] == "(":
 		#	monomial_list[1] = "-(" + monomial_list[1]
 		#	monomial_list.pop(0)
 
@@ -70,7 +84,7 @@ def contribution_to_poly_list(string):
 			if monomial != "":
 				tmp_str = monomial.replace(" ", "")
 				if idx == 0:
-					poly_list.append("+" + tmp_str)
+					poly_list.append("+" + decrypt_floats_in_str(tmp_str))
 				else:
 					poly_list.append("-" + tmp_str)
 
@@ -100,7 +114,6 @@ def convert(poly_list, sym_numb, lookup_table):
 
 	# iterate over monomials
 	for monomial in poly_list:
-		monomial = monomial.replace("*^", "e")  # replace strange mathematica floating point format
 		inner_list = []  # entry for single monomial
 
 		# split into prefactor and single parameters and iterate over them
