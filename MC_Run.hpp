@@ -148,7 +148,7 @@ void MC_run()
 /** 
 	Determine constant C for probability constant \f$ \pi(a) \f$:
 	\f[
-		 C = f(a) / f_0(a) 
+		 C = S[f(a)] / S[f_0(a)]
 	\f]
 */
 void determine_weight_constant(const uint64_t num_steps)
@@ -171,7 +171,7 @@ void determine_weight_constant(const uint64_t num_steps)
 		est_target += curr_obs.target / curr_obs.weight();
 	}
 	
-	// determine weight_param C = |f_0/f|
+	// determine weight_param C = |S[f]/S[f_0]|
 	weight_param = est_target.sum / est_ref.sum;
 	std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }

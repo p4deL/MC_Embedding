@@ -61,7 +61,7 @@ def process(path_to_contributions, info_tuple):
 				# iterate over files to obtain target integral values for each file
 				target_integrals = array([])
 				for filename in filename_list:
-					with open(path_to_contributions + filename, 'r') as file:
+					with open(path_to_contributions + "/" + filename, 'r') as file:
 						target_found = False
 						for line in file.readlines():
 							# read in the line with the target integral value
@@ -73,7 +73,7 @@ def process(path_to_contributions, info_tuple):
 								target_found = True
 
 						if not target_found:
-							print("@" + path_to_contributions + filename)
+							print("@" + path_to_contributions + "/" + filename)
 							print("no target integral value found. Exiting...")
 							sys.exit(1)
 
@@ -97,14 +97,14 @@ def process(path_to_contributions, info_tuple):
 		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
 	# write result to gap series file
-	with open(path_to_contributions + "gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
+	with open(path_to_contributions + "/gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
 						'w') as out_file:
 		out_file.write("#order\tprefactor\terror\n")
 		for count, pair in enumerate(prefactor_list, 1):
 			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "latex_gap_series__k_alpha" + str(alpha) + ".dat",
+	with open(path_to_contributions + "/latex_gap_series__k_alpha" + str(alpha) + ".dat",
 						'w') as out_file:
 		for res in rounded:
 			out_file.write(res + '\n')
