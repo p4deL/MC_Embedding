@@ -18,7 +18,7 @@ from numpy import sqrt
 
 
 def list_files(path_to_contributions, base_name):
-	# lists all files with base_name in given directory
+	"""List all files with given base_name in path except hidden ones."""
 
 	ret_list = []
 	for f in os.listdir(path_to_contributions):
@@ -29,6 +29,8 @@ def list_files(path_to_contributions, base_name):
 
 
 def round_sci(values_list):
+	"""Perform scientific rounding of values according to their uncertainties."""
+
 	results_list = []
 	for value, value_err in values_list:
 		u_value = ufloat(value, value_err)
@@ -37,11 +39,35 @@ def round_sci(values_list):
 	return results_list
 
 
-def process(path_to_contributions, info_tuple):
-	# tries to load all target integral contributions from files, add contributions of same order and writes the
-	# resulting prefactors with errors into gap series file
+def repair_value(path_to_contributions, filename_steps, filename):
+	"""If the target integral value of the regular file is broken use the latest value form the file with all steps
+	to restore the original file and return the target integral value.
+	"""
 
-	k_value, max_order, alpha, numb_seeds = info_tuple
+	print("Repairing...")
+	# find target integral value in file with all steps
+	with open(path_to_contributions + "/" + filename_steps, 'r') as file:
+		for last_line in file:  # use latest value
+			pass
+
+	# target integral value is second value
+	target_integral = last_line.split("\t")[1]
+
+	# write value to original file
+	with open(path_to_contributions + "/" + filename, "w") as file:
+		file.write("# Error: Recovered target integral values\n")
+		file.write("# Target integral\n")
+		file.write(target_integral)
+
+	return float(target_integral)
+
+
+def process(path_to_contributions, info_tuple):
+	"""Try to load all target integral values from files take the mean over all seeds, add contributions of same order and
+	write the resulting prefactors with errors into gap series file.
+	"""
+
+	model, k_value, max_order, alpha, numb_seeds = info_tuple
 	prefactor_list = []
 	# iterate over all orders to determine the corresponding prefactors
 	for o in range(1, max_order + 1):
@@ -53,7 +79,7 @@ def process(path_to_contributions, info_tuple):
 		# iterate over number of sites
 		for n in range(2, o + 2):
 			# list all files with given base name
-			name = "TFIM_lr_1d__MC__k" + k_value + "__order" + str(o) + "_alpha" + alpha + "_N" + str(n) + "_rift_seed"
+			name = model + "_lr_1d__MC__k" + k_value + "__order" + str(o) + "_alpha" + alpha + "_N" + str(n) + "_rift_seed"
 			filename_list = list_files(path_to_contributions, name)
 
 			# if everything went correctly in previous calculation this should hold
@@ -74,8 +100,10 @@ def process(path_to_contributions, info_tuple):
 
 						if not target_found:
 							print("@" + path_to_contributions + "/" + filename)
-							print("no target integral value found. Exiting...")
-							sys.exit(1)
+							print("No target integral value found.")
+							split_pos = filename.find("__order")
+							filename_steps = filename[:split_pos] + "__steps" + filename[split_pos:]
+							target_integrals = append(target_integrals, repair_value(path_to_contributions, filename_steps, filename))
 
 				# calculate stats
 				mean = target_integrals.mean()
@@ -90,7 +118,7 @@ def process(path_to_contributions, info_tuple):
 
 			# too few or too many files are found
 			else:
-				print("number of seeds does not match the number of available files at order " + str(o) + " and N=" + str(n))
+				print("Number of seeds does not match the number of available files at order " + str(o) + " and N=" + str(n))
 				sys.exit(1)
 
 		# determine prefactor for given order and append
@@ -104,34 +132,38 @@ def process(path_to_contributions, info_tuple):
 			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/latex_gap_series__k_alpha" + str(alpha) + ".dat",
-						'w') as out_file:
+	with open(path_to_contributions + "/latex_gap_series__k_alpha" + str(alpha) + ".dat", 'w') as out_file:
 		for res in rounded:
 			out_file.write(res + '\n')
 
 
 def usage():
-	print("Usage: Calc_Series.py -p <path to contributions> -k <k value as string> "
+	print("Usage: Calc_Series.py -p <path to contributions> -m <model name> -k <k value as string> "
 				"-o <maximal order> -a <alpha value> -n <number of seeds>")
 
 
 def param_use(argv):
+	"""Read parameter input."""
+
 	path_to_contributions = k_value = ""
 	max_order = alpha = numb_seeds = 0
-	found_path = found_k = found_order = found_alpha = found_seed = False
+	found_path = found_m = found_k = found_order = found_alpha = found_seed = False
 	try:
-		opts, args = getopt.getopt(argv, 'p:k:o:a:n:h',
-															 ['pathToContributions=', 'kValue=', 'maxOrder=', 'alpha=', 'numbSeeds=', 'help'])
+		opts, args = getopt.getopt(argv, 'p:m:k:o:a:n:h',
+															['pathToContributions=', 'model', 'kValue=', 'maxOrder=', 'alpha=', 'numbSeeds=', 'help'])
 	except getopt.GetoptError:
 		usage()
 		sys.exit(1)
 
 	for opt, arg in opts:
-		if opt in ("-p", "--pathToContributions"):  # TODO what if string does not end with /?
+		if opt in ("-p", "--pathToContributions"):
 			path_to_contributions = arg
 			if path_to_contributions[-1] == "/":
 				path_to_contributions = path_to_contributions[:-1]
 			found_path = True
+		elif opt in ("-m", "--model"):
+			model = arg
+			found_m = True
 		elif opt in ("-k", "--kValue"):
 			k_value = arg
 			found_k = True
@@ -152,6 +184,10 @@ def param_use(argv):
 		print("path to contributions required")
 		usage()
 		sys.exit(1)
+	if not found_m:
+		print("Name of model must be specified")
+		usage()
+		sys.exit(2)
 	if not found_k:
 		print("k value string required")
 		usage()
@@ -169,7 +205,7 @@ def param_use(argv):
 		usage()
 		sys.exit(1)
 
-	return path_to_contributions, (k_value, max_order, alpha, numb_seeds)
+	return path_to_contributions, (model, k_value, max_order, alpha, numb_seeds)
 
 
 def main(argv):

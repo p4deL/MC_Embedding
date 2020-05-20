@@ -3,10 +3,10 @@
 # Created on: 2019-08-16
 # Author: padelhardt
 #
-# Program takes graph contribution and converts them into c++ readable contributions and puts together contribution
-# of same order and same number of sites.
-# Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist>
-# -c <path to graph contributions> -m <model name>	-o <maximal order>
+# Program takes symmetry reduced graph contribution and converts them into c++ readable contributions and puts together
+# contribution of same order and same number of sites.
+# Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions>
+# -m <model name>	-o <maximal order>
 #
 import getopt
 import os
