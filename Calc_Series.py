@@ -15,6 +15,7 @@ from uncertainties import ufloat
 from numpy import array
 from numpy import append
 from numpy import sqrt
+from numpy import fabs
 
 
 def list_files(path_to_contributions, base_name):
@@ -127,9 +128,9 @@ def process(path_to_contributions, info_tuple):
 	# write result to gap series file
 	with open(path_to_contributions + "/gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
 						'w') as out_file:
-		out_file.write("#order\tprefactor\terror\n")
+		out_file.write("#order\tprefactor\terror\trelative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
-			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\n")
+			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\t" + str(fabs(pair[1]/pair[0])) + "\n")
 
 	rounded = round_sci(prefactor_list)
 	with open(path_to_contributions + "/latex_gap_series__k_alpha" + str(alpha) + ".dat", 'w') as out_file:
