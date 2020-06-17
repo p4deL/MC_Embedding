@@ -5,6 +5,7 @@
 #
 # Program takes graph contribution and converts them into c++ readable contributions and puts together contribution
 # of same order and same number of sites.
+# FIXME: Takes only h variables as input
 # Usage: Create_Embedded_Functions.py -l <path to graphlist> -c <path to graph contributions> -m <model name>
 # 	-o <maximal order>
 #
@@ -88,7 +89,7 @@ def convert(poly_list, lookup_table):
 		monomial = monomial.replace("*^", "e")
 		# replace parameters by iterating over lookup table to find sites
 		for bond in lookup_table:
-			monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			monomial = monomial.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
 		# replace powers
 		for el in monomial.split("*"):

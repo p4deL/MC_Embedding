@@ -5,6 +5,7 @@
 #
 # Program takes symmetry reduced graph contribution and converts them into c++ readable contributions and puts together
 # contribution of same order and same number of sites.
+# FIXME: Takes only h variables as input
 # Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions>
 # -m <model name>	-o <maximal order>
 #
@@ -122,7 +123,7 @@ def convert(poly_list, sym_numb, lookup_table):
 				inner_list.append(float(el))
 				inner_list.append([])
 			else:  # all other should be parameters
-				param_pos = el.find("x")
+				param_pos = el.find("h")
 				exp_pos = el.find("^")
 				if exp_pos != -1:  # no exponent found
 					exponent = int(el[exp_pos + 1:])
@@ -184,7 +185,7 @@ def convert(poly_list, sym_numb, lookup_table):
 
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
-		out_str = out_str.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+		out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
 	return out_str
 
@@ -202,7 +203,7 @@ def convert_1qp_safe(poly_list, sym_numb, lookup_table):
 		monomial = monomial.replace("*^", "e")  # replace strange mathematica floating point format
 		# substitute parameters with vertices using the lookup table
 		for bond in lookup_table:
-			monomial = monomial.replace("x" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			monomial = monomial.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 
 		# split into prefactor and single parameters and iterate over them
 		for idx, el in enumerate(monomial.split("*")):
