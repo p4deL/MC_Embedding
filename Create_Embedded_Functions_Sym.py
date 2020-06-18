@@ -179,9 +179,9 @@ def convert(poly_list, sym_numb, lookup_table):
 			param_number = str(el[0])
 			exponent = str(el[1])
 			if exponent == "1":
-				out_str += "*x" + param_number
+				out_str += "*h" + param_number
 			else:
-				out_str += "*pow(x" + param_number + ", " + exponent + ")"
+				out_str += "*pow(h" + param_number + ", " + exponent + ")"
 
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
