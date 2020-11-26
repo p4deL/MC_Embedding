@@ -22,7 +22,7 @@ __int128_t ULTRALONGINT_MAX_HALF = INT128_MAX / 2;
 struct OverflowError {};
 
 /**
-	Unifrom real distribution in interval \f$ \left[0,1\right) \f$
+	Uniform real distribution in interval \f$ \left[0,1\right) \f$
 */
 double random_uniform(rng_t &rng)
 {
@@ -31,7 +31,7 @@ double random_uniform(rng_t &rng)
 }
 
 /**
-	Unifrom integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$
+	Uniform integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$
 */
 long int random_int(long int min_included, long int max_included, rng_t &rng)
 {

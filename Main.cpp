@@ -65,7 +65,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[])
 		      output_file_path += '/';
 		  
 		  // Check if folder is accessible
-		  struct stat buffer;   
+		  struct stat buffer;
 		  if ( !(stat (output_file_path.c_str(), &buffer) == 0) )
 		  {
 		      std::cerr << "ERROR: Target folder does not exist. Exiting..." << std::endl;
@@ -108,7 +108,7 @@ int main(int argc, const char* argv[])
 	/* Init parameters */
   start_param_use(argc, argv);
 	
-	init_output_filename( data_run_seed );
+  init_output_filename( data_run_seed );
   init_steps_output_filename( data_run_seed );
   tab_init(); // init lookup table for powers
 

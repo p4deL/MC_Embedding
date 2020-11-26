@@ -188,7 +188,7 @@ def param_use(argv):
 	if not found_m:
 		print("Name of model must be specified")
 		usage()
-		sys.exit(2)
+		sys.exit(1)
 	if not found_k:
 		print("k value string required")
 		usage()
