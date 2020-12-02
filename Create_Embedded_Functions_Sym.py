@@ -24,19 +24,28 @@ def listdir_nohidden(path):
 	return ret_list
 
 
-def convert_to_float(frac_str):
-	"""Convert fractional string number to float."""
+#def convert_to_float(frac_str):
+#	"""Convert fractional string number to float."""
+#	try:
+#		return float(frac_str)
+#	except ValueError:
+#		num, denom = frac_str.split('/')
+#		try:
+#			leading, num = num.split(' ')
+#			whole = float(leading)
+#		except ValueError:
+#			whole = 0
+#		frac = float(num) / float(denom)
+#		return whole - frac if whole < 0 else whole + frac
+
+
+def is_float(value):
+	"""Test for float."""
 	try:
-		return float(frac_str)
+		float(value)
+		return True
 	except ValueError:
-		num, denom = frac_str.split('/')
-		try:
-			leading, num = num.split(' ')
-			whole = float(leading)
-		except ValueError:
-			whole = 0
-		frac = float(num) / float(denom)
-		return whole - frac if whole < 0 else whole + frac
+		return False
 
 
 def is_comment(string):
@@ -101,12 +110,11 @@ def eq_sec_entry_lists(sorted_list_1, sorted_list_2):
 	return True
 
 
-def convert(poly_list, sym_numb, lookup_table):
+def convert(poly_list, sym_factor, lookup_table):
 	"""Simplify the contribution (list of monomials) being a polynomial in the perturbation parameters which have the same 
-	prefactor and exponent signature. Secondly, multiply the symmetry number to the prefactor. Thirdly, substitute the 
+	prefactor and exponent signature. Secondly, multiply the symmetry factor to the prefactor. Thirdly, substitute the
 	perturbation parameters by the vertices connected by the associated link of the graph using the lookup table and 
 	convert the contribution to a single string in the proper C++ format for the MCMC program. Lastly, return the string.
-	Note: sym_num = -1 means no individual symmetry number.
 	"""
 	# Holds monomial's info in the form
 	# [[prefactor1, [[param_numb1, exp1], [param_numb2, exp2], ...]], [prefactor2, [[param_numb1, exp1], ...]], ...]
@@ -120,7 +128,10 @@ def convert(poly_list, sym_numb, lookup_table):
 		# split into prefactor and single parameters and iterate over them
 		for idx, el in enumerate(monomial.split("*")):
 			if idx == 0:  # first entry is prefactor
-				inner_list.append(float(el))
+				if not is_float(el):  # implicit prefactor 1
+					inner_list.append(1.)
+				else:
+					inner_list.append(float(el))
 				inner_list.append([])
 			else:  # all other should be parameters
 				param_pos = el.find("h")
@@ -163,10 +174,10 @@ def convert(poly_list, sym_numb, lookup_table):
 
 	# once again iterate over monomials, but this time reduced list
 	for idx, monomial in enumerate(reduced_data_list):
-		if sym_numb == -1:  # no individual symmetry number (0qp)
-			prefactor = monomial[0]
-		else:  # individual symmetry number for this specific hopping (1qp)
-			prefactor = monomial[0] * int(sym_numb)
+		# individual symmetry number for this specific process
+		num, den = sym_factor.split("/")
+		prefactor = monomial[0] * float(num) / float(den)
+
 		if idx == 0:  # prefactor
 			out_str += str(prefactor)
 		elif prefactor < 0:
@@ -186,50 +197,6 @@ def convert(poly_list, sym_numb, lookup_table):
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
 		out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
-
-	return out_str
-
-
-def convert_1qp_safe(poly_list, sym_numb, lookup_table):
-	"""DEPRECATED: Multiply the contribution (list of monomials) being a polynomial in the perturbation parameters
-	with the symmetry number. Also, substitute the perturbation parameters by the vertices connected by the associated link
-	of the graph using the lookup table and convert the contribution to a single string in the proper C++ format for the
-	MCMC program. Lastly, return the string.
-	"""
-	out_str = ""
-	# iterate over monomials
-	for monomial in poly_list:
-
-		monomial = monomial.replace("*^", "e")  # replace strange mathematica floating point format
-		# substitute parameters with vertices using the lookup table
-		for bond in lookup_table:
-			monomial = monomial.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
-
-		# split into prefactor and single parameters and iterate over them
-		for idx, el in enumerate(monomial.split("*")):
-			pos = el.find("^")
-			if pos != -1:  # no exponent found
-				exponent = el[pos + 1:]
-				base = el[:pos]
-				tmp_str = "pow(" + base + ", " + exponent + ")"
-			elif idx == 0:  # first entry
-				if el.startswith("fast_pow") and sym_numb != 1:  # is parameter
-					tmp_str = sym_numb + "*" + el
-				else:  # is prefactor
-					prefactor = float(el) * int(sym_numb)
-					tmp_str = "+" + str(prefactor)
-			else:  # all other should be parameters anyway
-				tmp_str = el
-
-			out_str += "*" + tmp_str
-
-	# cosmetics
-	if out_str[:2] == "*+":
-		out_str = out_str[2:]
-	if out_str[:2] == "*-":
-		out_str = out_str[1:]
-	out_str = out_str.replace("*+", " + ")
-	out_str = out_str.replace("*-", " - ")
 
 	return out_str
 
@@ -275,24 +242,26 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 				line = line.replace('\n', '')
 
 				# extract info of contribution
-				graph_name, hop_from, hop_to, sym_numb = line.split(' ')
+				graph_name, sym_numb_global, hop_from, hop_to, sym_numb_local = line.split(' ')
+				sym_factor = str(sym_numb_local) + "/" + str(sym_numb_global)
+
 				if cur_graph_name == 'none':  # no graph read in so far
 					cur_graph_name = graph_name
-					graph_info = (graph_name, [(hop_from, hop_to, sym_numb)])
+					graph_info = (graph_name, [(hop_from, hop_to, sym_factor)])
 				elif graph_name != cur_graph_name:  # new graph
 					cur_graph_name = graph_name
 					info_list.append(graph_info)
-					graph_info = (graph_name, [(hop_from, hop_to, sym_numb)])
+					graph_info = (graph_name, [(hop_from, hop_to, sym_factor)])
 				else:  # no new graph but another hopping
-					graph_info[1].append((hop_from, hop_to, sym_numb))
+					graph_info[1].append((hop_from, hop_to, sym_factor))
 
 	info_list.append(graph_info)
 
 	# Goal: Make sorted list with pairs of number of vertices and list of graph names,
 	# for example:
-	# [[2, ['pcut_LatticeModel_order1_graph_1', symmetry_number, hopping_sym_list, n_extra_info, lookup_table]]]
-	# [[2, ['pcut_LatticeModel_order2_graph_1', symmetry_number, hopping_sym_list, n_extra_info, lookup_table]],
-	#		[3, ['pcut_LatticeModel_order2_graph_6', symmetry_number, hopping_sym_list, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order1_graph_1', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order2_graph_1', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]],
+	#		[3, ['pcut_LatticeModel_order2_graph_6', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]]]
 
 	# init with number of vertices
 	sorted_graph_list = [[x, []] for x in range(2, curr_order + 2)]
@@ -303,7 +272,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 		hopping_sym_list = graph_info[1]
 
 		# extract info from bondfile
-		symmetry_number, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
+		sym_numb_global, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
 
 		# extract graph number
 		pattern = "_(.*?)_"
@@ -312,13 +281,14 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 		# append info to sorted list
 		base_name = "pcut_" + model + "_order" + str(curr_order) + "_graph_"
 		sorted_graph_list[n_vertices - 2][1].append(
-			(base_name + graph_number, symmetry_number, hopping_sym_list, n_extra_info, lookup_table))
+			(base_name + graph_number, sym_numb_global, hopping_sym_list, n_extra_info, lookup_table))
 
 	return sorted_graph_list
 
 
 def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order):
 	"""Write graph 0qp contributions of current order and number of vertices to file."""
+
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
 	out_file.write("\t\tdouble f ( const State &state ) \n")
 	out_file.write("\t\t{\n")
@@ -331,6 +301,7 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 	# iterate over graph names and load 0qp contribution of graph
 	for graph in graph_list:
 		graph_name = graph[0]
+		sym_number_global = graph[1]
 		lookup_table = graph[4]
 
 		# read graph contribution
@@ -340,7 +311,7 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 		# if non-zero contribution, convert
 		if contribution != "" and contribution != "0" and contribution != "0.":
 			poly_list = contribution_to_poly_list(contribution)
-			out_file.write("\t\t\tret += " + convert(poly_list, -1, lookup_table) + ";\n")
+			out_file.write("\t\t\tret += " + convert(poly_list, "1/" + str(sym_number_global), lookup_table) + ";\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -350,6 +321,7 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 
 def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order, k_equal_0=False):
 	"""Write graph 0qp contributions of current order and number of vertices to file."""
+
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
 	out_file.write("\t\tdouble f ( const State &state ) \n")
 	out_file.write("\t\t{\n")
@@ -366,7 +338,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 		lookup_table = graph[4]
 
 		# iterate over hopping of current graph
-		for (i, j, sym_numb) in hopping_list:
+		for (i, j, sym_factor) in hopping_list:
 
 			# read graph contribtion
 			with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_site_" + i + "_to_" + j
@@ -377,10 +349,10 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 			if contribution != "" and contribution != "0" and contribution != "0.":
 				poly_list = contribution_to_poly_list(contribution)
 				if i == j or k_equal_0:  # cosine is always one in this case
-					out_file.write("\t\t\tret += " + convert(poly_list, sym_numb, lookup_table) + ";\n")
+					out_file.write("\t\t\tret += " + convert(poly_list, sym_factor, lookup_table) + ";\n")
 				else:
 					out_file.write(
-						"\t\t\tret += (" + convert(poly_list, sym_numb, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
+						"\t\t\tret += (" + convert(poly_list, sym_factor, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
 							i) + ");\n")
 
 	out_file.write("\n\t\t\treturn ret;\n")
@@ -390,6 +362,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 
 def param_use(argv):
 	"""Read parameter input."""
+
 	path_to_graph_list = path_to_graph_contributions = model = ""
 	max_order = 0
 	found_l = found_c = found_m = found_o = False
@@ -448,6 +421,7 @@ def usage():
 
 
 def main(argv):
+
 	path_to_graph_list, path_to_graph_contributions, model, max_order = param_use(argv)
 
 	out_0qp_file = open("Lookup/Embedded_Functions_0qp.hpp", "w")
