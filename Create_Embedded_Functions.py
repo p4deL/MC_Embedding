@@ -25,6 +25,7 @@ def listdir_nohidden(path):
 
 def convert_to_float(frac_str):
 	"""Convert fractional string number to float."""
+
 	try:
 		return float(frac_str)
 	except ValueError:
@@ -50,6 +51,7 @@ def reverse(string):
 
 def contribution_to_poly_list(string):
 	"""Transform string polynomial to list of monomials."""
+
 	tmp_list = string.split("+")
 	poly_list = []
 
@@ -146,6 +148,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 	"""Read graph names and make a (complicated) list where all symmetry reduced hoppings of those graphs are sorted by
 	the number of vertices of the associated graph.
 	"""
+
 	# read graph list
 	with open(path_to_graph_list + "/_0_graphsList_order" + str(curr_order) + ".cfg", "r") as file:
 		graph_name_list = file.readlines()
@@ -212,7 +215,8 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 
 
 def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order, k_equal_0=False):
-	"""Write graph 0qp contributions of current order and number of vertices to file."""
+	"""Write graph hopping contributions of current order and number of vertices to file."""
+
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
 	out_file.write("\t\tdouble f ( const State &state ) \n")
 	out_file.write("\t\t{\n")
@@ -252,6 +256,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 
 def param_use(argv):
 	"""Read parameter input."""
+
 	path_to_graph_list = path_to_graph_contributions = model = ""
 	max_order = 0
 	found_l = found_c = found_m = found_o = False
@@ -308,6 +313,7 @@ def usage():
 
 
 def main(argv):
+
 	path_to_graph_list, path_to_graph_contributions, model, max_order = param_use(argv)
 
 	out_0qp_file = open("Lookup/Embedded_Functions_0qp.hpp", "w")
