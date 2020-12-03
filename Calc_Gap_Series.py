@@ -126,14 +126,15 @@ def process(path_to_contributions, info_tuple):
 		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
 	# write result to gap series file
-	with open(path_to_contributions + "/gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
+	with open(path_to_contributions + "/1qp_gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
 						'w') as out_file:
 		out_file.write("#order\tprefactor\terror\trelative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
 			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\t" + str(fabs(pair[1]/pair[0])) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/latex_gap_series__k_alpha" + str(alpha) + ".dat", 'w') as out_file:
+	with open(path_to_contributions + "/latex_1qp_gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order)
+						+ ".dat", 'w') as out_file:
 		for res in rounded:
 			out_file.write(res + '\n')
 
@@ -146,7 +147,7 @@ def usage():
 def param_use(argv):
 	"""Read parameter input."""
 
-	path_to_contributions = k_value = ""
+	path_to_contributions = model = k_value = ""
 	max_order = alpha = numb_seeds = 0
 	found_path = found_m = found_k = found_order = found_alpha = found_seed = False
 	try:
