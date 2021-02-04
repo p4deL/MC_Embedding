@@ -13,8 +13,8 @@ double ALPHA = 2.0;
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;
-#include "Lookup/Num_Weight_Adjustment_Steps.hpp"
-// double num_weight_adjusting_steps =100000;
+#include "Lookup/Num_Print_Steps.hpp"
+const uint64_t num_weight_adjusting_steps =10*print_stepsize;
 const uint64_t re_center_stepsize = 1000;
 
 //time_t lastSavedTime;
