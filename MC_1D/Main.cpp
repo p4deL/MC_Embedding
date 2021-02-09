@@ -117,6 +117,7 @@ int main(int argc, const char *argv[]) {
         determine_weight_constant(num_weight_adjusting_steps);
         auto end = std::chrono::system_clock::now();
         double elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+        std::cout << "init time: " << elapsed/1000 << std::endl;
         writeNewPrintStepsToFile(elapsed);
 
         // reset site positions

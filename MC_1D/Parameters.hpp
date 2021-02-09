@@ -15,7 +15,7 @@ uint64_t step = 0;
 double weight_param = 1.;
 #include "Lookup/Num_Print_Steps.hpp"
 const uint64_t num_weight_adjusting_steps =10*print_stepsize;
-const uint64_t re_center_stepsize = 1000;
+const uint64_t re_center_stepsize = 10000;
 
 //time_t lastSavedTime;
 //double printTimeInterval = 3; // Approximate time in seconds between two prints

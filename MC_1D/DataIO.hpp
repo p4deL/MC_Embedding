@@ -270,7 +270,6 @@ void writeCurrentStatusToFile()
   ////////////////////////////////////////////////////////////////
   //
   // Log running mean and site positions
-
   output_file.open( absolute_output_filename__steps.c_str(), std::ios::app);
 
   output_file << step << '\t' << estimate_target_integral( total_est_ref, total_est_target );        
@@ -289,10 +288,10 @@ void writeCurrentStatusToFile()
 void writeNewPrintStepsToFile(double init_time)
 {
 
-    output_file.open("Lookup/Num_Print_Steps_New.hpp", std::ios::app);
+    output_file.open("Num_Print_Steps_New.hpp", std::ios::app);
 
-    output_file << "#if PCUTORDER == " << ORDER << " && NSITES==" << N << "\n";
-    output_file << "\tconst uint64_t print_stepsize = " << (uint64_t) (print_stepsize*120000.0/init_time) << ";\n";
+    output_file << "#if PCUTORDER == " << ORDER << " && NSITES == " << N << "\n";
+    output_file << "\tconst uint64_t print_stepsize = " << (uint64_t) (print_stepsize*600000.0/init_time) << ";\n";
     output_file << "#endif" << std::endl;
 
     output_file.close();
