@@ -65,11 +65,11 @@ void re_center(State &state)
     center += state[i];
   }
 
-	center = static_cast<coord_t>(center/N);
+  coord_t glob_shift = static_cast<coord_t>(center/N);
   
   for(int i = 0; i != N; ++i)
   {
-    state[i] -= center;
+    state[i] -= glob_shift;
   }
 }
 
