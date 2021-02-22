@@ -24,21 +24,6 @@ def listdir_nohidden(path):
 	return ret_list
 
 
-#def convert_to_float(frac_str):
-#	"""Convert fractional string number to float."""
-#	try:
-#		return float(frac_str)
-#	except ValueError:
-#		num, denom = frac_str.split('/')
-#		try:
-#			leading, num = num.split(' ')
-#			whole = float(leading)
-#		except ValueError:
-#			whole = 0
-#		frac = float(num) / float(denom)
-#		return whole - frac if whole < 0 else whole + frac
-
-
 def is_float(value):
 	"""Test for float."""
 	try:
@@ -71,12 +56,13 @@ def decrypt_floats_in_str(string):
 def contribution_to_poly_list(string):
 	"""Transform string polynomial to list of monomials."""
 
+
 	string = string.replace("*^", "e")  # replace strange mathematica floating point format
 	string = encrypt_floats_in_str(string)  # do this to split monomials correctly
 
 	tmp_list = string.split("+")
 	poly_list = []
-	
+
 	# iterate over summands
 	for summand in tmp_list:
 
@@ -124,9 +110,10 @@ def convert(poly_list, sym_factor, lookup_table):
 	# iterate over monomials
 	for monomial in poly_list:
 		inner_list = []  # entry for single monomial
-
+		#print(monomial)
 		# split into prefactor and single parameters and iterate over them
 		for idx, el in enumerate(monomial.split("*")):
+
 			if idx == 0:  # first entry is prefactor
 				if not is_float(el):  # implicit prefactor 1
 					inner_list.append(1.)
@@ -136,11 +123,11 @@ def convert(poly_list, sym_factor, lookup_table):
 			else:  # all other should be parameters
 				param_pos = el.find("h")
 				exp_pos = el.find("^")
-				if exp_pos != -1:  # no exponent found
+				if exp_pos != -1:  # exponent > 1
 					exponent = int(el[exp_pos + 1:])
 					param_number = int(el[param_pos + 1:exp_pos])
 					inner_list[1].append([param_number, exponent])
-				else:  # exponent > 1
+				else:  # no exponent found
 					param_number = int(el[param_pos + 1:])
 					inner_list[1].append([param_number, 1])
 
@@ -204,14 +191,12 @@ def convert(poly_list, sym_factor, lookup_table):
 def read_bondfile(name):
 	"""Read in the number of vertices, number fo extra info bits and lookup table of bond file."""
 
-	read_line = symmetry_number = n_vertices = n_extra_info = 0
+	read_line = n_vertices = n_extra_info = 0
 	lookup_table = []
 
 	with open(name, "r") as file:
 		for line in file.readlines():
-			if line.startswith("# Symmetry number"):
-				symmetry_number = int(line.replace("# Symmetry number = ", ""))
-			elif not (line.startswith("#") or line.startswith("\n")):
+			if not (line.startswith("#") or line.startswith("\n")):
 				if read_line == 0:
 					n_vertices = int(line)
 				elif read_line == 1:
@@ -226,6 +211,9 @@ def read_bondfile(name):
 	# sort lookupTable in reverse order (for correct substitutions later on)
 	lookup_table.sort(key=lambda bond: bond[0], reverse=True)
 
+	# extract symmetry number
+	symmetry_number = int(re.search('aut(.*).cfg', name).group(1))
+
 	return symmetry_number, n_vertices, n_extra_info, lookup_table
 
 
@@ -234,7 +222,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 	the number of vertices of the associated graph.
 	"""
 	# read symmetry reduced graph list
-	with open(path_to_graph_list + "/_0_symGraphsList_order" + str(curr_order) + ".cfg", "r") as file:
+	with open(path_to_graph_list + "/graphlist_hopsym_order" + str(curr_order) + ".cfg", "r") as file:
 		cur_graph_name = 'none'
 		info_list = []
 		for line in file.readlines():
@@ -275,8 +263,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 		sym_numb_global, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
 
 		# extract graph number
-		pattern = "_(.*?)_"
-		graph_number = re.search(pattern, graph_name).group(1)
+		graph_number = re.search('Graphs/(.*)-.*-.*', graph_name).group(1)
 
 		# append info to sorted list
 		base_name = "pcut_" + model + "_order" + str(curr_order) + "_graph_"
@@ -416,8 +403,8 @@ def param_use(argv):
 
 def usage():
 	print(
-		"Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphslist> -c <path to graph contributions> -o "
-		"<maximal order>")
+		"Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphslist> -c <path to graph contributions> -m "
+		"<model name> -o <maximal order>")
 
 
 def main(argv):
