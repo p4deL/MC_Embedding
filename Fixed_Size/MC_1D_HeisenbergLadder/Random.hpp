@@ -2,12 +2,6 @@
 
 typedef std::mt19937_64 rng_t;
 
-// 1bit is lost due to the sign, one because its only half the max size
-// __int128_t INT128_MAX = pow128(static_cast<__int128_t>(2), 126) + (pow128(static_cast<__int128_t>(2), 126) - 1);
-// __int128_t INT128_MAX = ( (__uint128_t) -1 ) >> 1;
-// __int128_t INT128_MIN = -INT128_MAX - 1;
-// __int128_t ULTRALONGINT_MAX_HALF = INT128_MAX / 2;
-
 /**
 	Make them shorter to prevent nans in evaluating the function
 	I encountered an error when a vertex was at 247178859504137599207807
@@ -89,22 +83,22 @@ double prob_zeta(double alpha, coord_t x)
 // FIXME roughly a factor of 2 slower than Marsaglia
 coord_t random_zeta(double alpha, rng_t &rng)
 {
-  // see if we want to return 0
-  if(random_uniform(rng) < 1. / zeta(alpha) )
-  	return 1;
-  // 2...infty:
-  // simple rejection-sampling scheme
-  for (;;)
-  {
+    // see if we want to return 0
+    if(random_uniform(rng) < 1. / zeta(alpha) )
+    return 1;
+    // 2...infty:
+    // simple rejection-sampling scheme
+    for (;;)
+    {
     double x = pow (1 - random_uniform(rng), -1 / (alpha-1));
-    
-   if (x >= ULTRALONGINT_MAX_HALF)
-     throw OverflowError();
 
-   coord_t ret = x + 1;
-   if (x * pow (1 - random_uniform (rng), -1 / alpha) > ret)
-	   return ret;
-  }
+    if (x >= ULTRALONGINT_MAX_HALF)
+        throw OverflowError();
+
+    coord_t ret = x + 1;
+    if (x * pow (1 - random_uniform (rng), -1 / alpha) > ret)
+       return ret;
+    }
 }
 
 
