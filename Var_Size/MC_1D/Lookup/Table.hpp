@@ -9,7 +9,7 @@ std::vector<double> tab_value_cosine(2*tab_base+1);
 //===== powers ===========================
 
 /** 128 bit absolute value */
-inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
+//inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
 
 /** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
 double slow_pow(coord_t diff)
@@ -30,11 +30,12 @@ double fast_pow(coord_t diff)
 double fast_pow (coord_t pos1, coord_t pos2) { return fast_pow(pos2-pos1); }
 
 // ===== multiples =========================
-bool is_even( const __int128_t& num ) { return !(num - 2*(num/2)); }
-bool is_multiple_of_three( const __int128_t& num ) { return !(num - 3*(num/3)); }
-bool is_multiple_of_four( const __int128_t& num ) { return !(num - 4*(num/4)); }
-bool is_multiple_of_six( const __int128_t& num ) { return !(num - 6*(num/6)); }
-bool is_even( const int& num ) { return num%2 == 0; }
+//bool is_even( const coord_t& num ) { return !(num - 2*(num/2)); }
+bool is_even( const coord_t& num ) { return num%2 == 0; }
+bool is_multiple_of_three( const coord_t& num ) { return !(num - 3*(num/3)); }
+bool is_multiple_of_four( const coord_t& num ) { return !(num - 4*(num/4)); }
+bool is_multiple_of_six( const coord_t& num ) { return !(num - 6*(num/6)); }
+//bool is_even( const int& num ) { return num%2 == 0; }
 
 //===== cosine ===========================
 /**

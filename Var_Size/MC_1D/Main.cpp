@@ -17,15 +17,12 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
             kSet = true;
         }
 
-        if (strstr(argfield[i], "-N")) {
-            if (N != atof(argfield[i + 1]) && !strstr(argfield[i], "-Nsteps")) {
-                std::cerr << "don't abuse me\n";
-                std::abort();
-            }
-        }
-
         if (strstr(argfield[i], "-prift")) {
             rift_probability = atof(argfield[i + 1]);
+        }
+
+        if (strstr(argfield[i], "-pmu")) {
+            mu_probability = 1. - atof(argfield[i + 1]);
         }
 
         if (strstr(argfield[i], "-dseed")) {
@@ -104,15 +101,20 @@ int main(int argc, const char *argv[]) {
     std::cout.precision(std::numeric_limits<double>::max_digits10);
 
     std::cout << "# K = " << k << std::endl;
-    std::cout << "# N=" << N << ", O=" << ORDER << std::endl;
+    std::cout << "# O=" << ORDER << std::endl;
 
-    // initialize somehow
-    for (int j = 0; j != N; ++j)
-        curr_state[j] = j;
+
 
     bool prev_calc_avail = check_and_load_previous_calculations();
 
     if (!prev_calc_avail) {
+        // initialize somehow
+        N = ORDER + 1;
+        curr_state.reserve(N);
+        for (int j = 0; j < N; ++j) {
+            curr_state.push_back(j);
+        }
+
         auto start = std::chrono::system_clock::now();
         determine_weight_constant(num_weight_adjusting_steps);
         auto end = std::chrono::system_clock::now();
@@ -121,7 +123,7 @@ int main(int argc, const char *argv[]) {
         writeNewPrintStepsToFile(elapsed);
 
         // reset site positions
-        for (int j = 0; j != N; ++j)
+        for (int j = 0; j < N; ++j)
             curr_state[j] = j;
 
         rng_data.seed(data_run_seed);

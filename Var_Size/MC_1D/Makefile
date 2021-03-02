@@ -5,33 +5,33 @@ CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
 test1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
-	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D PCUTORDER=1 -o MC_1d_kPi__O1 Main.cpp
+	./MC_1d_kPi__O1 -dseed 1 -prift 0.3 -alpha 7 -target results/
 
 test2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=3 -D PCUTORDER=3 -o MC_1d_k0__O3_N3 Main.cpp
-	./MC_1d_k0__O3_N3 -dseed 1 -prift 0.3 -alpha 4 -target results/
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D PCUTORDER=2 -o MC_1d_k0__O2 Main.cpp
+	./MC_1d_k0__O2 -dseed 1 -prift 0.3 -alpha 7 -target results/
 
 test3:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=4 -D PCUTORDER=8 -o MC_1d_k0__O8_N4 Main.cpp
-	./MC_1d_k0__O8_N4 -dseed 1 -prift 0.3 -alpha 4 -target results/
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D PCUTORDER=8 -o MC_1d_k0__O8 Main.cpp
+	./MC_1d_k0__O8 -dseed 1 -prift 0.3 -alpha 7 -target results/
 
 test4:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=6 -D PCUTORDER=9 -o MC_1d_k0__O9_N6 Main.cpp
-	./MC_1d_k0__O9_N6 -dseed 1 -prift 0.3 -alpha 4 -target results/
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D PCUTORDER=9 -o MC_1d_k0__O9 Main.cpp
+	./MC_1d_k0__O9 -dseed 1 -prift 0.3 -alpha 4 -target results/
 
 run:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
-	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 4 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 5 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 6 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 7 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 8 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 9 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -alpha 8 -target results/ &
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D PCUTORDER=1 -o MC_1d_kPi__O1 Main.cpp
+	./MC_1d_kPi__O1 -dseed 1 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 2 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 3 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 4 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 5 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 6 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 7 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 8 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 9 -prift 0.3 -alpha 8 -target results/ &
+	./MC_1d_kPi__O1 -dseed 10 -prift 0.3 -alpha 8 -target results/ &
 
 doc :
 	doxygen MCEmbedding.dox
@@ -40,33 +40,21 @@ gs:
 	module load boost; \
 	module load gcc; \
 	for ORDER in 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				make MC1D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-			fi \
-		done;\
+		make MC1D.E0.$$ORDER ORDER=$$ORDER; \
 	done
 
 pi:
 	module load boost; \
 	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-				make MC1D.PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-			fi \
-		done;\
+		make MC1D.PI.$$ORDER ORDER=$$ORDER; \
 	done
 
 zero:
 	module loadboost; \
 	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-		  	make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
-			fi \
-		done;\
+		make MC1D.0.$$ORDER ORDER=$$ORDER; \
 	done
 
 
@@ -76,21 +64,21 @@ all:
 	make zero
 	make pi
 
-MC1D.E0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D GS -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_0qp__O$(ORDER)_N$(NSITES)
+MC1D.E0.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D GS -D PCUTORDER=$(ORDER) $< -o MC_1d_0qp__O$(ORDER)
  
-MC1D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D K=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kPi__O$(ORDER)_N$(NSITES)
+MC1D.PI.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D K=3 -D -D PCUTORDER=$(ORDER) $< -o MC_1d_kPi__O$(ORDER)
 
-MC1D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D K=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_k0__O$(ORDER)_N$(NSITES)
+MC1D.0.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D K=0 -D -D PCUTORDER=$(ORDER) $< -o MC_1d_k0__O$(ORDER)
  
-MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_1d_kgen__O$(ORDER)_N$(NSITES)
+MC1D.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D PCUTORDER=$(ORDER) $< -o MC_1d_kgen__O$(ORDER)
  
 
 clean:
-	rm -f MC_1d_k*_O*N*
+	rm -f MC_1d_k*_O*
 	Lookup/Num_Print_Steps_New.hpp
 
 .PHONY: all general zero pi clean test generaltest

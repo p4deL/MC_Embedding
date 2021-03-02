@@ -15,7 +15,7 @@ bool metropolis_rejects(double p_accept, rng_t &rng) {
  		p_{accept} = \frac{\pi(b)}{pi(a)}. 
 	\f] 
 */
-void one_shift_move(rng_t &rng) {
+void shift_move(rng_t &rng) {
     // determine which particle to move
     int which_to_move = random_int(0, N - 1, rng);
     coord_t old_position = curr_state[which_to_move];
@@ -34,7 +34,6 @@ void one_shift_move(rng_t &rng) {
 
     curr_state[which_to_move] = new_position;
     Observables proposed_obs(curr_state);
-
     double p_accept = proposed_obs.weight() / curr_obs.weight();
 
     if (metropolis_rejects(p_accept, rng))
@@ -55,7 +54,7 @@ void one_shift_move(rng_t &rng) {
 	\f]
 	where \f$ A \f$ is the rift probability. 
 */
-void one_rift_move(rng_t &rng) {
+void rift_move(rng_t &rng) {
     int where_to_rift = random_int(0, N - 2, rng);
     coord_t base = curr_obs.sorted_pos[where_to_rift];
     coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
@@ -63,7 +62,6 @@ void one_rift_move(rng_t &rng) {
 
     double exponent_for_rift_moves = 1.5 + ALPHA;
     coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
-
     State proposed_state = curr_state;
     for (int i = 0; i != N; ++i) {
         if (proposed_state[i] > base)
@@ -74,9 +72,8 @@ void one_rift_move(rng_t &rng) {
 
     // Metropolis-Hastings
     // FIXME one pow() call and two zeta() could be saved
-    double p_accept = proposed_obs.weight() / curr_obs.weight()
-                      * prob_zeta(exponent_for_rift_moves, current_rift) /
-                      prob_zeta(exponent_for_rift_moves, proposed_rift);
+    double p_accept = ( proposed_obs.weight() * prob_zeta(exponent_for_rift_moves, current_rift) ) /
+            (curr_obs.weight() * prob_zeta(exponent_for_rift_moves, proposed_rift));
 
     if (!metropolis_rejects(p_accept, rng)) {
         // accept move
@@ -84,6 +81,55 @@ void one_rift_move(rng_t &rng) {
         curr_obs = proposed_obs;
     }
 }
+
+
+// - draw zero or one from uniform distribution whether to add or remove a site.
+//   -- when at a boundary, do not draw but add/remove with 100% (only boundaries are less probable)
+//   -- maybe think of something smarter but should work as a proof of principle
+// - select a random site from a uniform distribution
+// - when adding a site: Draw from a zeta distribution and add w.r.t to the selected one
+//   -- calc acceptance probability
+// - when removing a site: Remove this site (or the one next to it?)
+//   -- calc acceptence probability
+// - reject or accept metropolis move and update quantities.
+void change_move(rng_t &rng) {
+    std::cout << "change move" << std::endl;
+
+    int selected_site = random_int(0, N-1, rng);
+    double exponent_for_rift_moves = 1.5 + ALPHA;
+
+    // TODO: Handle Boundary conditions
+    double p_accept = 0.;
+    State proposed_state = curr_state;
+    Observables proposed_obs;
+
+    if(random_sign(rng) && N <= ORDER+1) {
+        // add site
+        coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
+        proposed_state.emplace_back(curr_state[selected_site] + proposed_rift);
+        proposed_obs = proposed_state;
+        p_accept = proposed_obs.weight() /
+                (curr_obs.weight() * prob_zeta(exponent_for_rift_moves, proposed_rift));
+
+    } else if (!random_sign(rng) && N >= 2) {
+        // remove site
+        coord_t current_rift = curr_state[N-1] - curr_state[selected_site];  // TODO: Check sign
+        proposed_state.pop_back();
+        proposed_obs = proposed_state;
+        p_accept = ( proposed_obs.weight() * prob_zeta(exponent_for_rift_moves, current_rift) ) /
+                curr_obs.weight();
+    }
+
+    if (!metropolis_rejects(p_accept, rng)) {
+        // accept move
+        curr_state = proposed_state;
+        N = proposed_state.size();
+        curr_obs = proposed_obs;
+    }
+
+}
+
+
 
 /** 
 	One MC move. Draw random number for particle to move and a second random number in [0,1). 
@@ -93,9 +139,13 @@ void one_move(rng_t &rng) {
     try {
         double rand_num = random_uniform(rng);
         if (rand_num < rift_probability)
-            one_rift_move(rng);
+            rift_move(rng);
+        #if ORDER > 1
+        else if (rand_num > mu_probability)
+            change_move(rng);
+        #endif
         else
-            one_shift_move(rng);
+            shift_move(rng);
     }
     catch (OverflowError) {
         // ignore. individual steps assure that previous state
@@ -149,10 +199,13 @@ void determine_weight_constant(const uint64_t num_steps) {
     for (uint64_t wstep = 0; wstep != num_steps; ++wstep) {
         // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
-
+        //std::cout << "bing!" << std::endl;
         est_ref += curr_obs.reference / curr_obs.weight();
         est_target += curr_obs.target / curr_obs.weight();
+
     }
+
+
 
     // determine weight_param C = |S[f]/S[f_0]|
     weight_param = est_target.sum / est_ref.sum;

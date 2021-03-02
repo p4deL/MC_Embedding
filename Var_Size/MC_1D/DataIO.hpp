@@ -8,60 +8,6 @@ std::string absolute_output_filename__steps = "";
 std::string output_file_path = "";
 std::ofstream output_file;
 
-/** outstream 128 bit values */
-std::ostream& operator<<( std::ostream& dest, __int128_t value )
-{
-  std::ostream::sentry s( dest );
-  if ( s ) {
-    __uint128_t tmp = value < 0 ? -value : value;
-    char buffer[ 128 ];
-    char* d = std::end( buffer );
-    do
-    {
-      -- d;
-      *d = "0123456789"[ tmp % 10 ];
-      tmp /= 10;
-    } while ( tmp != 0 );
-    if ( value < 0 ) {
-      -- d;
-      *d = '-';
-    }
-    int len = std::end( buffer ) - d;
-    if ( dest.rdbuf()->sputn( d, len ) != len ) {
-      dest.setstate( std::ios_base::badbit );
-    }
-  }
-  return dest;
-}
-
-/** string to 128 bit integer */
-__int128_t naive_char_2_int(const char *p) {
-  // FIXME very naive, only reads correctly formatted numbers
-  __int128_t x = 0;
-  bool neg = false;
-  if (*p == '-') {
-    neg = true;
-    ++p;
-  }
-  while (*p >= '0' && *p <= '9') {
-    x = (x*10) + (*p - '0');
-    ++p;
-  }
-  if (neg)
-    return -x;
-  else
-    return x;
-}
-
-/** instream 128 bit integer values */
-std::istream& operator>>( std::istream& src, __int128_t &value )
-{
-	std::string tmp;
-	src >> tmp;
-	value = naive_char_2_int (tmp.c_str());
-	return src;
-}
-
 // ===== State ===============
 /** outstream states */
 std::ostream &operator<< (std::ostream &os, const State &rhs)

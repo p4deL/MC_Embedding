@@ -1,11 +1,11 @@
-#include <array>
+#include <vector>
 
 const int DIM = 1;
-const int N = NSITES;
+int N = 1;
 const int ORDER = PCUTORDER;
 
-typedef __int128_t coord_t;
-typedef std::array<coord_t, N> State;
+typedef int64_t coord_t;
+typedef std::vector<coord_t> State;
 
 // Parameters
 double ALPHA = 2.0;
@@ -20,7 +20,8 @@ const uint64_t re_center_stepsize = 10000;
 //time_t lastSavedTime;
 //double printTimeInterval = 3; // Approximate time in seconds between two prints
 
-double rift_probability = 0.3;
+double rift_probability = 0.28;
+double mu_probability = 0.64;
 unsigned int data_run_seed;
 unsigned int weight_run_seed = 42;
 
