@@ -103,17 +103,22 @@ int main(int argc, const char *argv[]) {
     std::cout << "# K = " << k << std::endl;
     std::cout << "# O=" << ORDER << std::endl;
 
-
-
     bool prev_calc_avail = check_and_load_previous_calculations();
 
     if (!prev_calc_avail) {
         // initialize somehow
-        N = ORDER + 1;
-        curr_state.reserve(N);
-        for (int j = 0; j < N; ++j) {
-            curr_state.push_back(j);
+        State tmp_state;
+        for (int j = 0; j < ORDER + 1; ++j) {
+            tmp_state.push_back(j);
+            if (j > 0) {
+                curr_state[j-1] = tmp_state;
+            }
         }
+
+        if (ORDER == 1)
+            N = 2;
+        else
+            N = (ORDER + 1) / 2 + 1;
 
         auto start = std::chrono::system_clock::now();
         determine_weight_constant(num_weight_adjusting_steps);
@@ -123,20 +128,26 @@ int main(int argc, const char *argv[]) {
         writeNewPrintStepsToFile(elapsed);
 
         // reset site positions
-        for (int j = 0; j < N; ++j)
-            curr_state[j] = j;
+        for (int n = 2; n < ORDER + 2; ++n)
+            for (int j = 0; j < n; ++j)
+                curr_state[n-2][j] = j;
+
+        if (ORDER == 1)
+            N = 2;
+        else
+            N = (ORDER + 1) / 2 + 1;
 
         rng_data.seed(data_run_seed);
 
         output_file.open(absolute_output_filename__steps.c_str(), std::ios::app);
-        output_file << "# Step\tRunning mean\tVertex positions" << std::endl;
+        output_file << "# Step\tRunning mean\tCurrent N\tVertex positions" << std::endl;
         output_file.close();
     }
 
 
     std::cout << "# System positions initialized to: \n# ";
-    for (int j = 0; j != N; ++j)
-        std::cout << curr_state[j] << " ";
+    for (int j = 0; j < N; ++j)
+        std::cout << curr_state[N-2][j] << " ";
     std::cout << std::endl << std::endl;
 
     if (weight_param == 0) {

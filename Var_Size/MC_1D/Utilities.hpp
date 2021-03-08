@@ -26,10 +26,6 @@ void re_center(State &state) {
 
     coord_t glob_shift = static_cast<coord_t>(center / N);
 
-    if(glob_shift != glob_shift or center != center) {
-        std::cout << glob_shift << " " << center << std::endl;
-    }
-
     for (int i = 0; i != N; ++i) {
         state[i] -= glob_shift;
     }
@@ -95,7 +91,7 @@ struct Observables {
     /** compute and update observable variables  */
     void evaluate(const State &state) {
         // target integrand
-        target = f<2>(state);
+        target = pow(zeta(ALPHA), state.size() - 1) * tgamma(state.size() + 1)*f(state, state.size());
 
         // calc reference integrand
         reference = 1.;
@@ -106,29 +102,44 @@ struct Observables {
             coord_t dist = sorted_pos[idx - 1] - sorted_pos[idx];
             reference *= fast_pow(dist);
         }
+
     }
 
     /** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-    double weight() { return std::hypot(weight_param * reference, target); }
+    //double weight() { return std::hypot(weight_param * reference, target); }
+    double weight() {
+        return std::hypot(weight_param * reference, target);
+    }
 
 };
 
 // ===== integrals =======================
 /** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$*/
+// FIXME: Sufficient to calculate once, but only called a "few" times anyway
+/*double reference_integral() {
+    double ret = 0;
+    for (int n = 2; n < ORDER + 2; ++n)
+        ret += pow(zeta(ALPHA), n - 1) * tgamma(n + 1);
+
+    //ret = pow(zeta(ALPHA), 1) * 2;
+    return ret;
+}*/
+
 double reference_integral() { return pow(zeta(ALPHA), N - 1) * tgamma(N + 1); }
 
-/** 
+/**
 	Calculates target integral from MC averages and reference integral:
 	\f[
 		S \left[f \right] = S \left[f_0 \right] \langle \frac{f}{\pi} \rangle / \langle \frac{f_0}{\pi} \rangle
 	\f]
 */
 double estimate_target_integral(const Stats &est_ref, const Stats &est_target) {
-    return reference_integral() * est_target.sum / est_ref.sum;
+    return est_target.sum / est_ref.sum;
 }
 
 // ===== run variables ===================
-State curr_state;
+//State curr_state;
+std::array<State, ORDER> curr_state;
 Observables curr_obs;
 Stats total_est_ref, total_est_target;
 rng_t rng_data;

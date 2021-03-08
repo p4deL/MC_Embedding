@@ -18,13 +18,13 @@ bool metropolis_rejects(double p_accept, rng_t &rng) {
 void shift_move(rng_t &rng) {
     // determine which particle to move
     int which_to_move = random_int(0, N - 1, rng);
-    coord_t old_position = curr_state[which_to_move];
+    coord_t old_position = curr_state[N-2][which_to_move];
     coord_t new_position = old_position + random_int(-N, N, rng);
 
     // check for overlaps, reject if found
     if (new_position != old_position) {
         for (int j = 0; j != N; ++j) {
-            if (curr_state[j] == new_position) {
+            if (curr_state[N-2][j] == new_position) {
                 // don't move, we would run into overlap
                 new_position = old_position;
                 break;
@@ -32,13 +32,13 @@ void shift_move(rng_t &rng) {
         }
     }
 
-    curr_state[which_to_move] = new_position;
-    Observables proposed_obs(curr_state);
+    curr_state[N-2][which_to_move] = new_position;
+    Observables proposed_obs(curr_state[N-2]);
     double p_accept = proposed_obs.weight() / curr_obs.weight();
 
     if (metropolis_rejects(p_accept, rng))
         // reject move, undo
-        curr_state[which_to_move] = old_position;
+        curr_state[N-2][which_to_move] = old_position;
     else
         // accept move
         curr_obs = proposed_obs;
@@ -62,7 +62,7 @@ void rift_move(rng_t &rng) {
 
     double exponent_for_rift_moves = 1.5 + ALPHA;
     coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
-    State proposed_state = curr_state;
+    State proposed_state = curr_state[N-2];
     for (int i = 0; i != N; ++i) {
         if (proposed_state[i] > base)
             proposed_state[i] += proposed_rift - current_rift;
@@ -77,7 +77,7 @@ void rift_move(rng_t &rng) {
 
     if (!metropolis_rejects(p_accept, rng)) {
         // accept move
-        curr_state = proposed_state;
+        curr_state[N-2] = proposed_state;
         curr_obs = proposed_obs;
     }
 }
@@ -92,32 +92,35 @@ void rift_move(rng_t &rng) {
 // - when removing a site: Remove this site (or the one next to it?)
 //   -- calc acceptence probability
 // - reject or accept metropolis move and update quantities.
-void change_move(rng_t &rng) {
-    std::cout << "change move" << std::endl;
+/*void change_move(rng_t &rng) {
+    //std::cout << "change move" << std::endl;
 
     int selected_site = random_int(0, N-1, rng);
     double exponent_for_rift_moves = 1.5 + ALPHA;
 
     // TODO: Handle Boundary conditions
-    double p_accept = 0.;
+    double p_accept = 1.;
     State proposed_state = curr_state;
     Observables proposed_obs;
 
-    if(random_sign(rng) && N <= ORDER+1) {
+    int random_add = random_int(0, 1, rng);
+
+    if(random_add && N < ORDER+1) {
         // add site
+
         coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
         proposed_state.emplace_back(curr_state[selected_site] + proposed_rift);
         proposed_obs = proposed_state;
-        p_accept = proposed_obs.weight() /
-                (curr_obs.weight() * prob_zeta(exponent_for_rift_moves, proposed_rift));
+        p_accept = proposed_obs.weight() / curr_obs.weight();
+        //p_accept = proposed_obs.weight() / (curr_obs.weight() * prob_zeta(exponent_for_rift_moves, proposed_rift));
 
-    } else if (!random_sign(rng) && N >= 2) {
+    } else if (!random_add && N > 2) {
         // remove site
         coord_t current_rift = curr_state[N-1] - curr_state[selected_site];  // TODO: Check sign
         proposed_state.pop_back();
         proposed_obs = proposed_state;
-        p_accept = ( proposed_obs.weight() * prob_zeta(exponent_for_rift_moves, current_rift) ) /
-                curr_obs.weight();
+        p_accept = proposed_obs.weight() / curr_obs.weight();
+        //p_accept = ( proposed_obs.weight() * prob_zeta(exponent_for_rift_moves, current_rift) ) / curr_obs.weight();
     }
 
     if (!metropolis_rejects(p_accept, rng)) {
@@ -127,8 +130,23 @@ void change_move(rng_t &rng) {
         curr_obs = proposed_obs;
     }
 
-}
+}*/
 
+void vary_size_move(rng_t &rng) {
+    unsigned int new_n_sites = random_int(2, ORDER+1, rng);
+    Observables proposed_obs(curr_state[new_n_sites-2]);
+    double p_accept = proposed_obs.weight() / curr_obs.weight();
+
+    // accept move
+    //N = new_n_sites;
+    //curr_obs = proposed_obs;
+
+    if (!metropolis_rejects(p_accept, rng)) {
+        // accept move
+        N = new_n_sites;
+        curr_obs = proposed_obs;
+   }
+}
 
 
 /** 
@@ -137,13 +155,14 @@ void change_move(rng_t &rng) {
 */
 void one_move(rng_t &rng) {
     try {
+
         double rand_num = random_uniform(rng);
         if (rand_num < rift_probability)
             rift_move(rng);
-        #if ORDER > 1
+        //#if ORDER > 1
         else if (rand_num > mu_probability)
-            change_move(rng);
-        #endif
+            vary_size_move(rng);
+        //#endif
         else
             shift_move(rng);
     }
@@ -158,7 +177,7 @@ void one_move(rng_t &rng) {
 */
 void MC_run() {
 
-    curr_obs.evaluate(curr_state);
+    curr_obs.evaluate(curr_state[N-2]);
 
     // do num_steps many moves
     for (; step != num_steps || infinite_run; ++step) {
@@ -174,7 +193,7 @@ void MC_run() {
             //save progress
             writeCurrentStatusToFile();
             // recenter graph on lattice
-            re_center(curr_state);
+            re_center(curr_state[N-2]);
         }
 
     }
@@ -192,20 +211,17 @@ void determine_weight_constant(const uint64_t num_steps) {
     rng_weight.seed(weight_run_seed);
 
     // pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
-    curr_obs.evaluate(curr_state);
+    curr_obs.evaluate(curr_state[N-2]);
     Stats est_ref, est_target;
 
     // do num_steps many moves
     for (uint64_t wstep = 0; wstep != num_steps; ++wstep) {
         // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
-        //std::cout << "bing!" << std::endl;
         est_ref += curr_obs.reference / curr_obs.weight();
         est_target += curr_obs.target / curr_obs.weight();
 
     }
-
-
 
     // determine weight_param C = |S[f]/S[f_0]|
     weight_param = est_target.sum / est_ref.sum;

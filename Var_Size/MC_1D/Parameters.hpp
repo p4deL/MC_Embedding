@@ -6,6 +6,9 @@ const int ORDER = PCUTORDER;
 
 typedef int64_t coord_t;
 typedef std::vector<coord_t> State;
+//typedef std::array<State, ORDER> LookupTable;
+
+
 
 // Parameters
 double ALPHA = 2.0;
@@ -21,7 +24,7 @@ const uint64_t re_center_stepsize = 10000;
 //double printTimeInterval = 3; // Approximate time in seconds between two prints
 
 double rift_probability = 0.28;
-double mu_probability = 0.64;
+double mu_probability = 0.96;
 unsigned int data_run_seed;
 unsigned int weight_run_seed = 42;
 
