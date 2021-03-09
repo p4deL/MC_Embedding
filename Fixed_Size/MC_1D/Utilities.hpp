@@ -1,43 +1,6 @@
 #include "Parameters.hpp"
 #include <boost/math/special_functions/zeta.hpp>
 
-// ===== pos =============================
-/** Adding two positions */
-//pos operator+(const pos &lhs, const pos &rhs) { return {{lhs[0]+rhs[0]}}; }
-/** Subtracting two positions */
-//pos operator-(const pos &lhs, const pos &rhs) { return {{lhs[0]-rhs[0]}}; }
-/** Tensor product of two positions */
-//pos operator*(const coord_t &lhs, const pos &rhs) { return {{lhs*rhs[0]}};}
-/** Compound add assignment of two positions */
-//void operator+=(pos &lhs, const pos &rhs) { lhs[0] += rhs[0]; }
-/** Compound subtract assignment of two positions */
-//void operator-=(pos &lhs, const pos &rhs) { lhs[0] -= rhs[0]; }
-/** equal operator of two positions */
-//bool operator==(pos &lhs, const pos &rhs) { return lhs[0] == rhs[0]; }
-/** dot product of two positions */
-//coord_t dot(const pos &lhs, const pos &rhs) { return lhs[0]*rhs[0]; }
-/** squarde distance between two positions */
-/*double squared_distance(const pos& lhs, const pos& rhs)
-{
-	pos diff = rhs-lhs;
-	double d1 = static_cast<double>(diff[0]);
-		
-	return d1*d1;
-}*/
-
-#include "Random.hpp" // FIXME find better solution...
-/** add two positions safely within 128 bit*/
-/*void safe_add_128(pos& lhs, const pos& rhs)
-{
-    if( static_cast<double>(lhs[0]) + rhs[0] > INT128_MAX
-        || static_cast<double>(lhs[0]) + rhs[0] < INT128_MIN)
-    {
-        throw OverflowError();
-    }
-
-    lhs += rhs;
-}*/
-
 // ===== State ===============
 /** Test if two indices of a state are overlapping */
 bool isOverlapping (const State &state)
@@ -132,13 +95,13 @@ struct Observables
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
-	double weight() { return std::hypot(weight_param*reference, target); }
+	double weight() const { return std::hypot(weight_param*reference, target); }
 
 };
 
 // ===== integrals =======================
 /** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$*/
-double reference_integral() { return pow(zeta(ALPHA), N-1)*tgamma(N+1); } 
+double reference_integral() { return pow(fast_zeta(ALPHA), N-1)*tgamma(N+1); }
 
 /** 
 	Calculates target integral from MC averages and reference integral:

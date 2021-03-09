@@ -4,17 +4,22 @@
 //
 const int tab_base = 2000;
 std::vector<double> tab_value(2*tab_base+1);
+std::vector<double> tab_value_zeta(2*tab_base+1);
 std::vector<double> tab_value_cosine(2*tab_base+1);
+double zeta_rift = 0.;
+double zeta_alpha = 0.;
+
+#include "Random.hpp"
 
 //===== powers ===========================
 
 /** 128 bit absolute value */
-inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
+//inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
 
 /** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
 double slow_pow(coord_t diff)
 {
-	return pow(abs(diff), -ALPHA);
+    return pow(abs(diff), -ALPHA);
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table */
@@ -102,6 +107,11 @@ void tab_init ()
   for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
   {
     tab_value[pos_x+tab_base] = slow_pow(pos_x);
+    tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
     tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
   }
+
+  zeta_rift = slow_zeta(exponent_for_rift_moves);
+  zeta_alpha = slow_zeta(ALPHA);
+
 }

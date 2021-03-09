@@ -39,14 +39,6 @@ long int random_int(long int min_included, long int max_included, rng_t &rng)
     return dis(rng);
 }
 
-/**
-	Get a random sign.
-*/
-double random_sign(rng_t &rng)
-{
-    return random_uniform(rng) < 0.5 ? -1. : 1.;
-}
-
 /** power with double base and integer exponent */
 inline double pow(double base, int exp)
 {
@@ -66,15 +58,36 @@ double pow(coord_t base, double exp)
 }
 
 /** \f$\zeta\f$-function */
-double zeta(double s) { return boost::math::zeta<double>(s); }
+double slow_zeta(double s) { return boost::math::zeta<double>(s); }
 
-double prob_zeta(double alpha, coord_t x)
+
+double fast_zeta(double s)
 {
-	if (x <= 0)
-		return 0.;
-	else
-  	return pow(x, -alpha) / zeta(alpha);
+    if(s == exponent_for_rift_moves)
+        return zeta_rift;
+    else if(s == ALPHA)
+        return zeta_alpha;
+
+    return slow_zeta(s);
 }
+
+double slow_prob_zeta(double alpha, coord_t x)
+{
+    if (x <= 0)
+        return 0.;
+    else
+        return pow(x, -alpha) / fast_zeta(alpha);
+}
+
+double fast_prob_zeta(double alpha, coord_t x)
+{
+    if( (x >= -tab_base && x <= tab_base) )
+        return tab_value_zeta[x+tab_base];
+
+    return slow_prob_zeta(alpha, x);
+}
+
+
 
 /**
 	Draw a zeta variate
@@ -87,7 +100,7 @@ double prob_zeta(double alpha, coord_t x)
 coord_t random_zeta(double alpha, rng_t &rng)
 {
   // see if we want to return 0
-  if(random_uniform(rng) < 1. / zeta(alpha) )
+  if(random_uniform(rng) < 1. / fast_zeta(alpha) )
   	return 1;
   // 2...infty:
   // simple rejection-sampling scheme

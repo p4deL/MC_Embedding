@@ -17,7 +17,7 @@ bool metropolis_rejects(double p_accept, rng_t &rng) {
 */
 void one_shift_move(rng_t &rng) {
     // determine which particle to move
-    int which_to_move = random_int(0, N - 1, rng);
+    long which_to_move = random_int(0, N - 1, rng);
     coord_t old_position = curr_state[which_to_move];
     coord_t new_position = old_position + random_int(-N, N, rng);
 
@@ -56,14 +56,12 @@ void one_shift_move(rng_t &rng) {
 	where \f$ A \f$ is the rift probability. 
 */
 void one_rift_move(rng_t &rng) {
-    int where_to_rift = random_int(0, N - 2, rng);
+    long where_to_rift = random_int(0, N - 2, rng);
     coord_t base = curr_obs.sorted_pos[where_to_rift];
     coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
                            - curr_obs.sorted_pos[where_to_rift];
 
-    double exponent_for_rift_moves = 1.5 + ALPHA;
     coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
-
     State proposed_state = curr_state;
     for (int i = 0; i != N; ++i) {
         if (proposed_state[i] > base)
@@ -73,10 +71,9 @@ void one_rift_move(rng_t &rng) {
     Observables proposed_obs(proposed_state);
 
     // Metropolis-Hastings
-    // FIXME one pow() call and two zeta() could be saved
     double p_accept = proposed_obs.weight() / curr_obs.weight()
-                      * prob_zeta(exponent_for_rift_moves, current_rift) /
-                      prob_zeta(exponent_for_rift_moves, proposed_rift);
+                      * fast_prob_zeta(exponent_for_rift_moves, current_rift) /
+                      fast_prob_zeta(exponent_for_rift_moves, proposed_rift);
 
     if (!metropolis_rejects(p_accept, rng)) {
         // accept move
