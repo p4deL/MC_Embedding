@@ -155,7 +155,7 @@ def param_use(argv):
 															['pathToContributions=', 'model', 'kValue=', 'maxOrder=', 'alpha=', 'numbSeeds=', 'help'])
 	except getopt.GetoptError:
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 
 	for opt, arg in opts:
 		if opt in ("-p", "--pathToContributions"):
@@ -180,32 +180,32 @@ def param_use(argv):
 			found_seed = True
 		elif opt in ("-h", "--help"):
 			usage()
-			sys.exit(1)
+			sys.exit(2)
 
 	if not found_path:
 		print("path to contributions required")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 	if not found_m:
 		print("Name of model must be specified")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 	if not found_k:
 		print("k value string required")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 	if not found_order:
 		print("Maximal order must be specified")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 	if not found_alpha:
 		print("Alpha value required")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 	if not found_seed:
 		print("Number of expected seeds not specified")
 		usage()
-		sys.exit(1)
+		sys.exit(2)
 
 	return path_to_contributions, (model, k_value, max_order, alpha, numb_seeds)
 

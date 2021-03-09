@@ -125,6 +125,7 @@ void MC_run() {
             writeCurrentStatusToFile();
             // recenter graph on lattice
             re_center(curr_state);
+            curr_obs.evaluate(curr_state); // need to update sorted pos!
         }
 
     }

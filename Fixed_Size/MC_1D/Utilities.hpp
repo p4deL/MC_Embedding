@@ -57,7 +57,7 @@ bool isOverlapping (const State &state)
 void re_center(State &state)
 {
   // Using double to prevent overflow in the sum
-  double center = 0;
+  double center = 0.;
 
   // calculate center of mass
   for(int i = 0; i != N; ++i)
@@ -66,11 +66,12 @@ void re_center(State &state)
   }
 
   coord_t glob_shift = static_cast<coord_t>(center/N);
-  
+
   for(int i = 0; i != N; ++i)
   {
     state[i] -= glob_shift;
   }
+
 }
 
 // ===== monte carlo stats ===============
@@ -119,15 +120,15 @@ struct Observables
 		target = f(state);
 			
 		// calc reference integrand
-    reference = 1.;
-    sorted_pos = state;
-    std::sort(sorted_pos.begin(), sorted_pos.end());
+        reference = 1.;
+        sorted_pos = state;
+        std::sort(sorted_pos.begin(), sorted_pos.end());
 
-    for (int idx = 1; idx < N; ++idx)
-    {
-			coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
-			reference *= fast_pow(dist);
-    }
+        for (int idx = 1; idx < N; ++idx)
+        {
+                coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
+                reference *= fast_pow(dist);
+        }
 	}
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
