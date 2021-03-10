@@ -1,0 +1,111 @@
+# MC_Config_Compare.py
+#
+# Created on: 2021-03-08
+# Author: padelhardt
+#
+# TODO: Add description
+#
+
+import getopt
+import sys
+import os
+
+from matplotlib import pyplot as plt
+
+
+def list_filenames(path):
+	subdirs = [f.path for f in os.scandir(path) if f.is_dir() and "config" in f.path]
+
+	files = []
+	for config_dir in subdirs:
+		files_in_dir = []
+		for filename in os.listdir(config_dir):
+			if "steps" in filename:
+				files_in_dir.append(config_dir + "/" + filename)
+		if len(files_in_dir) > 0:
+			files.append(files_in_dir)
+
+	return files
+
+
+def process_mc_data(files):
+	data_set = []
+	for files_in_dir in files:
+		data_in_dir = []
+		for file in files_in_dir:
+			x = []
+			y = []
+			with open(file, 'r') as f:
+				for line in f.readlines():
+					if not line.startswith('#') and not line.startswith('0'):
+						vals = line.split('\t')
+						x.append(int(vals[0]))
+						y.append(float(vals[1]))
+			data_in_dir.append((x, y))
+
+		data_set.append(data_in_dir)
+
+	return data_set
+
+
+def show_plot(data_set):
+
+	colors = ['b', 'c', 'r', 'm', 'g', 'y', 'k']
+
+	if len(data_set) > len(colors):
+		print("Too many configs to compare")
+		sys.exit(2)
+
+	fig = plt.figure()
+	for data_in_dir, color in zip(data_set, colors[:len(data_set)]):
+		for x, y in data_in_dir:
+			plt.plot(x, y, color)
+
+	plt.xlabel(r'$N_{steps}$')
+	plt.ylabel(r'$S_N$')
+	#plt.ylim(3.99, 4.015)
+
+	plt.show()
+
+	fig.savefig("Plots/MC_Config_Compare.png", bbox_inches='tight')
+
+
+def usage():
+	print("MC_Convergence_Check.py -p <path to directory containing config dirs>")
+
+
+def param_use(argv):
+	path = ""
+	found_p = False
+
+	try:
+		opts, args = getopt.getopt(argv, 'p:h', ["path=", "help"])
+	except getopt.GetoptError:
+		usage()
+		sys.exit(2)
+
+	for opt, arg in opts:
+		if opt in ('-p', '--path'):
+			path = arg
+			found_p = True
+		elif opt in ('-h', '--help'):
+			usage()
+			sys.exit(1)
+
+	if not found_p:
+		print("base name required")
+		usage()
+		sys.exit(2)
+
+	return path
+
+
+def main(argv):
+	path = param_use(argv)
+	files = list_filenames(path)
+	data_set = process_mc_data(files)
+	show_plot(data_set)
+
+
+if __name__ == "__main__":
+	main(sys.argv[1:])
