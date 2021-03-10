@@ -179,7 +179,7 @@ def convert(poly_list, sym_factor, lookup_table):
 			if exponent == "1":
 				out_str += "*h" + param_number
 			else:
-				out_str += "*pow(h" + param_number + ", " + exponent + ")"
+				out_str += "*n_pow(h" + param_number + ", " + exponent + ")"
 
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
