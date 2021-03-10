@@ -1,39 +1,37 @@
 #include "Parameters.hpp"
 #include <boost/math/special_functions/zeta.hpp>
+#include "Lookup/Embedded_Functions.hpp" // include the functions to be evaluated
+#include "Random.hpp"
 
 // ===== State ===============
 /** Test if two indices of a state are overlapping */
 bool isOverlapping (const State &state)
 {
-  for (int i = 0; i != N; ++i)
-  {
-    for (int j = i+1; j != N; ++j)
+    for (int i = 0; i != N; ++i)
     {
-      if (state[i] == state[j])
-          return true;
+        for (int j = i+1; j != N; ++j)
+        {
+            if (state[i] == state[j])
+                return true;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 /** Recenter state around 0 by subtracting the CMS form each position */
 void re_center(State &state)
 {
-  // Using double to prevent overflow in the sum
-  double center = 0.;
+    // Using double to prevent overflow in the sum
+    double center = 0.;
 
-  // calculate center of mass
-  for(int i = 0; i != N; ++i)
-  {
-    center += state[i];
-  }
+    // calculate center of mass
+    for(int i = 0; i != N; ++i)
+        center += state[i];
 
-  coord_t glob_shift = static_cast<coord_t>(center/N);
+    auto glob_shift = static_cast<coord_t>(center/N);
 
-  for(int i = 0; i != N; ++i)
-  {
-    state[i] -= glob_shift;
-  }
+    for(int i = 0; i != N; ++i)
+        state[i] -= glob_shift;
 
 }
 
@@ -41,30 +39,29 @@ void re_center(State &state)
 /** Statistics struct for Monte Carlo estimates */
 struct Stats
 {
-	double sum, sum_sq, num;
+    double sum, sum_sq, num;
 
-	/** Default constructor */
-	Stats() { sum = sum_sq = num = 0.; }
-	
-	/** mean value is actual estimate */
-	double mean() const { return sum / num; }
-	/** standard deviation of estimate */
-	double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
-	
-	/** Compound add assignment: Increases Stats values by double value */
-	void operator+=(double x) { sum += x; sum_sq += x*x; num+=1.;}
-	/** Compound add assignment of two Stats objects */
-	Stats &operator+=(const Stats &other) 
-	{ 
-		sum += other.sum; 
-		sum_sq += other.sum_sq; 
-		num += other.num; 
-		return *this;
-	}	
+    /** Default constructor */
+    Stats() { sum = sum_sq = num = 0.; }
+
+    /** mean value is actual estimate */
+    double mean() const { return sum / num; }
+    /** standard deviation of estimate */
+    double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
+
+    /** Compound add assignment: Increases Stats values by double value */
+    void operator+=(double x) { sum += x; sum_sq += x*x; num+=1.;}
+    /** Compound add assignment of two Stats objects */
+    Stats &operator+=(const Stats &other)
+    {
+        sum += other.sum;
+        sum_sq += other.sum_sq;
+        num += other.num;
+        return *this;
+    }
 };
 
 // ===== observables =====================
-#include "Lookup/Embedded_Functions.hpp" // include the functions to be evaluated
 /** Observables struct for Monte Carlo integrands \f$ target = f(a) \f$ and \f$ reference = f_0(a) \f$ */
 struct Observables
 {
@@ -113,6 +110,9 @@ double estimate_target_integral(const Stats &est_ref, const Stats &est_target)
 {
     return reference_integral() * est_target.sum / est_ref.sum;
 }
+
+
+
 
 // ===== run variables ===================
 State curr_state;

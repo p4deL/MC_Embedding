@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.17)
 project(MC_1D)
 set(CMAKE_CXX_COMPILER "g++")
 set(CMAKE_CXX_STANDARD 11)
+#SET(CMAKE_C_FLAGS_DEBUG "-ffast-math ${CMAKE_C_FLAGS_DEBUG}")
 
 include_directories(.)
 include_directories(Lookup)
@@ -23,5 +24,5 @@ add_executable(MC_1D
         Utilities.hpp)
 
 add_definitions(-D K=3
-        -D NSITES=4
-        -D PCUTORDER=6)
+        -D NSITES=3
+        -D PCUTORDER=9)

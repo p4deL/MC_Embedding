@@ -9,7 +9,7 @@ std::string output_file_path = "";
 std::ofstream output_file;
 
 /** outstream 128 bit values */
-std::ostream& operator<<( std::ostream& dest, __int128_t value )
+/*std::ostream& operator<<( std::ostream& dest, __int128_t value )
 {
   std::ostream::sentry s( dest );
   if ( s ) {
@@ -32,10 +32,10 @@ std::ostream& operator<<( std::ostream& dest, __int128_t value )
     }
   }
   return dest;
-}
+}*/
 
 /** string to 128 bit integer */
-__int128_t naive_char_2_int(const char *p) {
+/*__int128_t naive_char_2_int(const char *p) {
   // FIXME very naive, only reads correctly formatted numbers
   __int128_t x = 0;
   bool neg = false;
@@ -51,16 +51,16 @@ __int128_t naive_char_2_int(const char *p) {
     return -x;
   else
     return x;
-}
+}*/
 
 /** instream 128 bit integer values */
-std::istream& operator>>( std::istream& src, __int128_t &value )
+/*std::istream& operator>>( std::istream& src, __int128_t &value )
 {
 	std::string tmp;
 	src >> tmp;
 	value = naive_char_2_int (tmp.c_str());
 	return src;
-}
+}*/
 
 // ===== State ===============
 /** outstream states */

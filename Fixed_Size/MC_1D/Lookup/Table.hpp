@@ -9,21 +9,101 @@ std::vector<double> tab_value_cosine(2*tab_base+1);
 double zeta_rift = 0.;
 double zeta_alpha = 0.;
 
-#include "Random.hpp"
+
 
 //===== powers ===========================
+double n_pow_bin(const double base, const uint8_t n)
+{
+    if (!n)  // n == 0
+        return 1.;
 
-/** 128 bit absolute value */
-//inline coord_t abs(coord_t x) { return x<0 ? -x : x; }
+    uint8_t h = -1; // h = binary 11111111
+    h = ~(h >> 1);  // h = binary 10000000
+    //unsigned int h = ~(~0u >> 1);
 
-/** Calculates power of the distance (\f$|\vec{i}_2 \vec{i}_1|^{-\alpha} \f$) with std::pow */
-double slow_pow(coord_t diff)
+    // h mask first bit in n since first operation is always  1^2⋅x = x
+    // while loop shifts bit in h by one in each operation. When a one in n and h coincide we found the leading bit.
+    while (!(n & h))
+        h >>= 1;
+
+    double ret = base;
+    // keep shifting the bit in the mask (already processed r = diff)
+    while (h >>= 1) {
+        ret *= ret; // square
+        if (n & h) // if bit is set, multiply
+            ret *= base;
+    }
+
+    // h == 0, i.e., all bits are checked
+    return ret;
+}
+
+double n_pow_int(double base, uint8_t n)
+{
+    // TODO: Maybe think of a nicer code! However emperically this works pretty well.
+    if (n == 0)
+        return 1.;
+    double y = 1.;
+    while (n > 1) {
+        if (n % 2 == 0) {
+            base *= base;
+            n /= 2;
+        } else {
+            y *= base;
+            base *= base;
+            n = (n - 1) /2;
+        }
+    }
+
+    return y*base;
+}
+
+/** Calculates power of the distance (\f$base^{-n} \f$) with integer exponent.
+ * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation */
+double n_pow(const double base, const uint8_t n)
+{
+    // switch is emperically the fastest
+    switch(n) {
+        case 0: {
+            return 1.;
+        } case 1: {
+            return base;
+        } case 2: {
+            return base * base;
+        } case 3: {
+            double base2 = base * base;
+            return base2 * base;
+        } case 4: {
+            double base2 = base * base;
+            return base2 * base2;
+        } case 5: {
+            double base2 = base * base;
+            return base2 * base2 * base;
+        } case 6: {
+            double base2 = base * base;
+            return base2 * base2 * base2;
+        } case 7: {
+            double base2 = base * base;
+            return base2 * base2 * base2 * base;
+        } case 8: {
+            double base2 = base * base;
+            double base4 = base2 * base2;
+            return base4 * base4;
+        } default: {
+            return n_pow_int(base, n);  // might still be better for powers of 9 and 10
+            //return n_pow_bin(base, n); //n_pow_bin scales better for higher orders
+        }
+    }
+}
+
+/** Calculates power of the distance (\f$|\vec{\Delta}|^{-\alpha} \f$) with std::pow */
+double slow_pow(const coord_t diff)
 {
     return pow(abs(diff), -ALPHA);
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table */
-double fast_pow(coord_t diff)
+double fast_pow(const coord_t diff)
 {
 	if( (diff >= -tab_base && diff <= tab_base) )
 	  return tab_value[diff+tab_base];
@@ -32,14 +112,14 @@ double fast_pow(coord_t diff)
 }
 
 /** Looks up power of the distance \f$|\vec{i}_2-\vec{i}_1|^{-\alpha} \f$) in table */
-double fast_pow (coord_t pos1, coord_t pos2) { return fast_pow(pos2-pos1); }
+double fast_pow (const coord_t pos1, const coord_t pos2) { return fast_pow(pos2-pos1); }
 
 // ===== multiples =========================
-bool is_even( const __int128_t& num ) { return !(num - 2*(num/2)); }
-bool is_multiple_of_three( const __int128_t& num ) { return !(num - 3*(num/3)); }
-bool is_multiple_of_four( const __int128_t& num ) { return !(num - 4*(num/4)); }
-bool is_multiple_of_six( const __int128_t& num ) { return !(num - 6*(num/6)); }
-bool is_even( const int& num ) { return num%2 == 0; }
+//bool is_even( const __int128_t& num ) { return !(num - 2*(num/2)); }
+bool is_multiple_of_three( const coord_t & num ) { return !(num - 3*(num/3)); }
+bool is_multiple_of_four( const coord_t& num ) { return !(num - 4*(num/4)); }
+bool is_multiple_of_six( const coord_t& num ) { return !(num - 6*(num/6)); }
+bool is_even( const coord_t& num ) { return num%2 == 0; }
 
 //===== cosine ===========================
 /**
@@ -101,17 +181,3 @@ bool is_even( const int& num ) { return num%2 == 0; }
   
 #endif
 
-/** Initializes lookup tables (cosine, powers) */
-void tab_init ()
-{
-  for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
-  {
-    tab_value[pos_x+tab_base] = slow_pow(pos_x);
-    tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
-    tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
-  }
-
-  zeta_rift = slow_zeta(exponent_for_rift_moves);
-  zeta_alpha = slow_zeta(ALPHA);
-
-}

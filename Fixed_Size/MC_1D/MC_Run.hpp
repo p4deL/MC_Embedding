@@ -156,3 +156,18 @@ void determine_weight_constant(const uint64_t num_steps) {
     weight_param = est_target.sum / est_ref.sum;
     std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }
+
+/** Initializes lookup tables (cosine, powers) */
+void tab_init ()
+{
+    for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
+    {
+        tab_value[pos_x+tab_base] = slow_pow(pos_x);
+        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
+        tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
+    }
+
+    zeta_rift = slow_zeta(exponent_for_rift_moves);
+    zeta_alpha = slow_zeta(ALPHA);
+
+}

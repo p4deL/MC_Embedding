@@ -4,7 +4,7 @@ const int DIM = 1;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
 
-typedef __int128_t coord_t;
+typedef int64_t coord_t;
 typedef std::array<coord_t, N> State;
 
 // Parameters
