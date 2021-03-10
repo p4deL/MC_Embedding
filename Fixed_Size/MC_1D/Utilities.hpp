@@ -4,20 +4,6 @@
 #include "Random.hpp"
 
 // ===== State ===============
-/** Test if two indices of a state are overlapping */
-bool isOverlapping (const State &state)
-{
-    for (int i = 0; i != N; ++i)
-    {
-        for (int j = i+1; j != N; ++j)
-        {
-            if (state[i] == state[j])
-                return true;
-        }
-    }
-    return false;
-}
-
 /** Recenter state around 0 by subtracting the CMS form each position */
 void re_center(State &state)
 {
@@ -98,7 +84,7 @@ struct Observables
 
 // ===== integrals =======================
 /** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$*/
-double reference_integral() { return pow(fast_zeta(ALPHA), N-1)*tgamma(N+1); }
+double reference_integral() { return n_pow(fast_zeta(ALPHA), N-1)*tgamma(N+1); }
 
 /** 
 	Calculates target integral from MC averages and reference integral:

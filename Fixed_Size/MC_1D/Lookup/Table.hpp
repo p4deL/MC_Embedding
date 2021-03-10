@@ -9,9 +9,26 @@ std::vector<double> tab_value_cosine(2*tab_base+1);
 double zeta_rift = 0.;
 double zeta_alpha = 0.;
 
-
-
 //===== powers ===========================
+/** power with double base and integer exponent */
+inline double pow(double base, int exp)
+{
+    return std::pow(base, exp);
+}
+
+/** power with integer exponent */
+double pow(coord_t base, int exp)
+{
+    return std::pow(static_cast<double>(base), static_cast<double>(exp));
+}
+
+/** power with double exponent */
+double pow(coord_t base, double exp)
+{
+    return std::pow(static_cast<double>(base), exp);
+}
+
+
 double n_pow_bin(const double base, const uint8_t n)
 {
     if (!n)  // n == 0

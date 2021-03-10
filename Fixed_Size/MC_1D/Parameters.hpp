@@ -1,6 +1,5 @@
 #include <array>
 
-const int DIM = 1;
 const int N = NSITES;
 const int ORDER = PCUTORDER;
 

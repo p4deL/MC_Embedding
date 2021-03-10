@@ -31,24 +31,6 @@ long int random_int(long int min_included, long int max_included, rng_t &rng)
     return dis(rng);
 }
 
-/** power with double base and integer exponent */
-inline double pow(double base, int exp)
-{
-	return std::pow(base, exp);
-}
-
-/** power with integer exponent */
-double pow(coord_t base, int exp)
-{
-	return std::pow(static_cast<double>(base), static_cast<double>(exp));
-}
-
-/** power with double exponent */
-double pow(coord_t base, double exp)
-{
-    return std::pow(static_cast<double>(base), exp);
-}
-
 /** \f$\zeta\f$-function */
 double slow_zeta(double s) { return boost::math::zeta<double>(s); }
 
