@@ -1,0 +1,1 @@
+g++  -O3 -DNDEBUG   CMakeFiles/MC_1D.dir/Main.cpp.o  -o MC_1D 

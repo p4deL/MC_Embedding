@@ -78,7 +78,7 @@ def show_plot(data_set):
 	plt.legend()
 	plt.show()
 	fig.savefig("Plots/"
-							"+C_Convergence.png", bbox_inches='tight')
+							"MC_Convergence.png", bbox_inches='tight')
 
 
 def usage():

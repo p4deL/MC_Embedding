@@ -13,12 +13,10 @@ add_executable(MC_1D
         Lookup/Embedded_Functions_K.hpp
         Lookup/Embedded_Functions_K_0.hpp
         Lookup/Num_Print_Steps.hpp
-        Lookup/Num_Print_Steps_o.hpp
         Lookup/Table.hpp
         DataIO.hpp
         Main.cpp
         MC_Run.hpp
-        Num_Print_Steps_New.hpp
         Parameters.hpp
         Random.hpp
         Utilities.hpp)
