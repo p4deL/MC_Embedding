@@ -169,7 +169,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 
 def process_write_files(path_to_graph_list, path_to_graph_contributions, model='Model', max_order=1,
 												quantity='GSEnergy'):
-	"""TODO: Add description."""
+	"""Iterate over all orders, load graph infos and call the write functions. Distinguish between different quantities"""
 
 	if quantity == 'GSEnergy':
 
@@ -220,5 +220,3 @@ def process_write_files(path_to_graph_list, path_to_graph_contributions, model='
 
 		out_k_file.close()
 		out_k0_file.close()
-
-
