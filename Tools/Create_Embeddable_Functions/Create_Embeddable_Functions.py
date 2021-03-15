@@ -1,4 +1,4 @@
-# Create_Embedded_Functions.py
+# Create_Embeddable_Functions.py
 #
 # Created on: 2019-08-16
 # Author: padelhardt
@@ -6,7 +6,7 @@
 # Program takes symmetry reduced graph contribution and converts them into c++ readable contributions and puts together
 # contribution of same order and same number of sites.
 # FIXME: Takes only h variables as input
-# Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions>
+# Usage: Create_Embeddable_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions>
 # -m <model name>	-o <maximal order>
 #
 
@@ -72,7 +72,7 @@ def param_use(argv):
 
 def usage():
 	print(
-		"Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphslist> -c <path to graph contributions> -m "
+		"Usage: Create_Embeddable_Functions.py -l <path to sym. reduced graphslist> -c <path to graph contributions> -m "
 		"<model name> -o <maximal order>")
 
 
