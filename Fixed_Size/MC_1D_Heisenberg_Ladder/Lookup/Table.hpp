@@ -12,25 +12,6 @@ double zeta_alpha = 0.;
 //double eta_alpha = 0.;
 
 //===== powers ===========================
-/** power with double base and integer exponent */
-inline double pow(double base, int exp)
-{
-    return std::pow(base, exp);
-}
-
-/** power with integer exponent */
-double pow(coord_t base, int exp)
-{
-    return std::pow(static_cast<double>(base), static_cast<double>(exp));
-}
-
-/** power with double exponent */
-double pow(coord_t base, double exp)
-{
-    return std::pow(static_cast<double>(base), exp);
-}
-
-
 double n_pow_bin(const double base, const uint8_t n)
 {
     if (!n)  // n == 0
@@ -118,7 +99,7 @@ double n_pow(const double base, const uint8_t n)
 /** Calculates power of the distance (\f$|\vec{\Delta}|^{-\alpha} \f$) with std::pow */
 double slow_pow(const coord_t diff)
 {
-    return pow(abs(diff), -ALPHA);
+    return std::pow(abs(diff), -ALPHA);
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. Alternating sign */
