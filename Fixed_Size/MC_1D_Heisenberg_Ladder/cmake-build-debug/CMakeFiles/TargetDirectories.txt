@@ -1,3 +1,0 @@
-/home/padelhardt/Repos/MCEmbedding/Fixed_Size/MC_1D_Heisenberg_Ladder/cmake-build-debug/CMakeFiles/rebuild_cache.dir
-/home/padelhardt/Repos/MCEmbedding/Fixed_Size/MC_1D_Heisenberg_Ladder/cmake-build-debug/CMakeFiles/edit_cache.dir
-/home/padelhardt/Repos/MCEmbedding/Fixed_Size/MC_1D_Heisenberg_Ladder/cmake-build-debug/CMakeFiles/MC_1D.dir
