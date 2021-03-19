@@ -8,10 +8,10 @@ include_directories(.)
 include_directories(Lookup)
 
 add_executable(MC_1D
-        Lookup/Embedded_Functions.hpp
-        Lookup/Embedded_Functions_0qp.hpp
-        Lookup/Embedded_Functions_K.hpp
-        Lookup/Embedded_Functions_K_0.hpp
+        Lookup/Embeddable_Functions.hpp
+        Lookup/Embeddable_Functions_0qp.hpp
+        Lookup/Embeddable_Functions_K.hpp
+        Lookup/Embeddable_Functions_K_0.hpp
         Lookup/Num_Print_Steps.hpp
         Lookup/Table.hpp
         DataIO.hpp

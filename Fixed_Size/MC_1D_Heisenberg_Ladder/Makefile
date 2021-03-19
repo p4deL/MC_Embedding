@@ -1,5 +1,5 @@
 SHELL:=/bin/bash
-SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embedded_Functions.hpp Makefile
+SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Makefile
 
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
