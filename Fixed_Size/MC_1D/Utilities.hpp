@@ -1,6 +1,6 @@
 #include "Parameters.hpp"
 #include <boost/math/special_functions/zeta.hpp>
-#include "Lookup/Embedded_Functions.hpp" // include the functions to be evaluated
+#include "Lookup/Embeddable_Functions.hpp" // include the functions to be evaluated
 #include "Random.hpp"
 
 // ===== State ===============
