@@ -19,6 +19,7 @@ def list_filenames(path):
 	files = []
 	for config_dir in subdirs:
 		files_in_dir = []
+		print(config_dir)
 		for filename in os.listdir(config_dir):
 			if "steps" in filename:
 				files_in_dir.append(config_dir + "/" + filename)
@@ -51,20 +52,28 @@ def process_mc_data(files):
 def show_plot(data_set):
 
 	colors = ['b', 'c', 'r', 'm', 'g', 'y', 'k']
+	labels = [r'$|h^0_5|$ order 6', r'$\sqrt{(h^0_5)^2 + (w h_5)^2}$ order 6', r'$\sqrt{h^0_5 h_5}$ order 6']
+	labels = [r'rift exp = $\alpha$ + 1', r'rift exp = $\alpha$', r'rift exp = $\alpha + 0.5$']
+	labels = [r'rift exp = $\alpha$ + 1.5', r'rift exp = $\alpha + 0.5$']
 
 	if len(data_set) > len(colors):
 		print("Too many configs to compare")
 		sys.exit(2)
 
 	fig = plt.figure()
-	for data_in_dir, color in zip(data_set, colors[:len(data_set)]):
-		for x, y in data_in_dir:
-			plt.plot(x, y, color)
+	for data_in_dir, color, label in zip(data_set, colors[:len(data_set)], labels):
+		for idx, (x, y) in enumerate(data_in_dir):
+			if idx == 0:
+				plt.plot(x, y, color, label=label)
+			else:
+				plt.plot(x, y, color)
 
 	plt.xlabel(r'$N_{steps}$')
 	plt.ylabel(r'$S_N$')
-	#plt.ylim(3.99, 4.015)
+	plt.ylim(-9, -5)
+	plt.xlim(0, 1e11)
 
+	plt.legend()
 	plt.show()
 
 	fig.savefig("Plots/MC_Config_Compare.png", bbox_inches='tight')
@@ -103,6 +112,7 @@ def param_use(argv):
 def main(argv):
 	path = param_use(argv)
 	files = list_filenames(path)
+	print(files)
 	data_set = process_mc_data(files)
 	show_plot(data_set)
 

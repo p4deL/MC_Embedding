@@ -173,7 +173,7 @@ def process_write_files(path_to_graph_list, path_to_graph_contributions, model='
 
 	if quantity == 'GSEnergy':
 
-		out_0qp_file = open("Lookup/Embedded_Functions_0qp.hpp", "w")
+		out_0qp_file = open("Lookup/Embeddable_Functions_0qp.hpp", "w")
 		# iterate over orders
 		for curr_order in range(1, max_order + 1):
 			print("order " + str(curr_order))
@@ -190,8 +190,8 @@ def process_write_files(path_to_graph_list, path_to_graph_contributions, model='
 
 	else:
 
-		out_k_file = open("Lookup/Embedded_Functions_K.hpp", "w")
-		out_k0_file = open("Lookup/Embedded_Functions_K_0.hpp", "w")
+		out_k_file = open("Lookup/Embeddable_Functions_K.hpp", "w")
+		out_k0_file = open("Lookup/Embeddable_Functions_K_0.hpp", "w")
 
 		if quantity == 'StructureFactor':
 			min_order = 2

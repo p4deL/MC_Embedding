@@ -31,7 +31,7 @@ def param_use(argv):
 	for opt, arg in opts:
 		if opt in ("-h", "--help"):
 			print(
-				"Usage: Create_Embedded_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions> -m "
+				"Usage: Create_Embeddable_Functions.py -l <path to sym. reduced graphlist> -c <path to graph contributions> -m "
 				"<model name> -o <maximal order>")
 		elif opt in ("-l", "--graphsListPath"):
 			path_to_graph_list = arg
