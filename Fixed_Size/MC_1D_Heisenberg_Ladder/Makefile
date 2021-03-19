@@ -21,17 +21,17 @@ test4:
 	./MC_1d_k0__O9_N6 -dseed 1 -prift 0.3 -alpha 4 -target results/
 
 run:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
-	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 4 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 5 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 6 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 7 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 8 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 9 -prift 0.3 -alpha 1.5 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -alpha 1.5 -target results/ &
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=7 -D PCUTORDER=6 -o MC_1d_kPi__O1_N2 Main.cpp
+	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 4 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 5 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 6 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 7 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 8 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 9 -prift 0.3 -alpha 2 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -alpha 2 -target results/ &
 
 doc :
 	doxygen MCEmbedding.dox

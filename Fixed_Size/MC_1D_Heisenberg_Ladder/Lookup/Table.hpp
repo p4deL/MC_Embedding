@@ -4,10 +4,12 @@
 //
 const int tab_base = 2000;
 std::vector<double> tab_value(2*tab_base+1);
+std::vector<double> tab_value_ref(2*tab_base+1);
 std::vector<double> tab_value_zeta(2*tab_base+1);
 std::vector<double> tab_value_cosine(2*tab_base+1);
 double zeta_rift = 0.;
-double eta_alpha = 0.;
+double zeta_alpha = 0.;
+//double eta_alpha = 0.;
 
 //===== powers ===========================
 /** power with double base and integer exponent */
@@ -119,7 +121,7 @@ double slow_pow(const coord_t diff)
     return pow(abs(diff), -ALPHA);
 }
 
-/** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. Parallel interactions */
+/** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. Alternating sign */
 double fast_pow(coord_t diff) {
     if ((diff >= -tab_base && diff <= tab_base))
         return tab_value[diff + tab_base];
@@ -134,6 +136,17 @@ double fast_pow(coord_t diff) {
 
 /** Looks up power of the distance \f$|\vec{i}_2-\vec{i}_1|^{-\alpha} \f$) in table */
 double fast_pow (const coord_t pos1, const coord_t pos2) { return fast_pow(pos2-pos1); }
+
+
+/** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. No alternating sign for ref obs.*/
+double fast_pow_ref(coord_t diff) {
+    if ((diff >= -tab_base && diff <= tab_base))
+        return tab_value_ref[diff + tab_base];
+
+    return slow_pow(diff);
+}
+
+
 
 // ===== multiples =========================
 //bool is_even( const __int128_t& num ) { return !(num - 2*(num/2)); }

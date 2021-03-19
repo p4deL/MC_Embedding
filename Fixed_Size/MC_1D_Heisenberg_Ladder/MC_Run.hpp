@@ -79,6 +79,7 @@ void one_rift_move(rng_t &rng) {
         curr_state = proposed_state;
         curr_obs = proposed_obs;
     }
+
 }
 
 /** 
@@ -161,13 +162,14 @@ void determine_weight_constant(const uint64_t num_steps) {
 void tab_init ()
 {
     zeta_rift = slow_zeta(exponent_for_rift_moves);
-    eta_alpha = slow_eta(ALPHA);
+    zeta_alpha = slow_zeta(ALPHA);
 
     for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
     {
         int sign = 0;
         pos_x % 2 == 0 ? sign = -1 : sign = 1;  // s.t. NN interaction has positive sign. (->AF)
         tab_value[pos_x+tab_base] = sign * slow_pow(pos_x);
+        tab_value_ref[pos_x+tab_base] = slow_pow(pos_x);
         tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
         tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
     }

@@ -8,7 +8,7 @@ typedef std::array<coord_t, N> State;
 
 // Parameters
 double ALPHA = 2.0;
-double exponent_for_rift_moves = 1.5 + ALPHA;
+double exponent_for_rift_moves = ALPHA + 0.5;
 
 uint64_t num_steps = 1e9;
 uint64_t step = 0;

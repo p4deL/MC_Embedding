@@ -38,12 +38,14 @@ double fast_zeta(double s)
 {
     if(s == exponent_for_rift_moves)
         return zeta_rift;
+    else if (s == ALPHA)
+        return zeta_alpha;
 
     return slow_zeta(s);
 }
 
 /** Dirichlet \f$\eta\f$-function */
-double slow_eta(double s) { return (1. - std::pow(2., 1-s))*slow_zeta(s); }
+/*double slow_eta(double s) { return (1. - std::pow(2., 1-s))*slow_zeta(s); }
 
 double fast_eta(double s)
 {
@@ -51,7 +53,7 @@ double fast_eta(double s)
         return eta_alpha;
 
     return slow_eta(s);
-}
+}*/
 
 double slow_prob_zeta(double alpha, coord_t x)
 {
