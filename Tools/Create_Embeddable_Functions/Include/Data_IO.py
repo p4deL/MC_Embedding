@@ -38,11 +38,11 @@ def read_bondfile(name):
 
 
 def make_graph_list(path_to_graph_list, model, curr_order):
-	"""Read graph names and make a (complicated) list where all symmetry reduced hoppings of those graphs are sorted by
+	"""Read graph names and make a (complicated) list where all symmetry reduced processes of those graphs are sorted by
 	the number of vertices of the associated graph.
 	"""
 	# read symmetry reduced graph list
-	with open(path_to_graph_list + "/graphlist_hopsym_order" + str(curr_order) + ".cfg", "r") as file:
+	with open(path_to_graph_list + "/graphlist_procsym_order" + str(curr_order) + ".cfg", "r") as file:
 		cur_graph_name = 'none'
 		info_list = []
 		for line in file.readlines():
@@ -50,26 +50,26 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 				line = line.replace('\n', '')
 
 				# extract info of contribution
-				graph_name, sym_numb_global, hop_from, hop_to, sym_numb_local = line.split(' ')
+				graph_name, sym_numb_global, proc_from, proc_to, sym_numb_local = line.split(' ')
 				sym_factor = str(sym_numb_local) + "/" + str(sym_numb_global)
 
 				if cur_graph_name == 'none':  # no graph read in so far
 					cur_graph_name = graph_name
-					graph_info = (graph_name, [(hop_from, hop_to, sym_factor)])
+					graph_info = (graph_name, [(proc_from, proc_to, sym_factor)])
 				elif graph_name != cur_graph_name:  # new graph
 					cur_graph_name = graph_name
 					info_list.append(graph_info)
-					graph_info = (graph_name, [(hop_from, hop_to, sym_factor)])
-				else:  # no new graph but another hopping
-					graph_info[1].append((hop_from, hop_to, sym_factor))
+					graph_info = (graph_name, [(proc_from, proc_to, sym_factor)])
+				else:  # no new graph but another process
+					graph_info[1].append((proc_from, proc_to, sym_factor))
 
 	info_list.append(graph_info)
 
 	# Goal: Make sorted list with pairs of number of vertices and list of graph names,
 	# for example:
-	# [[2, ['pcut_LatticeModel_order1_graph_1', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]]]
-	# [[2, ['pcut_LatticeModel_order2_graph_1', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]],
-	#		[3, ['pcut_LatticeModel_order2_graph_6', sym_number_global, hopping_sym_list, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order1_graph_1', sym_number_global, process_sym_list, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order2_graph_1', sym_number_global, process_sym_list, n_extra_info, lookup_table]],
+	#		[3, ['pcut_LatticeModel_order2_graph_6', sym_number_global, process_sym_list, n_extra_info, lookup_table]]]
 
 	# init with number of vertices
 	sorted_graph_list = [[x, []] for x in range(2, curr_order + 2)]
@@ -77,7 +77,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 	# iterate over graph names
 	for graph_info in info_list:
 		graph_name = graph_info[0]
-		hopping_sym_list = graph_info[1]
+		process_sym_list = graph_info[1]
 
 		# extract info from bondfile
 		sym_numb_global, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
@@ -88,7 +88,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 		# append info to sorted list
 		base_name = "pcut_" + model + "_order" + str(curr_order) + "_graph_"
 		sorted_graph_list[n_vertices - 2][1].append(
-			(base_name + graph_number, sym_numb_global, hopping_sym_list, n_extra_info, lookup_table))
+			(base_name + graph_number, sym_numb_global, process_sym_list, n_extra_info, lookup_table))
 
 	return sorted_graph_list
 
@@ -141,14 +141,17 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 	# iterate over graph names and load contribution of graph
 	for graph in graph_list:
 		graph_name = graph[0]
-		hopping_list = graph[2]
+		process_list = graph[2]
 		lookup_table = graph[4]
 
-		# iterate over hopping of current graph
-		for (i, j, sym_factor) in hopping_list:
+		# iterate over process of current graph
+		for (i, j, sym_factor) in process_list:
+
+			# modified name needed for structure factor
+			name = graph_name.replace('order' + re.search('_order(.*)_graph', graph_name).group(1), 'order' + str(curr_order))
 
 			# read graph contribtion
-			with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_site_" + i + "_to_" + j
+			with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + name + "_site_" + i + "_to_" + j
 								+ ".dat", "r") as file:
 				contribution = file.read().replace("\n", "")
 

@@ -10,7 +10,10 @@ import getopt
 import sys
 import os
 
+import matplotlib
+matplotlib.rcParams['text.usetex'] = True
 from matplotlib import pyplot as plt
+
 
 
 def list_filenames(path):
@@ -53,8 +56,8 @@ def show_plot(data_set):
 
 	colors = ['b', 'c', 'r', 'm', 'g', 'y', 'k']
 	labels = [r'$|h^0_5|$ order 6', r'$\sqrt{(h^0_5)^2 + (w h_5)^2}$ order 6', r'$\sqrt{h^0_5 h_5}$ order 6']
-	labels = [r'rift exp = $\alpha$ + 1', r'rift exp = $\alpha$', r'rift exp = $\alpha + 0.5$']
-	labels = [r'rift exp = $\alpha$ + 1.5', r'rift exp = $\alpha + 0.5$']
+	labels = [r'rift exp = $\alpha$ ', r'rift exp = $\alpha + 0.25$', r'rift exp = $\alpha + 0.1$', r'rift exp = $\alpha + 0.5$', r'rift exp = $\alpha + 1.5$']
+	#labels = [r'rift exp = $\alpha$ + 1.5', r'rift exp = $\alpha + 0.5$']
 
 	if len(data_set) > len(colors):
 		print("Too many configs to compare")
@@ -70,8 +73,8 @@ def show_plot(data_set):
 
 	plt.xlabel(r'$N_{steps}$')
 	plt.ylabel(r'$S_N$')
-	plt.ylim(-9, -5)
-	plt.xlim(0, 1e11)
+	plt.ylim(-2, 10)
+	#plt.xlim(0, 2e10)
 
 	plt.legend()
 	plt.show()
