@@ -71,15 +71,17 @@ void one_rift_move(rng_t &rng) {
     Observables proposed_obs(proposed_state);
 
     // Metropolis-Hastings
-    double p_accept = proposed_obs.weight() / curr_obs.weight()
-                      * fast_prob_zeta(exponent_for_rift_moves, current_rift) /
-                      fast_prob_zeta(exponent_for_rift_moves, proposed_rift);
+    double p_accept = (proposed_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, current_rift)) /
+            (curr_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, proposed_rift));
 
     if (!metropolis_rejects(p_accept, rng)) {
         // accept move
         curr_state = proposed_state;
         curr_obs = proposed_obs;
-    }
+        //accept++;
+    } 
+    //rift++;
+
 }
 
 /** 
@@ -160,14 +162,14 @@ void determine_weight_constant(const uint64_t num_steps) {
 /** Initializes lookup tables (cosine, powers) */
 void tab_init ()
 {
+    zeta_rift = slow_zeta(exponent_for_rift_moves);
+    zeta_alpha = slow_zeta(ALPHA);
+
     for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
     {
         tab_value[pos_x+tab_base] = slow_pow(pos_x);
         tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
         tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
     }
-
-    zeta_rift = slow_zeta(exponent_for_rift_moves);
-    zeta_alpha = slow_zeta(ALPHA);
 
 }

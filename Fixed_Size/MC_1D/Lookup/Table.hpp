@@ -38,7 +38,7 @@ double n_pow_bin(const double base, const uint8_t n)
 
 double n_pow_int(double base, uint8_t n)
 {
-    // TODO: Maybe think of a nicer code! However emperically this works pretty well.
+    // TODO: Maybe think of a nicer code! However empirically this works pretty well.
     if (n == 0)
         return 1.;
     double y = 1.;

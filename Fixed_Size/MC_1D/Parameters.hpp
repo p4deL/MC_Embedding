@@ -29,6 +29,9 @@ bool infinite_run_externally_set = false;
 bool alphaSet = false;
 
 
+//int accept = 0;
+//int rift = 0;
+
 #ifndef K
 	double k;
   bool kSet = false;

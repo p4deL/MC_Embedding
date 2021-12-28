@@ -186,6 +186,9 @@ void writeCurrentStatusToFile()
 
   output_file << "# Rift prob.: " << std::endl
               << rift_probability << std::endl << std::endl;
+  
+  //output_file << "# Rift accept.: " << std::endl
+  //              << static_cast<double>(accept)/rift << std::endl << std::endl;
       
   output_file << "# Total steps" << std::endl 
               << step << std::endl << std::endl;

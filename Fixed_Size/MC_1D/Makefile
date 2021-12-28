@@ -21,7 +21,7 @@ test4:
 	./MC_1d_k0__O9_N6 -dseed 1 -prift 0.3 -alpha 4 -target results/
 
 run:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
+	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=7 -D PCUTORDER=6 -o MC_1d_kPi__O1_N2 Main.cpp
 	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/ &
 	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -alpha 8 -target results/ &
 	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -alpha 8 -target results/ &
@@ -39,9 +39,9 @@ doc :
 gs:
 	module load boost; \
 	module load gcc; \
-	for ORDER in 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 8 9 10; do \
-			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+	for ORDER in 2 3 4 5 6 7 8 9 10 11; do \
+		for NSITES in 2 3 4 5 6 7 8 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
 				make MC1D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
 		done;\
