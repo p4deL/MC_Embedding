@@ -13,7 +13,7 @@
 import getopt
 import sys
 
-import Tools.Create_Embeddable_Functions.Include.Data_IO as io
+import Include.Data_IO as io
 
 
 def param_use(argv):

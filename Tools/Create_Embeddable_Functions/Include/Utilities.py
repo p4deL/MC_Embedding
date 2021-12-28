@@ -101,17 +101,17 @@ def convert(poly_list, sym_factor, lookup_table):
 	# iterate over monomials
 	for monomial in poly_list:
 		inner_list = []  # entry for single monomial
-		#print(monomial)
+		
 		# split into prefactor and single parameters and iterate over them
 		for idx, el in enumerate(monomial.split("*")):
 
-			if idx == 0:  # first entry is prefactor
-				if not is_float(el):  # implicit prefactor 1
-					inner_list.append(1.)
-				else:
-					inner_list.append(float(el))
+			if is_float(el): # if entry is just a prefactor
+				inner_list.append(float(el))
 				inner_list.append([])
 			else:  # all other should be parameters
+				if idx == 0: # if first was not a prefactor, it can only be something like "-h0..."
+					inner_list.append(float(el[0] + '1'))
+					inner_list.append([])
 				param_pos = el.find("h")
 				exp_pos = el.find("^")
 				if exp_pos != -1:  # exponent > 1
