@@ -176,7 +176,7 @@ void writeCurrentStatusToFile()
               << N << std::endl << std::endl;
 
   output_file << "# alpha" << std::endl 
-              << ALPHA << std::endl << std::endl; 
+              << ALPHA << std::endl << std::endl;
               
   output_file << "# Reference integral: " << std::endl
               << reference_integral() << std::endl << std::endl;
@@ -184,6 +184,9 @@ void writeCurrentStatusToFile()
   output_file << "# Weight parameter: " << std::endl
               << weight_param << std::endl << std::endl;
 
+  output_file << "# Rift exponent" << std::endl 
+              << exponent_for_rift_moves << std::endl << std::endl;
+              
   output_file << "# Rift prob.: " << std::endl
               << rift_probability << std::endl << std::endl;
   

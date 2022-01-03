@@ -183,6 +183,9 @@ void writeCurrentStatusToFile()
 
   output_file << "# Weight parameter: " << std::endl
               << weight_param << std::endl << std::endl;
+              
+  output_file << "# Rift exponent" << std::endl 
+              << exponent_for_rift_moves << std::endl << std::endl;
 
   output_file << "# Rift prob.: " << std::endl
               << rift_probability << std::endl << std::endl;
