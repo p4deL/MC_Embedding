@@ -110,7 +110,7 @@ bool readData( std::string fullFileName )
     double current_integral_value, ref_integral;
     int dummy_N, dummy_ORDER;
 
-    ss >> dummy_ORDER >> dummy_N >> ALPHA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
+    ss >> dummy_ORDER >> dummy_N >> ALPHA >> ref_integral >> weight_param >> exponent_for_rift_moves >> rift_probability >> step >> current_integral_value
          >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
          >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
 
