@@ -105,7 +105,7 @@ def convert(poly_list, sym_factor, lookup_table):
 		# split into prefactor and single parameters and iterate over them
 		for idx, el in enumerate(monomial.split("*")):
 
-			if is_float(el): # if entry is just a prefactor
+			if is_float(el):  # if entry is just a prefactor
 				inner_list.append(float(el))
 				inner_list.append([])
 			else:  # all other should be parameters
@@ -124,7 +124,7 @@ def convert(poly_list, sym_factor, lookup_table):
 
 		data_list.append(inner_list)  # add monomial to poly data list
 
-	# sort list of 'parameter-exponent pairs' by exponents in descending order
+	"""# sort list of 'parameter-exponent pairs' by exponents in descending order
 	data_list = [[el[0], sorted(el[1], key=lambda x: x[1], reverse=True)] for el in data_list]
 	# sort monomials by prefactors
 	data_list = sorted(data_list, key=lambda x: x[0])
@@ -146,12 +146,42 @@ def convert(poly_list, sym_factor, lookup_table):
 				reduced_data_list.append(el)
 				idx_red += 1
 	else:
-		reduced_data_list = data_list
+		reduced_data_list = data_list"""
+
+	# symmetry reduced list
+#	reduced_data_list = []
+#	if len(data_list) > 1:  # otherwise no need to reduce list
+#		idx_red = 0
+#
+#		# iterate over monomials
+#		for idx, el in enumerate(data_list):
+#			# prefactor
+#			if idx == 0:
+#				reduced_data_list.append(el)
+#			else:
+#				# iterate over entire sin reduced list
+#				sym_entry_found = False
+#				c = 0
+#				while not sym_entry_found and c <= idx_red:
+#					# test if prefactor and exponent signature is identical
+#					#print("test", reduced_data_list[c])
+#					if reduced_data_list[c][0] == el[0] and eq_sec_entry_lists(reduced_data_list[c][1], el[1]):
+#						reduced_data_list[c][0] += el[0]  # add up prefactors
+#						sym_entry_found = True  # update flag
+#
+#					c += 1
+#
+#				if not sym_entry_found:  # cannot symmetry reduce
+#					reduced_data_list.append(el)
+#					idx_red += 1
+#	else:
+#		reduced_data_list = data_list
+
 
 	out_str = ""
 
 	# once again iterate over monomials, but this time reduced list
-	for idx, monomial in enumerate(reduced_data_list):
+	for idx, monomial in enumerate(data_list):
 		# individual symmetry number for this specific process
 		num, den = sym_factor.split("/")
 		prefactor = monomial[0] * float(num) / float(den)
