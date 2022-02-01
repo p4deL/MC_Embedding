@@ -37,6 +37,44 @@ def read_bondfile(name):
 	return symmetry_number, n_vertices, n_extra_info, lookup_table
 
 
+def make_graph_list_0qp(path_to_graph_list, model, curr_order):
+	"""Read graph names and make a list containting order graph number and a Lookup table. Graphs are sorted by
+	the number of vertices of the associated graph.
+	"""
+	# read graph list
+	with open(path_to_graph_list + "/graphlist_order" + str(curr_order) + ".cfg", "r") as file:
+		graph_name_list = []
+		for line in file.readlines():
+			if not line.startswith("#"):  # not a comment
+				graph_name = line.strip('\n')
+				graph_name_list.append(graph_name)
+
+	# Goal: Make sorted list with pairs of number of vertices and list of graph names,
+	# for example:
+	# [[2, ['pcut_LatticeModel_order1_graph_1', sym_number_global, n_extra_info, lookup_table]]]
+	# [[2, ['pcut_LatticeModel_order2_graph_1', sym_number_global, n_extra_info, lookup_table]],
+	#		[3, ['pcut_LatticeModel_order2_graph_6', sym_number_global, n_extra_info, lookup_table]]]
+
+	# init with number of vertices
+	sorted_graph_list = [[x, []] for x in range(2, curr_order + 2)]
+
+	# iterate over graph names
+	for graph_name in graph_name_list:
+
+		# extract info from bondfile
+		sym_numb_global, n_vertices, n_extra_info, lookup_table = read_bondfile(path_to_graph_list + "/" + graph_name)
+
+		# extract graph number
+		graph_number = re.search('Graphs/(.*)-.*-.*', graph_name).group(1)
+
+		# append info to sorted list
+		base_name = "pcut_" + model + "_order" + str(curr_order) + "_graph_"
+		sorted_graph_list[n_vertices - 2][1].append((base_name + graph_number, sym_numb_global, n_extra_info, lookup_table))
+
+	return sorted_graph_list
+
+
+
 def make_graph_list(path_to_graph_list, model, curr_order):
 	"""Read graph names and make a (complicated) list where all symmetry reduced processes of those graphs are sorted by
 	the number of vertices of the associated graph.
@@ -93,7 +131,7 @@ def make_graph_list(path_to_graph_list, model, curr_order):
 	return sorted_graph_list
 
 
-def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices, curr_order):
+def write_0qp_file(out_file, path_to_graph_contributions, graph_0qp_list, n_vertices, curr_order):
 	"""Write graph 0qp contributions of current order and number of vertices to file."""
 
 	out_file.write("\t#if NSITES == " + str(n_vertices) + "\n")
@@ -106,10 +144,10 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_list, n_vertices
 		out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load 0qp contribution of graph
-	for graph in graph_list:
+	for graph in graph_0qp_list:
 		graph_name = graph[0]
 		sym_number_global = graph[1]
-		lookup_table = graph[4]
+		lookup_table = graph[3]
 
 		# read graph contribution
 		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_0qp.dat", "r") as file:
@@ -181,12 +219,12 @@ def process_write_files(path_to_graph_list, path_to_graph_contributions, model='
 		for curr_order in range(1, max_order + 1):
 			print("order " + str(curr_order))
 			# load graph list
-			sorted_graph_list = make_graph_list(path_to_graph_list, model, curr_order)
+			sorted_graph_0qp_list = make_graph_list_0qp(path_to_graph_list, model, curr_order)
 
 			# write current order to file
 			out_0qp_file.write("#if PCUTORDER == " + str(curr_order) + "\n\n")
-			for (n_vertices, graph_list) in sorted_graph_list:
-				write_0qp_file(out_0qp_file, path_to_graph_contributions, graph_list, n_vertices, curr_order)
+			for (n_vertices, graph_0qp_list) in sorted_graph_0qp_list:
+				write_0qp_file(out_0qp_file, path_to_graph_contributions, graph_0qp_list, n_vertices, curr_order)
 			out_0qp_file.write("#endif\n\n\n")
 
 		out_0qp_file.close()
