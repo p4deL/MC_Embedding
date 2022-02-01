@@ -2,7 +2,7 @@
 //
 // lookup table for frequently used pow() and cos() calls
 //
-const int tab_base = 2000;
+const int tab_base = 100000;
 std::vector<double> tab_value(2*tab_base+1);
 std::vector<double> tab_value_zeta(2*tab_base+1);
 std::vector<double> tab_value_cosine(2*tab_base+1);
