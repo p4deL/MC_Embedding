@@ -9,6 +9,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
     for (int i = 1; i < numb_of_arguments; i++) {
         if (strstr(argfield[i], "-alpha")) {
             ALPHA = atof(argfield[i + 1]);
+            exponent_for_rift_moves += ALPHA;
             alphaSet = true;
         }
 
