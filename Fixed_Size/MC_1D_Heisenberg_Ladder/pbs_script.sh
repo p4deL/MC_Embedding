@@ -21,7 +21,7 @@ k=3.14
 kstring=Pi
 
 # variables and dirs
-TMPDIR=${FASTTMP}"/Runs/MC/1D/AF/Ising/ALPHA"$alpha
+TMPDIR=${WORK}"/Runs/MC/1D/AF/Ising/ALPHA"$alpha
 RESULTSDIR=/home/vault/mpt1/mpt1010h/results/MC/1D/AF/test/ALPHA$alpha
 
 orderMin=1
@@ -65,6 +65,7 @@ do
 done
 
 echo 'Writing the Appfile with the programs for mpiexec'
+cd ${TMPDIR}
  echo "# Config file for the mpiexec command for distributing multiple programs on the hosts 
 # One parallel job per line. " > mpirun_appfile.txt
 
@@ -73,7 +74,6 @@ do
 	sitesMax=$(($o+1))
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
-		cd ${TMPDIR}
 		for seed in "${seeds[@]}"
 		do
 			echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
