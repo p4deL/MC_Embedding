@@ -199,9 +199,12 @@ def convert(poly_list, sym_factor, lookup_table):
 			else:
 				out_str += "*n_pow(h" + param_number + ", " + exponent + ")"
 
+	# number of first bond (table sorted in reverse)
+	offset = lookup_table[-1][0]
+	
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
-		if int(bond[0]) % 2 == 0:
+		if (int(bond[0]) + int(offset)) % 2 == 0:
 			out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
 		else:
 			out_str = out_str.replace("h" + str(bond[0]), "fast_pow_diag(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
