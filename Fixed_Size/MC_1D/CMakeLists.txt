@@ -14,6 +14,9 @@ add_executable(MC_1D
         Lookup/Embeddable_Functions_K_0.hpp
         Lookup/Num_Print_Steps.hpp
         Lookup/Table.hpp
+        PRNG/SplitMix64.hpp
+        PRNG/Xoshiro256pp.hpp
+        PRNG/Xoshiro256ss.hpp
         DataIO.hpp
         Main.cpp
         MC_Run.hpp
@@ -21,6 +24,6 @@ add_executable(MC_1D
         Random.hpp
         Utilities.hpp)
 
-add_definitions(-D K=3
+add_definitions(-D K=0
         -D NSITES=3
-        -D PCUTORDER=9)
+        -D PCUTORDER=3)

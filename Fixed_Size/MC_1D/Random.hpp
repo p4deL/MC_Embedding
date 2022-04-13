@@ -1,6 +1,11 @@
 #include <random>
-
-typedef std::mt19937_64 rng_t;
+//#include "PRNG/SplitMix64.hpp"
+//#include "PRNG/Xoshiro256pp.hpp"
+#include "PRNG/Xoshiro256ss.hpp"
+//typedef std::mt19937_64 rng_t;
+//typedef SplitMix64 rng_t;
+//typedef Xoshiro256pp rng_t;
+typedef Xoshiro256ss rng_t;
 
 /**
 	Make them shorter to prevent nans in evaluating the function
