@@ -78,11 +78,80 @@ void one_rift_move(rng_t &rng) {
         // accept move
         curr_state = proposed_state;
         curr_obs = proposed_obs;
-        //accept++;
+        accept++;
     } 
-    //rift++;
+    rift++;
 
 }
+
+void one_weighted_rift_move(rng_t &rng) {
+
+    // determine absolute distances
+    BondState abs_diffs;
+    BondState abs_cumulative_diffs;
+    uint64_t abs_cumulative_diff = 0;
+    for (unsigned int i = 0; i < N-1; ++i) {
+        uint64_t abs_diff = curr_obs.sorted_pos[i+1] - curr_obs.sorted_pos[i];
+        abs_diffs[i] = abs_diff;
+        abs_cumulative_diff += abs_diff;
+        abs_cumulative_diffs[i] = abs_cumulative_diff;
+    }
+
+    // select
+    unsigned int selection_cond = random_int(0, abs_cumulative_diff-1, rng);
+
+    // select site
+    uint64_t where_to_rift = 0;
+    for (uint64_t i = 0; i < N-1; ++i) {
+        if (selection_cond < abs_cumulative_diffs[i]) {
+            where_to_rift = i;
+            break;
+        }
+    }
+
+    //long where_to_rift = random_int(0, N - 2, rng);
+    coord_t base = curr_obs.sorted_pos[where_to_rift];
+    coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
+                           - curr_obs.sorted_pos[where_to_rift];
+
+    coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
+    State proposed_state = curr_state;
+    for (int i = 0; i != N; ++i) {
+        if (proposed_state[i] > base)
+            proposed_state[i] += proposed_rift - current_rift;
+    }
+
+    Observables proposed_obs(proposed_state);
+
+    State sorted_proposed_pos = proposed_state;
+    std::sort(sorted_proposed_pos.begin(), sorted_proposed_pos.end());
+    uint64_t proposed_abs_cumulative_diff = 0;
+    for (unsigned int i = 0; i < N-1; ++i) {
+        uint64_t abs_diff = sorted_proposed_pos[i+1] - sorted_proposed_pos[i];
+        proposed_abs_cumulative_diff += abs_diff;
+    }
+
+    // selection probabilities
+    // a -> b
+    double prob_ab = static_cast<double>(std::abs(current_rift)) / abs_cumulative_diff;
+    // b-> a // TODO: Is this correct? sorted <-> unsorted
+    double prob_ba = static_cast<double>(std::abs(proposed_rift)) / proposed_abs_cumulative_diff;
+
+    // Metropolis-Hastings
+    double p_accept = (proposed_obs.weight() * prob_ba * fast_prob_zeta(exponent_for_rift_moves, current_rift)) /
+                      (curr_obs.weight() * prob_ab * fast_prob_zeta(exponent_for_rift_moves, proposed_rift));
+
+    if (!metropolis_rejects(p_accept, rng)) {
+        // accept move
+        curr_state = proposed_state;
+        curr_obs = proposed_obs;
+        accept++;
+    }
+    rift++;
+
+}
+
+
 
 /** 
 	One MC move. Draw random number for particle to move and a second random number in [0,1). 
@@ -92,6 +161,7 @@ void one_move(rng_t &rng) {
     try {
         double rand_num = random_uniform(rng);
         if (rand_num < rift_probability)
+            //one_weighted_rift_move(rng);
             one_rift_move(rng);
         else
             one_shift_move(rng);
@@ -139,6 +209,7 @@ void MC_run() {
 void determine_weight_constant(const uint64_t num_steps) {
     // seed random number engine
     rng_t rng_weight;
+    //rng_weight.seed_SplitMix(weight_run_seed);
     rng_weight.seed(weight_run_seed);
 
     // pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
