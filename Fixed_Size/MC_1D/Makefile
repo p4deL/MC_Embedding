@@ -4,21 +4,8 @@ SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Make
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test1:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
-	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/
-
-test2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=3 -D PCUTORDER=3 -o MC_1d_k0__O3_N3 Main.cpp
-	./MC_1d_k0__O3_N3 -dseed 1 -prift 0.3 -alpha 4 -target results/
-
-test3:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=4 -D PCUTORDER=8 -o MC_1d_k0__O8_N4 Main.cpp
-	./MC_1d_k0__O8_N4 -dseed 1 -prift 0.3 -alpha 4 -target results/
-
-test4:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=6 -D PCUTORDER=9 -o MC_1d_k0__O9_N6 Main.cpp
-	./MC_1d_k0__O9_N6 -dseed 1 -prift 0.3 -alpha 4 -target results/
+test
+	g++ -std=c++11 -Wall -Wextra -O2 -pg -DNDEBUG -D K=0 -D NSITES=6 -D PCUTORDER=10 -o MC_1d_k0_test Main.cpp
 
 run:
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=7 -D PCUTORDER=6 -o MC_1d_kPi__O1_N2 Main.cpp

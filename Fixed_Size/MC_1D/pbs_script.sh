@@ -57,10 +57,11 @@ for (( o=$orderMin; o<=$orderMax; ++o ))
 do
 	sitesMax=$(($o+1))	
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
-	do 
-		# copy binaries
-		cp ${HOME}/Runs/MCEmbedding/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
-
+	do
+		if [ $$(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
+			# copy binaries
+			cp ${HOME}/Runs/MCEmbedding/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
+		if
 	done
 done
 
@@ -74,11 +75,13 @@ do
 	sitesMax=$(($o+1))
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
-		for seed in "${seeds[@]}"
-		do
-			echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
-			echo "#k=${k}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
-		done
+		if [ $$(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
+			for seed in "${seeds[@]}"
+			do
+				echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
+				echo "#k=${k}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
+			done
+		fi
 	done
 done
 

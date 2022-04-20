@@ -7,7 +7,7 @@
 
 #include <cstdint>
 #include <iostream>
-#include "SplitMix64.h"
+#include "SplitMix64.hpp"
 
 /*  Originally written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
 
