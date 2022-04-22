@@ -88,19 +88,18 @@ public:
     // gets largest possible value in the output range
     static result_type max() { return std::numeric_limits<result_type>::max(); }
 
-    // FIXME: operators need to read/write four state values, doesn't work with just one
+    // streams in generator state
     friend std::istream& operator>>(std::istream& in, Xoshiro256ss& rng) {
-        for (auto& i : rng.state) {
+        for (auto& i : rng.state)
             in >> i;
-        }
-
 
         return in;
     }
 
+    // streams out generator state
     friend std::ostream& operator<<(std::ostream& out, const Xoshiro256ss& rng) {
-        for (auto numb : rng.state)
-            out << numb << " ";
+        for (auto i : rng.state)
+            out << i << " ";
 
         return out;
     }
