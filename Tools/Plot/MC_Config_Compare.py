@@ -79,7 +79,7 @@ def show_plot(data_set):
 	plt.legend()
 	plt.show()
 
-	fig.savefig("Plots/MC_Config_Compare.png", bbox_inches='tight')
+	fig.savefig("Plots/MC_Config_Compare.pdf", bbox_inches='tight')
 
 
 def usage():

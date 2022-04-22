@@ -41,7 +41,7 @@ def process_mc_data(files):
 					if not line.startswith('#') and not line.startswith('0'):
 						vals = line.split('\t')
 						x.append(int(vals[0]))
-						y.append([int(val) for val in vals[2:]])
+						y.append([int(val)-int(vals[2])+1 for val in vals[2:]])
 			data_in_dir.append((x, y))
 
 		data_set.append(data_in_dir)
@@ -61,18 +61,19 @@ def show_plot(data_set):
 	fig = plt.figure()
 	for data_in_dir, color in zip(data_set, colors[:len(data_set)]):
 		for idx, (x, ys) in enumerate(data_in_dir):
-			if idx == 8:
-				for i in range(len(ys[0])):
-					plt.scatter(x, [y[i] for y in ys], c=color, marker='.', linewidths=0.01)
+			#if idx == 3:
+			for i in range(len(ys[0])):
+				plt.scatter(x, [y[i] for y in ys], c=color, marker='.', linewidths=0.01)
 
 	plt.xlabel(r'$N_{steps}$')
 	plt.ylabel(r'coordinates')
+	plt.yscale('log')
 	#plt.ylim(-50, 50)
 	#plt.xlim(0, 2e7)
 
 	plt.show()
 
-	fig.savefig("Plots/MC_Config_Compare.png", bbox_inches='tight')
+	fig.savefig("Plots/MC_Config_Compare.pdf", bbox_inches='tight')
 
 
 def usage():
