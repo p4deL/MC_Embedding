@@ -89,9 +89,21 @@ public:
     static result_type max() { return std::numeric_limits<result_type>::max(); }
 
     // FIXME: operators need to read/write four state values, doesn't work with just one
-    friend std::istream& operator>>(std::istream& in, Xoshiro256ss& rng) { in >> rng.state[0]; return in; }
+    friend std::istream& operator>>(std::istream& in, Xoshiro256ss& rng) {
+        for (auto& i : rng.state) {
+            in >> i;
+        }
 
-    friend std::ostream& operator<<(std::ostream& out, const Xoshiro256ss& rng) { out << rng.state[0]; return out; }
+
+        return in;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Xoshiro256ss& rng) {
+        for (auto numb : rng.state)
+            out << numb << " ";
+
+        return out;
+    }
 
 private:
     result_type state[4]{};

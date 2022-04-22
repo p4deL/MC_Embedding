@@ -114,6 +114,9 @@ bool readData( std::string fullFileName )
          >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
          >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
 
+    // otherwise we would double count the step read-in
+    step++;
+
     if (dummy_N != N || dummy_ORDER != ORDER)
     {
       std::cerr << "don't abuse me\n";

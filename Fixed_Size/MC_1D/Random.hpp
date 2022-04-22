@@ -75,7 +75,6 @@ double fast_prob_zeta(double alpha, coord_t x)
 	\f]
 	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
 */
-// FIXME roughly a factor of 2 slower than Marsaglia
 coord_t random_zeta(double alpha, rng_t &rng)
 {
   // see if we want to return 0

@@ -4,7 +4,7 @@ SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Make
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test
+test:
 	g++ -std=c++11 -Wall -Wextra -O2 -pg -DNDEBUG -D K=0 -D NSITES=6 -D PCUTORDER=10 -o MC_1d_k0_test Main.cpp
 
 run:

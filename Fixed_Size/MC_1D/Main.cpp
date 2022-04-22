@@ -125,7 +125,8 @@ int main(int argc, const char *argv[]) {
         for (int j = 0; j != N; ++j)
             curr_state[j] = j;
 
-        rng_data.seed(data_run_seed);
+        rng_data.seed_SplitMix(data_run_seed);
+        //rng_data.seed(data_run_seed);
 
         output_file.open(absolute_output_filename__steps.c_str(), std::ios::app);
         output_file << "# Step\tRunning mean\tVertex positions" << std::endl;

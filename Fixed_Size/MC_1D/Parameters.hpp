@@ -5,6 +5,7 @@ const int ORDER = PCUTORDER;
 
 typedef int64_t coord_t;
 typedef std::array<coord_t, N> State;
+typedef std::array<coord_t, N-1> BondState;
 
 // Parameters
 double ALPHA = 2.0;
@@ -21,7 +22,7 @@ double rift_probability = 0.3;
 unsigned int data_run_seed;
 unsigned int weight_run_seed = 42;
 
-bool infinite_run = true;
+bool infinite_run = false;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
 bool num_steps__externally_set = false;
@@ -29,8 +30,8 @@ bool infinite_run_externally_set = false;
 bool alphaSet = false;
 
 
-//int accept = 0;
-//int rift = 0;
+int accept = 0;
+int rift = 0;
 
 #ifndef K
 	double k;

@@ -78,9 +78,9 @@ void one_rift_move(rng_t &rng) {
         // accept move
         curr_state = proposed_state;
         curr_obs = proposed_obs;
-        accept++;
+        //accept++;
     } 
-    rift++;
+    //rift++;
 
 }
 
@@ -97,13 +97,13 @@ void one_weighted_rift_move(rng_t &rng) {
         abs_cumulative_diffs[i] = abs_cumulative_diff;
     }
 
-    // select
+    // site-selection condition
     unsigned int selection_cond = random_int(0, abs_cumulative_diff-1, rng);
 
     // select site
     uint64_t where_to_rift = 0;
     for (uint64_t i = 0; i < N-1; ++i) {
-        if (selection_cond < abs_cumulative_diffs[i]) {
+        if (abs_cumulative_diffs[i] > selection_cond) {
             where_to_rift = i;
             break;
         }
@@ -145,9 +145,9 @@ void one_weighted_rift_move(rng_t &rng) {
         // accept move
         curr_state = proposed_state;
         curr_obs = proposed_obs;
-        accept++;
+        //accept++;
     }
-    rift++;
+    //rift++;
 
 }
 
@@ -180,7 +180,7 @@ void MC_run() {
     curr_obs.evaluate(curr_state);
 
     // do num_steps many moves
-    for (; step != num_steps || infinite_run; ++step) {
+    for (; step <= num_steps || infinite_run; ++step) {
 
         // do MC move and update stat estimates (\f$ref.sum = \langle \frac{f_0}{\pi} \rangle \f$ and \f$ target.sum = \langle \frac{f}{\pi} \rangle \f$, ...)
         one_move(rng_data);
@@ -209,8 +209,8 @@ void MC_run() {
 void determine_weight_constant(const uint64_t num_steps) {
     // seed random number engine
     rng_t rng_weight;
-    //rng_weight.seed_SplitMix(weight_run_seed);
-    rng_weight.seed(weight_run_seed);
+    rng_weight.seed_SplitMix(weight_run_seed);
+    //rng_weight.seed(weight_run_seed);
 
     // pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
     curr_obs.evaluate(curr_state);
