@@ -209,8 +209,8 @@ void MC_run() {
 void determine_weight_constant(const uint64_t num_steps) {
     // seed random number engine
     rng_t rng_weight;
-    rng_weight.seed_SplitMix(weight_run_seed);
-    //rng_weight.seed(weight_run_seed);
+    //rng_weight.seed_SplitMix(weight_run_seed);
+    rng_weight.seed(weight_run_seed);
 
     // pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
     curr_obs.evaluate(curr_state);

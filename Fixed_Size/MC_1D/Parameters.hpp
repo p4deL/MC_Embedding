@@ -22,7 +22,7 @@ double rift_probability = 0.3;
 unsigned int data_run_seed;
 unsigned int weight_run_seed = 42;
 
-bool infinite_run = false;
+bool infinite_run = true;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
 bool num_steps__externally_set = false;

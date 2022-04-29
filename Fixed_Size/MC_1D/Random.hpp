@@ -1,11 +1,11 @@
 #include <random>
 //#include "PRNG/SplitMix64.hpp"
 //#include "PRNG/Xoshiro256pp.hpp"
-#include "PRNG/Xoshiro256ss.hpp"
-//typedef std::mt19937_64 rng_t;
+//#include "PRNG/Xoshiro256ss.hpp"
+typedef std::mt19937_64 rng_t;
 //typedef SplitMix64 rng_t;
 //typedef Xoshiro256pp rng_t;
-typedef Xoshiro256ss rng_t;
+//typedef Xoshiro256ss rng_t;
 
 /**
 	Make them shorter to prevent nans in evaluating the function
@@ -84,13 +84,13 @@ coord_t random_zeta(double alpha, rng_t &rng)
   // simple rejection-sampling scheme
   for (;;)
   {
-    double x = pow (1 - random_uniform(rng), -1 / (alpha-1));
+    double x = pow (1. - random_uniform(rng), -1. / (alpha-1));
     
    if (x >= LONGINT_MAX_HALF)
      throw OverflowError();
 
    coord_t ret = x + 1;
-   if (x * pow (1 - random_uniform (rng), -1 / alpha) > ret)
+   if (x * pow (1. - random_uniform (rng), -1. / alpha) > ret)
      return ret;
   }
 }
