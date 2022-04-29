@@ -10,7 +10,7 @@
 # mail if aborted, error or started
 #PBS -m aeb 
 # output pipe
-#PBS -o $HOME/Runs/MCEmbedding/output/tmp.out
+#PBS -o $HOME/Runs/MCEmbedding/MC_1D/output/tmp.out
 # ? output and errors ?
 #PBS -j oe
 
@@ -58,10 +58,10 @@ do
 	sitesMax=$(($o+1))	
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
-		if [ $$(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
+		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
 			# copy binaries
-			cp ${HOME}/Runs/MCEmbedding/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
-		if
+			cp ${HOME}/Runs/MCEmbedding/MC_1D/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
+		fi
 	done
 done
 
@@ -75,7 +75,7 @@ do
 	sitesMax=$(($o+1))
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
-		if [ $$(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
+		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
 			for seed in "${seeds[@]}"
 			do
 				echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt

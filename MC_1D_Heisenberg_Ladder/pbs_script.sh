@@ -10,7 +10,7 @@
 # mail if aborted, error or started
 #PBS -m aeb 
 # output pipe
-#PBS -o $HOME/Runs/MCEmbedding/output/tmp.out
+#PBS -o $HOME/Runs/MCEmbedding/MC_1D_Heisenberg_Ladder/output/tmp.out
 # ? output and errors ?
 #PBS -j oe
 
@@ -21,7 +21,7 @@ k=3.14
 kstring=Pi
 
 # variables and dirs
-TMPDIR=${WORK}"/Runs/MC/1D/AF/Ising/ALPHA"$alpha
+TMPDIR=${WORK}"/Runs/MC/1D/AF/Heisenberg_Ladder/ALPHA"$alpha
 RESULTSDIR=/home/vault/mpt1/mpt1010h/results/MC/1D/AF/test/ALPHA$alpha
 
 orderMin=1
@@ -57,16 +57,17 @@ for (( o=$orderMin; o<=$orderMax; ++o ))
 do
 	sitesMax=$(($o+1))	
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
-	do 
-		# copy binaries
-		cp ${HOME}/Runs/MCEmbedding/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
-
+	do
+		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
+			# copy binaries
+			cp ${HOME}/Runs/MCEmbedding/MC_1D_Heisenberg_Ladder/MC_1d_k${kstring}__O${o}_N${n} ${TMPDIR}/bin
+		fi
 	done
 done
 
 echo 'Writing the Appfile with the programs for mpiexec'
 cd ${TMPDIR}
- echo "# Config file for the mpiexec command for distributing multiple programs on the hosts 
+echo "# Config file for the mpiexec command for distributing multiple programs on the hosts \n
 # One parallel job per line. " > mpirun_appfile.txt
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
@@ -74,11 +75,13 @@ do
 	sitesMax=$(($o+1))
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
-		for seed in "${seeds[@]}"
-		do
-			echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
-			echo "#k=${k}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
-		done
+		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
+			for seed in "${seeds[@]}"
+			do
+				echo "-np 1 bin/MC_1d_k${kstring}__O${o}_N${n} -prift 0.3 -alpha ${alpha} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_a${alpha}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
+				echo "#k=${k}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
+			done
+		fi
 	done
 done
 
