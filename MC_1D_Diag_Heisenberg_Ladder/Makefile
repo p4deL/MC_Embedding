@@ -4,23 +4,13 @@ SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Make
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
-test1:
+test:
+	source $$MODULESHOME/init/bash; module load gcc; module load boost
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=2 -D PCUTORDER=1 -o MC_1d_kPi__O1_N2 Main.cpp
 	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/
-
-test2:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=3 -D PCUTORDER=3 -o MC_1d_k0__O3_N3 Main.cpp
-	./MC_1d_k0__O3_N3 -dseed 1 -prift 0.3 -alpha 4 -target results/
-
-test3:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=0 -D NSITES=4 -D PCUTORDER=8 -o MC_1d_k0__O8_N4 Main.cpp
-	./MC_1d_k0__O8_N4 -dseed 1 -prift 0.3 -alpha 4 -target results/
-
-test4:
-	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=10 -D PCUTORDER=9 -o MC_1d_kPi__O9_N10 Main.cpp
-	./MC_1d_kPi__O9_N10 -dseed 10 -prift 0.3 -alpha 1.1 -target results/
-
+	
 run:
+	source $$MODULESHOME/init/bash; module load gcc; module load boost
 	g++ -std=c++11 -static -g -Wall -Wextra -O3 -DNDEBUG -D K=3 -D NSITES=10 -D PCUTORDER=9 -o MC_1d_kPi__O9_N10 Main.cpp
 	./MC_1d_kPi__O9_N10 -dseed 1 -prift 0.3 -alpha 1.1 -target results/ &
 	./MC_1d_kPi__O9_N10 -dseed 2 -prift 0.3 -alpha 1.1 -target results/ &
@@ -37,8 +27,7 @@ doc :
 	doxygen MCEmbedding.dox
 
 gs:
-	module load boost; \
-	module load gcc; \
+	source $$MODULESHOME/init/bash; module load gcc; module load boost
 	for ORDER in 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 8 9 10 11; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -48,8 +37,7 @@ gs:
 	done
 
 pi:
-	module load boost; \
-	module load gcc; \
+	source $$MODULESHOME/init/bash; module load gcc; module load boost
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -59,8 +47,7 @@ pi:
 	done
 
 zero:
-	module loadboost; \
-	module load gcc; \
+	source $$MODULESHOME/init/bash; module load gcc; module load boost
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \

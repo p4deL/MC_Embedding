@@ -59,6 +59,7 @@ doc :
 	doxygen MCEmbedding.dox
 
 gs:
+	source $$MODULESHOME/init/bash; module load gcc
 	for ORDER in 2 3 4 5 6 7; do \
 		for NSITES in 2 3 4 5 6 7 8; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -70,6 +71,7 @@ gs:
 	done
 
 pi:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -81,6 +83,7 @@ pi:
 	done
 
 pimpi:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -92,6 +95,7 @@ pimpi:
 	done
 
 zero:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -103,6 +107,7 @@ zero:
 	done
 
 zeropi:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -114,6 +119,7 @@ zeropi:
 	done
 
 pizero:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -126,6 +132,7 @@ pizero:
 
 # triangular lattice antiferro gap
 triaf:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -137,6 +144,7 @@ triaf:
 	done
 # triangular lattice antiferro gap
 triafscreened:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -148,6 +156,7 @@ triafscreened:
 	done
 
 43pim23pi:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -159,6 +168,7 @@ triafscreened:
 	done
 
 23pim13pi:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -170,6 +180,7 @@ triafscreened:
 	done
 
 general:
+	source $$MODULESHOME/init/bash; module load gc
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
