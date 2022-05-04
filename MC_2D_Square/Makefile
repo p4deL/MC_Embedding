@@ -156,7 +156,8 @@ triafscreened:
 	done
 
 43pim23pi:
-	source $$MODULESHOME/init/bash; module load gc
+	source $$MODULESHOME/init/bash; \
+	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -168,7 +169,8 @@ triafscreened:
 	done
 
 23pim13pi:
-	source $$MODULESHOME/init/bash; module load gc
+	source $$MODULESHOME/init/bash; \
+	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -180,7 +182,8 @@ triafscreened:
 	done
 
 general:
-	source $$MODULESHOME/init/bash; module load gc
+	source $$MODULESHOME/init/bash; \
+	module load gcc; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
