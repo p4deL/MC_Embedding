@@ -5,7 +5,6 @@ const int ORDER = PCUTORDER;
 
 typedef int64_t coord_t;
 typedef std::array<coord_t, N> State;
-typedef std::array<coord_t, N-1> BondState;
 
 // Parameters
 double ALPHA = 2.0;
@@ -30,8 +29,8 @@ bool infinite_run_externally_set = false;
 bool alphaSet = false;
 
 
-int accept = 0;
-int rift = 0;
+//int accept = 0;
+//int rift = 0;
 
 #ifndef K
 	double k;

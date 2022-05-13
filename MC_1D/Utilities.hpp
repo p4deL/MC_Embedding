@@ -84,7 +84,7 @@ struct Observables
 
 // ===== integrals =======================
 /** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$*/
-double reference_integral() { return n_pow(fast_zeta(ALPHA), N-1)*tgamma(N+1); }
+double reference_integral() { return n_pow(fast_zeta(ALPHA), N-1) * tgamma(N+1); }
 
 /** 
 	Calculates target integral from MC averages and reference integral:

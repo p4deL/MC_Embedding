@@ -8,7 +8,7 @@ typedef std::array<coord_t, N> State;
 
 // Parameters
 double ALPHA = 2.0;
-double exponent_for_rift_moves = ALPHA + 0.5;
+double exponent_for_rift_moves = ALPHA;
 
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
@@ -28,6 +28,8 @@ bool num_steps__externally_set = false;
 bool infinite_run_externally_set = false;
 bool alphaSet = false;
 
+//int accept = 0;
+//int rift = 0;
 
 #ifndef K
 	double k;

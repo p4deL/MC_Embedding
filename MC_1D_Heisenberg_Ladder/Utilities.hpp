@@ -80,14 +80,12 @@ struct Observables
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
 	double weight() const { return std::hypot(weight_param*reference, target); }
-    //double weight() const { return std::sqrt(std::abs(reference*target)); }
-    //double weight() const { return std::abs(reference); }
 
 };
 
 // ===== integrals =======================
 /** reference integral \f$ S\left[f_0 \right] = \zeta(\alpha)^(N-1)*\Gamma(N+1) \f$ */
-double reference_integral() { return n_pow(fast_zeta(ALPHA), N - 1) * tgamma(N + 1); }
+double reference_integral() { return n_pow(fast_zeta(ALPHA), N-1) * tgamma(N+1); }
 
 /** 
 	Calculates target integral from MC averages and reference integral:

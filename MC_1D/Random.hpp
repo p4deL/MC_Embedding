@@ -84,7 +84,7 @@ coord_t random_zeta(double alpha, rng_t &rng)
   // simple rejection-sampling scheme
   for (;;)
   {
-    double x = pow (1. - random_uniform(rng), -1. / (alpha-1));
+    double x = pow (1. - random_uniform(rng), -1. / (alpha-1.));
     
    if (x >= LONGINT_MAX_HALF)
      throw OverflowError();

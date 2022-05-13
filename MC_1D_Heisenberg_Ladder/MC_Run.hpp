@@ -78,7 +78,9 @@ void one_rift_move(rng_t &rng) {
         // accept move
         curr_state = proposed_state;
         curr_obs = proposed_obs;
+        //accept++;
     }
+    //rift++;
 
 }
 
@@ -108,7 +110,7 @@ void MC_run() {
     curr_obs.evaluate(curr_state);
 
     // do num_steps many moves
-    for (; step != num_steps || infinite_run; ++step) {
+    for (; step <= num_steps || infinite_run; ++step) {
 
         // do MC move and update stat estimates (\f$ref.sum = \langle \frac{f_0}{\pi} \rangle \f$ and \f$ target.sum = \langle \frac{f}{\pi} \rangle \f$, ...)
         one_move(rng_data);

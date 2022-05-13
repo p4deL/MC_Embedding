@@ -104,7 +104,7 @@ double slow_pow(const coord_t diff)
 double fast_pow(const coord_t diff)
 {
 	if( (diff >= -tab_base && diff <= tab_base) )
-	  return tab_value[diff+tab_base];
+	  return tab_value[diff + tab_base];
 
 	return slow_pow(diff);
 }

@@ -10,7 +10,6 @@ std::vector<double> tab_value_zeta(2*tab_base+1);
 std::vector<double> tab_value_cosine(2*tab_base+1);
 double zeta_rift = 0.;
 double zeta_alpha = 0.;
-//double eta_alpha = 0.;
 
 //===== powers ===========================
 double n_pow_bin(const double base, const uint8_t n)
@@ -110,7 +109,7 @@ double slow_pow_diag(const coord_t diff)
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. Alternating sign */
-double fast_pow(coord_t diff) {
+double fast_pow(const coord_t diff) {
     if ((diff >= -tab_base && diff <= tab_base))
         return tab_value[diff + tab_base];
 
@@ -122,7 +121,7 @@ double fast_pow(coord_t diff) {
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) for diagonal in table. Alternating sign */
-double fast_pow_diag(coord_t diff) {
+double fast_pow_diag(const coord_t diff) {
     if ((diff >= -tab_base && diff <= tab_base))
         return tab_value_diag[diff + tab_base];
 
@@ -141,7 +140,7 @@ double fast_pow_diag (const coord_t pos1, const coord_t pos2) { return fast_pow_
 
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. No alternating sign for ref obs.*/
-double fast_pow_ref(coord_t diff) {
+double fast_pow_ref(const coord_t diff) {
     if ((diff >= -tab_base && diff <= tab_base))
         return tab_value_ref[diff + tab_base];
 

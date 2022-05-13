@@ -65,7 +65,7 @@ double slow_prob_zeta(double alpha, coord_t x)
 
 double fast_prob_zeta(double alpha, coord_t x)
 {
-    if(alpha == exponent_for_rift_moves && (x >= -tab_base && x <= tab_base) )
+    if( alpha == exponent_for_rift_moves && (x >= -tab_base && x <= tab_base) )
         return tab_value_zeta[x+tab_base];
 
     return slow_prob_zeta(alpha, x);
@@ -79,7 +79,6 @@ double fast_prob_zeta(double alpha, coord_t x)
 	\f]
 	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
 */
-// FIXME roughly a factor of 2 slower than Marsaglia
 coord_t random_zeta(double alpha, rng_t &rng)
 {
     // see if we want to return 0
@@ -89,13 +88,13 @@ coord_t random_zeta(double alpha, rng_t &rng)
     // simple rejection-sampling scheme
     for (;;)
     {
-        double x = pow (1 - random_uniform(rng), -1. / (alpha-1.));
+        double x = pow (1. - random_uniform(rng), -1. / (alpha-1.));
 
         if (x >= LONGINT_MAX_HALF)
          throw OverflowError();
 
         coord_t ret = x + 1;
-        if (x * pow (1 - random_uniform (rng), -1 / alpha) > ret)
+        if (x * pow (1. - random_uniform (rng), -1. / alpha) > ret)
            return ret;
     }
 }
