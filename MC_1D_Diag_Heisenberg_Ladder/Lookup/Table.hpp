@@ -105,7 +105,7 @@ double slow_pow(const coord_t diff)
 /** Calculates power of the distance (\f$|\vec{\Delta}|^{-\alpha} \f$) with std::pow */
 double slow_pow_diag(const coord_t diff)
 {
-    return std::pow(std::sqrt(diff*diff + 1.), -ALPHA);
+    return std::pow(std::hypot(diff, 1), -ALPHA);
 }
 
 /** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table. Alternating sign */

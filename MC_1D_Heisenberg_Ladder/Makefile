@@ -57,7 +57,7 @@ zero:
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
-		  	make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+				make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
 		done;\
 	done
