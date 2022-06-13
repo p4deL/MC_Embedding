@@ -71,14 +71,14 @@ def process(path_to_contributions, info_tuple):
 	model, k_value, max_order, alpha, numb_seeds = info_tuple
 	prefactor_list = []
 	# iterate over all orders to determine the corresponding prefactors
-	for o in range(1, max_order + 1):
+	for o in range(2, max_order + 1):
 		print("order", o)
 		# values to be added from the site specific contributions
 		site_specific_contributions = array([])
 		site_specific_contributions_err = array([])
 
 		# iterate over number of sites
-		for n in range(2, o + 2):
+		for n in range(2, o + 1):
 			# list all files with given base name
 			name = model + "_lr_1d__MC__k" + k_value + "__order" + str(o) + "_alpha" + alpha + "_N" + str(n) + "_rift_seed"
 			filename_list = list_files(path_to_contributions, name)
@@ -126,17 +126,22 @@ def process(path_to_contributions, info_tuple):
 		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
 	# write result to gap series file
-	with open(path_to_contributions + "/1qp_gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
+	with open(path_to_contributions + "/1qp_sw_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order) + ".csv",
 						'w') as out_file:
-		out_file.write("#order\tprefactor\terror\trelative error\n")
+		out_file.write("order,prefactor,error,relative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
-			out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\t" + str(fabs(pair[1]/pair[0])) + "\n")
+			if pair[0] == 0.:
+				out_file.write(str(count) + "," + str(pair[0]) + "," + "0.0,0.0\n")
+			else:
+				out_file.write(str(count) + "," + str(pair[0]) + "," + str(pair[1]) + "," + str(fabs(pair[1]/pair[0])) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/latex_1qp_gap_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order)
-						+ ".dat", 'w') as out_file:
+	with open(path_to_contributions + "/latex_1qp_sw_series__k" + k_value + "_alpha" + str(alpha) + "_o" + str(max_order)
+						+ ".tex", 'w') as out_file:
+		out_file.write('\[\n')
 		for res in rounded:
 			out_file.write(res + '\n')
+		out_file.write('\]')
 
 
 def usage():

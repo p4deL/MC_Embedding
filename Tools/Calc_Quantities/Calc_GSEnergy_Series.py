@@ -108,7 +108,7 @@ def process(path_to_contributions, info_tuple):
 
 				# calculate stats
 				mean = target_integrals.mean()
-				std_dev = target_integrals.std(ddof=1)  # FIXME should be set to zero for only one seed
+				std_dev = target_integrals.std(ddof=1)
 				std_err = std_dev / sqrt(numb_seeds)
 				site_specific_contributions = append(site_specific_contributions, mean)
 				site_specific_contributions_err = append(site_specific_contributions_err, std_err * std_err)
@@ -126,24 +126,25 @@ def process(path_to_contributions, info_tuple):
 		prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
 	# write result to gap series file
-	with open(path_to_contributions + "/gs_series__alpha" + str(alpha) + "_o" + str(max_order) + ".dat",
+	with open(path_to_contributions + "/gs_energy_series__alpha" + str(alpha) + "_o" + str(max_order) + ".csv",
 						'w') as out_file:
-		out_file.write("#order\tprefactor\terror\trelative error\n")
+		out_file.write("order,prefactor,error,relative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
-			print(pair[0], pair[1])
-			print(pair[1], pair[0])
-			if pair[0] == 0. and pair[1] == 0.:
-				out_file.write(
-					str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\t 0.0\n")
+			#print(pair[0], pair[1])
+			#print(pair[1], pair[0])
+			if pair[0] == 0.:
+				out_file.write(str(count) + "," + str(pair[0]) + "," + "0.0,0.0\n")
 			else:
-				# FIXME: do this shit correctly
-				out_file.write(str(count) + "\t" + str(pair[0]) + "\t" + str(pair[1]) + "\t" + str(fabs(pair[1]/pair[0])) + "\n")
+				out_file.write(str(count) + "," + str(pair[0]) + "," + str(pair[1]) + "," + str(fabs(pair[1]/pair[0])) + "\n")
+
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/latex_gs_series__alpha" + str(alpha) + "_o" + str(max_order)
-						+ ".dat", 'w') as out_file:
-		for res in rounded:
-			out_file.write(res + '\n')
+	with open(path_to_contributions + "/latex_gs_energy_series__alpha" + str(alpha) + "_o" + str(max_order)
+                + ".tex", 'w') as out_file:
+                out_file.write('\[\n')
+                for res in rounded:
+                    out_file.write(res + '\n')
+                out_file.write('\]')
 
 
 def usage():
