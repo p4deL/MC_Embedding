@@ -13,12 +13,12 @@ import pandas as pd
 
 
 def get_immediate_subdirs(a_dir):
-    """list all top-layer subdirectories in current directory"""
-    return [name for name in os.listdir(a_dir) if os.path.isdir(os.path.join(a_dir, name))]
+    """list all top-layer subdirectories in given a_dir"""
+    return [a_dir + '/' + name for name in os.listdir(a_dir) if os.path.isdir(os.path.join(a_dir, name))]
 
 
 def get_files_with_substr(a_dir, sub_str):
-    """list top-layer files in directory that start with given string"""
+    """list top-layer files in a_dir that start with given string"""
     return [name for name in os.listdir(a_dir) if os.path.isfile(os.path.join(a_dir, name)) and sub_str == name[:len(sub_str)]]
 
 
@@ -70,39 +70,51 @@ def create_data_list(dirs, base_name):
     """Create a data list by iterating over directories and read out data from files that start with given basename."""
 
     output_list = []
-    for directory in dirs:
-        file_name = get_files_with_substr(directory, base_name)
+    for a_dir in dirs:
+        print(a_dir)
+        file_name = get_files_with_substr(a_dir, base_name)
         
         if len(file_name) > 1:
             print("More than one file with the same base name in")
-            print(directory)
+            print(a_dir)
             print(file_name)
             sys.exit(1)
         elif len(file_name) == 1:
             file_name = file_name[0]
-            
-            with open(directory + '/' + file_name, 'r') as f:
+        
+            with open(a_dir + '/' + file_name, 'r') as f:
                 lines = f.readlines()
                 
                 # find lines to extract critical point and associated exponent
+                found_root = found_exp = False
                 for idx, line in enumerate(lines):
-                    if line == ('# Root\n' or '# Fixed Root\n'):
+                    if line == '# Root\n' or line == '# Fixed Root\n':
                         lamb, dlamb = lines[idx+2].split('\t')
-                        
+                        found_root = True
+
                     if line == '# Exponent\n':
                         exp, dexp = lines[idx+2].split('\t')
+                        found_exp = True
                 
+                if not found_root or not found_exp:
+                    print("No root or exponent found!")
+                    sys.exit(1)
+
                 # append values to list
-                output_list.append((round(float(directory[5:])-1., 5), float(lamb), float(dlamb), float(exp), float(dexp)))
+                sigma = a_dir.split('/')[-1]
+                sigma = round(float(sigma[5:])-1., 5)
+                output_list.append((sigma, float(lamb), float(dlamb), float(exp), float(dexp)))
+        else:
+            print("No extrapolation data was found in dir " + a_dir)
                 
-                return output_list
+    return output_list
 
 
 def main(argv):
 
     # read parameter input
     dir_path, base_name, output_name = param_use(argv)
-
+    
     # create output_list from files
     dirs = get_immediate_subdirs(dir_path)
     output_list = create_data_list(dirs, base_name)
