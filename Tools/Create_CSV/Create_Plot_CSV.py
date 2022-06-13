@@ -1,3 +1,11 @@
+# Create_Plot_CSV.py
+#
+# Created on: 2022-06-13
+# Author: padelhardt
+#
+# Program creates csv file that can be used to plot the results (critical point and exponent vs sigma) from extrapolations. 
+# Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value> -n <number of seeds>
+#
 import getopt
 import sys
 import os
@@ -5,11 +13,14 @@ import pandas as pd
 
 
 def get_immediate_subdirs(a_dir):
+    """list all top-layer subdirectories in current directory"""
     return [name for name in os.listdir(a_dir) if os.path.isdir(os.path.join(a_dir, name))]
 
 
 def get_files_with_substr(a_dir, sub_str):
+    """list top-layer files in directory that start with given string"""
     return [name for name in os.listdir(a_dir) if os.path.isfile(os.path.join(a_dir, name)) and sub_str == name[:len(sub_str)]]
+
 
 def param_use(argv):
     """Read parameter input."""
@@ -55,11 +66,8 @@ def usage():
     print("Usage: Creat_Plot_CSV.py -d <path to result directory> -b <base name of files> -o <csv output name>")
 
 
-def main(argv):
-
-    dir_path, base_name, output_name = param_use(argv)
-    
-    dirs = get_immediate_subdirs(dir_path)
+def create_data_list(dirs, base_name):
+    """Create a data list by iterating over directories and read out data from files that start with given basename."""
 
     output_list = []
     for directory in dirs:
@@ -75,20 +83,34 @@ def main(argv):
             
             with open(directory + '/' + file_name, 'r') as f:
                 lines = f.readlines()
+                
+                # find lines to extract critical point and associated exponent
                 for idx, line in enumerate(lines):
                     if line == ('# Root\n' or '# Fixed Root\n'):
                         lamb, dlamb = lines[idx+2].split('\t')
-                        #print(lamb, dlamb)
                         
                     if line == '# Exponent\n':
                         exp, dexp = lines[idx+2].split('\t')
-                        #print(exp, dexp)
-                    
+                
+                # append values to list
                 output_list.append((round(float(directory[5:])-1., 5), float(lamb), float(dlamb), float(exp), float(dexp)))
+                
+                return output_list
 
+
+def main(argv):
+
+    # read parameter input
+    dir_path, base_name, output_name = param_use(argv)
+
+    # create output_list from files
+    dirs = get_immediate_subdirs(dir_path)
+    output_list = create_data_list(dirs, base_name)
     output_list.sort(key=lambda x: x[0])
+    
+    # create data frame and write data frame to csv
     df = pd.DataFrame(output_list, columns=["sigma", "lambda", "dlambda", "exp", "dexp"])
-    df.to_csv(output_name + '.csv', index=False)
+    df.to_csv('output/' + output_name + '.csv', index=False)
 
 
 
