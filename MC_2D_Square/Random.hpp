@@ -1,20 +1,17 @@
 #include <random>
-
+//#include "PRNG/SplitMix64.hpp"
+//#include "PRNG/Xoshiro256pp.hpp"
+//#include "PRNG/Xoshiro256ss.hpp"
 typedef std::mt19937_64 rng_t;
-
-// 1bit is lost due to the sign, one because its only half the max size
-// __int128_t INT128_MAX = pow128(static_cast<__int128_t>(2), 126) + (pow128(static_cast<__int128_t>(2), 126) - 1);
-// __int128_t INT128_MAX = ( (__uint128_t) -1 ) >> 1;
-// __int128_t INT128_MIN = -INT128_MAX - 1;
-// __int128_t ULTRALONGINT_MAX_HALF = INT128_MAX / 2;
+//typedef SplitMix64 rng_t;
+//typedef Xoshiro256pp rng_t;
+//typedef Xoshiro256ss rng_t;
 
 /**
 	Make them shorter to prevent nans in evaluating the function
 	I encountered an error when a vertex was at 247178859504137599207807
 */
-__int128_t INT128_MAX = 1000000000000000;
-__int128_t INT128_MIN = -1000000000000000;
-__int128_t ULTRALONGINT_MAX_HALF = 500000000000000;
+int64_t INT64_MAX_HALF = std::numeric_limits<int64_t>::max() / 2;
 
 /**
 	Overflow Error
@@ -22,7 +19,7 @@ __int128_t ULTRALONGINT_MAX_HALF = 500000000000000;
 struct OverflowError {};
 
 /**
-	Unifrom real distribution in interval \f$ \left[0,1\right) \f$
+	Uniform real distribution in interval \f$ \left[0,1\right) \f$
 */
 double random_uniform(rng_t &rng)
 {
@@ -30,66 +27,91 @@ double random_uniform(rng_t &rng)
     return dis(rng);
 }
 
+int random_sign(rng_t& rng) {
+    return random_uniform(rng) < 0.5 ? -1 : 1;
+}
+
 /**
-	Unifrom integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$
+	Uniform integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$
 */
-long int random_int(long int min_included, long int max_included, rng_t &rng)
+coord_t random_int(const coord_t min_included, const coord_t max_included, rng_t& rng)
 {
     std::uniform_int_distribution<long int> dis(min_included, max_included);
-    return dis (rng);
+    return dis(rng);
 }
 
-/**
-	Unifrom integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$ for
-	each of the two coordinates.
-*/
-pos random_pos(long int min_included, long int max_included, rng_t &rng)
+pos random_pos( const coord_t min_included, const coord_t max_included, rng_t& rng ) {
+    return pos{random_int(min_included, max_included, rng), random_int(min_included, max_included, rng)};
+}
+
+/** \f$\zeta\f$-function */
+double slow_zeta(double s) { return boost::math::zeta<double>(s); }
+
+
+double fast_zeta(double exponent) {
+    if(exponent == RHO)
+        return zeta_rho;
+
+    return slow_zeta(exponent);
+}
+
+
+double slow_prob_inv_rift(coord_t x) {
+    return std::pow(1 + std::abs(x), GAMMA);
+}
+
+double fast_prob_inv_rift(coord_t x) {
+    if (std::abs(x) <= 2*tab_base)
+        return tab_value_rift[std::abs(x)];
+
+    return slow_prob_inv_rift(x);
+}
+
+
+// TODO fix me in 1D code. Normalization not needed
+double slow_prob_zeta(double exponent, coord_t x)
 {
-    return {{ random_int(min_included, max_included, rng), random_int(min_included, max_included, rng) }};
+    return std::pow(1 + x, -exponent) / fast_zeta(exponent);
 }
 
-/**
-	Get a random sign.
-*/
-double random_sign(rng_t &rng)
+/*double fast_prob_zeta(double alpha, coord_t x)
 {
-    return random_uniform(rng) < 0.5 ? -1. : 1.;
-}
+    if(alpha == GAMMA && (x >= -tab_base && x <= tab_base))
+        return tab_value_zeta[x+tab_base];
 
-double norm_doublesided_zeta = -1; //1/(2*zeta(GAMMA)-1);
+    return slow_prob_zeta(alpha, x);
+
+}*/
+
+
+
 /**
 	Draw a zeta variate
 	\f[
-		P(x = \Delta_{new}) = \frac{1}{ 2\zeta(\gamma)-1 } \frac{1}{(1 + |\Delta_{new}|)^{\gamma}}
+		P(x = \Delta_{new}) = \frac{1}{ \zeta(\alpha)} \frac{1}{|\Delta_{new}|^{\alpha}}
 	\f]
 	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
 */
-// FIXME roughly a factor of 2 slower than Marsaglia
-coord_t random_zeta_double_sided(rng_t &rng)
+// TODO: Try to understand this time!
+coord_t random_double_sided_zeta(rng_t &rng)
 {
   // see if we want to return 0
-  if (random_uniform (rng) < norm_doublesided_zeta )
-  	return 0;
+  if(random_uniform(rng) < double_sided_zeta_norm )  // FIXME: Precalc this, correct exponent?
+    return 0;
   // 1...infty:
   // simple rejection-sampling scheme
-
   for (;;)
   {
-    double x = pow (random_uniform (rng), -1 / (GAMMA-1));
-    
-    if (x >= ULTRALONGINT_MAX_HALF )
-    	throw OverflowError ();
-    
-    coord_t ret = x + 1;
-    if (x * pow ( random_uniform (rng), -1 / GAMMA) > ret)
-      return random_sign( rng ) * (ret - 1);
+    double x = std::pow (random_uniform(rng), -1. / (GAMMA-1.));
+
+    if (x >= INT64_MAX_HALF)
+        throw OverflowError();
+
+   coord_t ret = x + 1;
+   if (x * std::pow(random_uniform (rng), -1. / GAMMA) > ret)
+       return random_sign(rng) * ( ret - 1);
   }
 }
 
-/**
-	Draw double sided \f$\zeta\f$-distribution for each coordinate
-*/
-pos random_rift(rng_t &rng)
-{
-    return {{ random_zeta_double_sided( rng ), random_zeta_double_sided( rng ) }};
-}
+
+

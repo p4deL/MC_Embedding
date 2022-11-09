@@ -1,27 +1,22 @@
-#include <array>
+#include "Position.hpp"
 
-const int DIM = 2;
-const int NMAX = 20;
-const int N = NSITES;
-const int ORDER = PCUTORDER;
+const int32_t N = NSITES;
+const int32_t ORDER = PCUTORDER;
 
-typedef __int128_t coord_t;
-typedef std::array<coord_t, DIM> pos;
-typedef std::array <pos, NMAX> State;
+using State = std::array<pos, N>;
 
 // Parameters
-double ALPHA = 3.0;
-double RHO = ALPHA / 2;
-double GAMMA = RHO;
+double SIGMA = 2.0;
+double ALPHA = DIM + SIGMA;  // long-range exponent
+double RHO = ALPHA /2; // reference sum exponent
+double GAMMA = RHO;  // rift move exponent
+
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;
-#include "Lookup/Num_Weight_Adjustment_Steps.hpp"
-// double num_weight_adjusting_steps =100000;
-const uint64_t re_center_stepsize = 1000;
-
-time_t lastSavedTime;
-double printTimeInterval = 3; // Approximate time in seconds between two prints
+#include "Lookup/Num_Print_Steps.hpp"
+const uint64_t num_weight_adjusting_steps =10*print_stepsize;
+const uint64_t re_center_stepsize = 10000;
 
 double rift_probability = 0.3;
 unsigned int data_run_seed;
@@ -30,34 +25,37 @@ unsigned int weight_run_seed = 42;
 bool infinite_run = true;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
-bool num_steps__externally_set = false;
+bool num_steps_externally_set = false;
 bool infinite_run_externally_set = false;
-// Make sure that options are set
-bool alphaSet = false;
+bool sigmaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
 
+
+//int accept = 0;
+//int rift = 0;
+
+// TODO: Comment all macros
 #ifndef KX
-	double kx;
-  bool kxSet = false, kySet = false;
-	#ifdef KY
-	#error Setting only KY is not supported atm
-	#else
-		double ky;
-		bool kSet = false;
-	#endif
+    double kx;
+    bool kxSet = false, kySet = false;
+    #ifdef KY
+        #error Setting only KY is not supported atm
+    #else
+        double ky;
+        bool kSet = false;
+    #endif
 #endif
 
 #ifndef KY
-#ifdef KX
-#error Setting only KX is not supported atm
-#endif
-#endif
-
-#ifdef KX
-  #ifdef KY
-  bool kxSet = true, kySet = true;
-  #endif
+    #ifdef KX
+        #error Setting only KX is not supported atm
+    #endif
 #endif
 
+#ifdef KX
+    #ifdef KY
+        bool kxSet = true, kySet = true;
+    #endif
+#endif
 

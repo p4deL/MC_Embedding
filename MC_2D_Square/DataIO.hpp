@@ -8,164 +8,87 @@ std::string absolute_output_filename__steps = "";
 std::string output_file_path = "";
 std::ofstream output_file;
 
-/** outstream 128 bit values */
-std::ostream& operator<<( std::ostream& dest, __int128_t value )
-{
-  std::ostream::sentry s( dest );
-  if ( s ) {
-    __uint128_t tmp = value < 0 ? -value : value;
-    char buffer[ 128 ];
-    char* d = std::end( buffer );
-    do
-    {
-      -- d;
-      *d = "0123456789"[ tmp % 10 ];
-      tmp /= 10;
-    } while ( tmp != 0 );
-    if ( value < 0 ) {
-      -- d;
-      *d = '-';
-    }
-    int len = std::end( buffer ) - d;
-    if ( dest.rdbuf()->sputn( d, len ) != len ) {
-      dest.setstate( std::ios_base::badbit );
-    }
-  }
-  return dest;
-}
 
-/** string to 128 bit integer */
-__int128_t naive_char_2_int(const char *p) {
-  // FIXME very naive, only reads correctly formatted numbers
-  __int128_t x = 0;
-  bool neg = false;
-  if (*p == '-') {
-    neg = true;
-    ++p;
-  }
-  while (*p >= '0' && *p <= '9') {
-    x = (x*10) + (*p - '0');
-    ++p;
-  }
-  if (neg)
-    return -x;
-  else
-    return x;
-}
-
-/** instream 128 bit integer values */
-std::istream& operator>>( std::istream& src, __int128_t &value )
-{
-	std::string tmp;
-	src >> tmp;
-	value = naive_char_2_int (tmp.c_str());
-	return src;
-}
-
-// ===== pos =================
-/** outstream postions */
-std::ostream & operator<< (std::ostream &os, const pos &rhs) 
-{ 
-	return os << " (" << rhs[0] << ", " << rhs[1] << ")"; 
-}
 
 // ===== State ===============
 /** outstream states */
-std::ostream &operator<< (std::ostream &os, const State &rhs)
+std::ostream& operator<< (std::ostream& os, const State& rhs)
 {
-  os << " (" << rhs[0][0] << "," << rhs[0][1] << ")";
-  for (int i = 1; i != N; ++i)
-  	os << " (" << rhs[i][0] << "," << rhs[i][1] << ")";
+  for (int i = 0; i != N; ++i)
+  	os  << rhs[i];
   return os;
 }
 
 /** constructs output filename for end-result file */
 std::string get_output_filename( unsigned int sd)
 {
-  std::stringstream ss;
-  bool rift_moves = rift_probability != 0.;
-  std::string cyl = "";
+    std::stringstream ss;
+    bool rift_moves = rift_probability != 0.;
 
-  #ifdef GS
-              ss << "TFIM_lr_2d_square" << cyl << "__MC__0qp__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-  #else
+    // FIXME: sigma -> alpha
+    #ifdef GS
+              ss << "Model_lr_2d_square" << "_MC_0qp_order" << ORDER << "_sigma" << SIGMA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+    #else
 
     #ifdef KX
-      #if KX == 0 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__k0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      #if KX == 0 and KY == 0
+        ss << "Model_lr_2d_square" << "_MC_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
       #elif KX == 3 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 993
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky-Pi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 0 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx0_kyPi__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "Model_lr_2d_square" << "_MC_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+      #elif KX == 0 && KY ==3
+        ss << "Model_lr_2d" << "_MC_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
       #elif KX == 3 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky0__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-2.09__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9913
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-1.05__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 43 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx4.19_ky-2.09__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "Model_lr_2d_square" << "_MC_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
       #endif
     #else
-      ss << "TFIM_lr_2d_square" << cyl << "__MC__kx" << kx << "_ky" << ky << "__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+      ss << "Model_lr_2d_square" << "_MC_kx" << kx << "ky" << ky << "__order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N <<  "_seed" << sd << ".dat";
     #endif
-  #endif
-  return ss.str();
+    #endif
+    return ss.str();
 }
 
 /** constructs output filename for step file */
 std::string get_steps_output_filename( unsigned int sd)
 {
-  std::stringstream ss;
-  bool rift_moves = rift_probability != 0.;
-  
-  std::string cyl = "";
+    std::stringstream ss;
+    bool rift_moves = rift_probability != 0.;
 
-  #ifdef GS
-      ss << "TFIM_lr_2d_square" << cyl << "__MC__0qp__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_g" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-  #else
-    #ifdef KX
-      #if KX == 0 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__k0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 993
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky-Pi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 0 && KY == 3
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx0_kyPi__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 0
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kxPi_ky0__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-2.09__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 23 && KY == 9913
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx2.09_ky-1.05__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #elif KX == 43 && KY == 9923
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx4.19_ky-2.09__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-      #endif
+
+    #ifdef GS
+        ss << "Model_lr_2d_square" << "_MC_0qp_steps_order" << ORDER << "_sigma" << SIGMA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
     #else
-        ss << "TFIM_lr_2d_square" << cyl << "__MC__kx" << kx << "_ky" << ky << "__steps__order" << ORDER << "_alpha" << ALPHA << "_N" << N << "_rho" << RHO << "_gamma" << GAMMA << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
-    #endif
-  #endif
 
-	return ss.str();
+    #ifdef KX
+    #if KX == 0 and KY == 0
+        ss << "Model_lr_2d_square" << "_MC_k0_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 3 && KY == 3
+        ss << "Model_lr_2d_square" << "_MC_kPi_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+          #elif KX == 0 && KY ==3
+            ss << "Model_lr_2d_square" << "_MC_kx0_kyPi_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+          #elif KX == 3 && KY == 0
+            ss << "Model_lr_2d_square" << "_MC_kxPi_ky0_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+    #endif
+    #else
+        ss << "Model_lr_2d_square" << "_MC_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N <<  "_seed" << sd << ".dat";
+    #endif
+    #endif
+
+    return ss.str();
 }
 
 /** creates output path + filename for end result file  */
-void init_output_filename( unsigned int sd ) 
-{
+void init_output_filename( unsigned int sd ) {
   absolute_output_filename = output_file_path + get_output_filename( sd );
 }
 
 /** creates output path + filename for step file  */
-void init_steps_output_filename( unsigned int sd )
-{
+void init_steps_output_filename( unsigned int sd ) {
   absolute_output_filename__steps = output_file_path + get_steps_output_filename( sd );
 }
 
 /** reads in values from a file that contains previous results */
-bool readData( std::string fullFileName )
+// TODO: Fix me by comparing to sebastian's code
+bool readData( const std::string& fullFileName )
 {
   std::ifstream ifs(fullFileName.c_str());
 
@@ -192,9 +115,13 @@ bool readData( std::string fullFileName )
     double current_integral_value, ref_integral;
     int dummy_N, dummy_ORDER;
 
-    ss >> dummy_ORDER >> dummy_N >> ALPHA >> RHO >> GAMMA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
+    ss >> dummy_ORDER >> dummy_N >> SIGMA >> RHO >> GAMMA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
          >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
          >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
+
+    ALPHA = DIM + SIGMA;
+    // otherwise we would double count the step read-in
+    step++;
 
     if (dummy_N != N || dummy_ORDER != ORDER)
     {
@@ -204,7 +131,7 @@ bool readData( std::string fullFileName )
 
     for (int site = 0; site < N; ++site)
     {
-      ss >> curr_state[site][0] >> curr_state[site][1];
+      ss >> curr_state[site];
     }
     ss >> rng_data;
         
@@ -241,7 +168,7 @@ bool check_and_load_previous_calculations()
 }
 
 /** writes important values to files */
-void writeCurrentStatusToFile()
+void write_current_status_to_file()
 {    
   ////////////////////////////////////////////////////////////////
   //
@@ -257,45 +184,42 @@ void writeCurrentStatusToFile()
   output_file << "# Number of vertices N" << std::endl 
               << N << std::endl << std::endl;
 
-  output_file << "# alpha" << std::endl 
-              << ALPHA << std::endl << std::endl; 
+  output_file << "# sigma" << std::endl
+              << SIGMA << std::endl << std::endl;
 
-  output_file << "# rho" << std::endl 
-              << RHO << std::endl << std::endl; 
+  output_file << "# rho" << std::endl
+              << RHO << std::endl << std::endl;
 
-  output_file << "# gamma" << std::endl 
-              << GAMMA << std::endl << std::endl; 
-              
-  output_file << "# Reference integral: " << std::endl
+  output_file << "# gamma" << std::endl
+              << GAMMA << std::endl << std::endl;
+
+  output_file << "# Reference integral" << std::endl
               << reference_integral() << std::endl << std::endl;
 
-  output_file << "# Weight parameter: " << std::endl
+  output_file << "# Weight parameter" << std::endl
               << weight_param << std::endl << std::endl;
-              
-  output_file << "# Rift exponent" << std::endl 
-              << exponent_for_rift_moves << std::endl << std::endl
 
-  output_file << "# Rift prob.: " << std::endl
+  output_file << "# Rift probability" << std::endl
               << rift_probability << std::endl << std::endl;
-      
-  output_file << "# Total steps" << std::endl 
+  
+  output_file << "# Total steps" << std::endl
               << step << std::endl << std::endl;
 
   output_file << "# Target integral" << std::endl 
               << estimate_target_integral( total_est_ref, total_est_target )<< std::endl << std::endl;
 
   output_file << "# Estimated target" << std::endl 
-              << "# sum\tsum_sq\tnum" << std::endl 
-              << total_est_target.sum << '\t' << total_est_target.sum_sq << '\t' << total_est_target.num << '\t' << std::endl << std::endl;
+              << "# sum  sum_sq  num" << std::endl
+              << total_est_target.sum << "  " << total_est_target.sum_sq << " " << total_est_target.num << " " << std::endl << std::endl;
 
   output_file << "# Estimated reference" << std::endl 
-              << "# sum\tsum_sq\tnum" << std::endl 
-              << total_est_ref.sum << '\t' << total_est_ref.sum_sq << '\t' << total_est_ref.num << '\t' << std::endl << std::endl;
+              << "# sum  sum_sq  num" << std::endl
+              << total_est_ref.sum << "  " << total_est_ref.sum_sq << " " << total_est_ref.num << " " << std::endl << std::endl;
 
   output_file << "# Positions of the sites" << std::endl;
 
   for (int site = 0; site < N; ++site)
-    output_file << curr_state[site][0] << " " << curr_state[site][1] << std::endl;
+    output_file << curr_state[site] << std::endl;
     
   output_file << std::endl; 
 
@@ -307,16 +231,30 @@ void writeCurrentStatusToFile()
   ////////////////////////////////////////////////////////////////
   //
   // Log running mean and site positions
-
+  // TODO: Maybe convert to csv format
   output_file.open( absolute_output_filename__steps.c_str(), std::ios::app);
 
-  output_file << step << '\t' << estimate_target_integral( total_est_ref, total_est_target );        
-  for ( int ii = 0; ii!=N; ii++ )
-    output_file << '\t' << curr_state[ii][0] << '\t' << curr_state[ii][1];
+  output_file << step << " " << estimate_target_integral( total_est_ref, total_est_target );
+  for ( int i = 0; i != N; ++i )
+    output_file << " " << curr_state[i];
     
   output_file << std::endl;
 
 
   output_file.close();
   ////////////////////////////////////////////////////////////////
+}
+
+
+/** writes important values to files */
+void write_new_print_steps_to_file(double init_time)
+{
+
+    output_file.open("Num_Print_Steps_New.hpp", std::ios::app);
+
+    output_file << "#if PCUTORDER == " << ORDER << " && NSITES == " << N << "\n";
+    output_file << "\tconst uint64_t print_stepsize = " << (uint64_t) (print_stepsize*600000.0/init_time) << ";\n";
+    output_file << "#endif" << std::endl;
+
+    output_file.close();
 }
