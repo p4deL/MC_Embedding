@@ -1,5 +1,10 @@
 #include "DataIO.hpp"
 
+// ===== mc run ===================================================================================================== //
+/** \addtogroup MCRun
+ *  @{
+ */
+
 /**
 	Draw random uniform number between \f$ x \in \left[0,1\right) \f$ and reject if \f$ x \ge p_{accept} \f$.
 */
@@ -46,9 +51,10 @@ void one_shift_move(rng_t &rng) {
 	\f]
 	where \f$ A \f$ is the rift probability. 
 */
+// FIXME: Fix data types
 void one_rift_move(rng_t &rng) {
 
-    coord_t where_to_rift = random_int(0, N - 2, rng);
+    unsigned int where_to_rift = random_int(0, N - 2, rng);
     pos curr_rift = curr_state[where_to_rift + 1] - curr_state[where_to_rift];
 
     // TODO: Comment about difference in old code
@@ -84,6 +90,43 @@ void one_rift_move(rng_t &rng) {
 
 }
 
+// TODO: Implement one dim rift move
+/*void one_rift_move_1d(rng_t &rng) {
+    // select dimension
+    int component = random_sign(rng) + 1;
+
+
+    long where_to_rift = random_int(0, N - 2, rng);
+    coord_t base = curr_obs.sorted_pos[where_to_rift][component];
+    coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
+                           - curr_obs.sorted_pos[where_to_rift];
+
+    coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
+    State proposed_state = curr_state;
+    for (int i = 0; i != N; ++i) {
+        if (proposed_state[i] > base)
+            proposed_state[i] += proposed_rift - current_rift;
+    }
+
+    Observables proposed_obs(proposed_state);
+
+    // Metropolis-Hastings
+    double p_accept = (proposed_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, current_rift)) /
+                      (curr_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, proposed_rift));
+
+    if (!metropolis_rejects(p_accept, rng)) {
+        // accept move
+        curr_state = proposed_state;
+        curr_obs = proposed_obs;
+        //accept++;
+    }
+    //rift++;
+
+}*/
+
+
+
+
 /** 
 	One MC move. Draw random number for particle to move and a second random number in [0,1). 
 	If the second number is smaller than rift probability do a rift_move otherwise do a shift_move. 
@@ -97,6 +140,8 @@ void one_move(rng_t &rng) {
             one_shift_move(rng);
     }
     catch (OverflowError) {
+        //overflow_counter++;
+
         // ignore. individual steps assure that previous state
         // is restored, i.e. the step is rejected.
     }
@@ -105,12 +150,12 @@ void one_move(rng_t &rng) {
 /** 
 	MC loop. Updating estimates and recentering State 
 */
-void MC_run() {
+void mc_run() {
 
     curr_obs.evaluate(curr_state);
 
     // do num_steps many moves
-    for (; step <= num_steps || infinite_run; ++step) {
+    for ( ; step <= num_steps || infinite_run; ++step) {
 
         // do MC move and update stat estimates (\f$ref.sum = \langle \frac{f_0}{\pi} \rangle \f$ and \f$ target.sum = \langle \frac{f}{\pi} \rangle \f$, ...)
         one_move(rng_data);
@@ -121,10 +166,11 @@ void MC_run() {
         // after print_stepsize many steps recenter
         // save progress
         if ((step % print_stepsize) == 0) {
-            //save progress
-            write_current_status_to_file();
             // recenter graph on lattice
             re_center(curr_state);
+            //save progress
+            write_current_status_to_file();
+
             curr_obs.evaluate(curr_state); // need to update sorted pos! FIXME: Do I need this?
         }
 
@@ -171,23 +217,7 @@ void determine_weight_constant(const uint64_t num_steps) {
     std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }
 
-/** Initializes lookup tables (cosine, powers) */
-void tab_init ()
-{
-    double_sided_zeta_norm = 1. / (2*slow_zeta(GAMMA)-1.);
-    zeta_rho = slow_zeta(RHO);
-
-    // FIXME: Optimize for same distance in different directions
-    for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x){
-        tab_value_rift[pos_x+tab_base] = slow_prob_inv_rift(pos_x+tab_base);
-        tab_value_ref[pos_x+tab_base] = slow_pow_ref(pos_x+tab_base);
-
-        for(int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
-            tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow(pos{pos_x, pos_y});
-            tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k(pos{pos_x, pos_y});
-        }
+/** @} */
 
 
-    }
 
-}

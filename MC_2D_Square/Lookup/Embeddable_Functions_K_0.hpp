@@ -95,8 +95,8 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
+			pos s0 = state[0];
+			pos s1 = state[1];
 			ret += -0.125*n_pow(fast_pow(s1, s0), 4);
 
 			return ret;
@@ -107,9 +107,9 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
 			ret += 0.25*n_pow(fast_pow(s1, s0), 2)*n_pow(fast_pow(s2, s0), 2);
 			ret += 0.125*n_pow(fast_pow(s1, s0), 3)*fast_pow(s2, s0);
 			ret += -0.25*n_pow(fast_pow(s1, s0), 2)*fast_pow(s2, s0)*fast_pow(s2, s1);
@@ -122,10 +122,10 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
 			ret += -0.25*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0)*fast_pow(s2, s0);
 			ret += 0.375*n_pow(fast_pow(s2, s0), 2)*fast_pow(s1, s0)*fast_pow(s3, s1);
 			ret += 1.25*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s0)*fast_pow(s2, s1);
@@ -139,11 +139,11 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
 			ret += -0.625*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s1)*fast_pow(s4, s2);
 
 			return ret;
@@ -159,8 +159,8 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
+			pos s0 = state[0];
+			pos s1 = state[1];
 
 			return ret;
 		}
@@ -170,9 +170,9 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
 			ret += -0.25*n_pow(fast_pow(s2, s0), 4)*fast_pow(s1, s0) - 0.0625*n_pow(fast_pow(s1, s0), 3)*n_pow(fast_pow(s2, s0), 2);
 			ret += -0.5625*n_pow(fast_pow(s2, s1), 3)*fast_pow(s1, s0)*fast_pow(s2, s0) - 0.6875*n_pow(fast_pow(s1, s0), 3)*fast_pow(s2, s0)*fast_pow(s2, s1);
 			ret += -0.3125*n_pow(fast_pow(s2, s0), 2)*n_pow(fast_pow(s2, s1), 2)*fast_pow(s1, s0);
@@ -185,10 +185,10 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
 			ret += 0.6875*n_pow(fast_pow(s2, s0), 2)*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0);
 			ret += 0.5625*n_pow(fast_pow(s1, s0), 2)*n_pow(fast_pow(s3, s1), 2)*fast_pow(s2, s0);
 			ret += 0.0625*n_pow(fast_pow(s1, s0), 3)*fast_pow(s2, s0)*fast_pow(s3, s1) + 0.25*n_pow(fast_pow(s2, s0), 3)*fast_pow(s1, s0)*fast_pow(s3, s1);
@@ -207,11 +207,11 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
 			ret += -0.5625*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s4, s1);
 			ret += 0.3125*n_pow(fast_pow(s3, s1), 2)*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s4, s2);
 			ret += -0.625*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s0)*fast_pow(s4, s0)*fast_pow(s2, s1);
@@ -227,12 +227,12 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
-			coord_t s5 = state[5];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
+			pos s5 = state[5];
 			ret += -0.875*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s1)*fast_pow(s4, s2)*fast_pow(s5, s3);
 
 			return ret;
@@ -248,8 +248,8 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
+			pos s0 = state[0];
+			pos s1 = state[1];
 			ret += 0.0625*n_pow(fast_pow(s1, s0), 6);
 
 			return ret;
@@ -260,9 +260,9 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
 			ret += -0.0390625*n_pow(fast_pow(s1, s0), 4)*n_pow(fast_pow(s2, s0), 2);
 			ret += -0.19140625*n_pow(fast_pow(s1, s0), 4)*n_pow(fast_pow(s2, s0), 2) - 0.14453125*n_pow(fast_pow(s2, s0), 4)*n_pow(fast_pow(s1, s0), 2);
 			ret += -0.01953125*n_pow(fast_pow(s1, s0), 5)*fast_pow(s2, s0) - 0.00390625*n_pow(fast_pow(s1, s0), 3)*n_pow(fast_pow(s2, s0), 3);
@@ -277,10 +277,10 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
 			ret += -0.3515625*n_pow(fast_pow(s1, s0), 2)*n_pow(fast_pow(s2, s0), 2)*n_pow(fast_pow(s3, s0), 2);
 			ret += -0.0234375*n_pow(fast_pow(s1, s0), 2)*n_pow(fast_pow(s2, s0), 2)*n_pow(fast_pow(s3, s0), 2);
 			ret += -0.05078125*n_pow(fast_pow(s1, s0), 3)*n_pow(fast_pow(s3, s0), 2)*fast_pow(s2, s0) + 0.23046875*n_pow(fast_pow(s3, s0), 4)*fast_pow(s1, s0)*fast_pow(s2, s0);
@@ -305,11 +305,11 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
 			ret += -0.2109375*n_pow(fast_pow(s3, s0), 2)*n_pow(fast_pow(s4, s0), 2)*fast_pow(s1, s0)*fast_pow(s2, s0);
 			ret += 0.79296875*n_pow(fast_pow(s2, s0), 2)*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0)*fast_pow(s4, s1);
 			ret += -0.05078125*n_pow(fast_pow(s3, s0), 2)*n_pow(fast_pow(s4, s1), 2)*fast_pow(s1, s0)*fast_pow(s2, s0);
@@ -343,12 +343,12 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
-			coord_t s5 = state[5];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
+			pos s5 = state[5];
 			ret += -0.38671875*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s4, s1)*fast_pow(s5, s2);
 			ret += -0.796875*n_pow(fast_pow(s3, s0), 2)*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s4, s1)*fast_pow(s5, s4);
 			ret += 0.24609375*n_pow(fast_pow(s4, s2), 2)*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s1)*fast_pow(s5, s3);
@@ -367,13 +367,13 @@
 		double f ( const State &state ) 
 		{
 			double ret = 0;
-			coord_t s0 = state[0];
-			coord_t s1 = state[1];
-			coord_t s2 = state[2];
-			coord_t s3 = state[3];
-			coord_t s4 = state[4];
-			coord_t s5 = state[5];
-			coord_t s6 = state[6];
+			pos s0 = state[0];
+			pos s1 = state[1];
+			pos s2 = state[2];
+			pos s3 = state[3];
+			pos s4 = state[4];
+			pos s5 = state[5];
+			pos s6 = state[6];
 			ret += -1.3125*fast_pow(s1, s0)*fast_pow(s2, s0)*fast_pow(s3, s1)*fast_pow(s4, s2)*fast_pow(s5, s3)*fast_pow(s6, s4);
 
 			return ret;

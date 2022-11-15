@@ -23,7 +23,7 @@ run:
 	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -alpha 8 -target results/ &
 
 doc :
-	doxygen MCEmbedding.dox
+	doxygen MC_2D_Square.dox
 
 gs:
 	source $$MODULESHOME/init/bash; \

@@ -1,4 +1,5 @@
 #include "Table.hpp"
+#include "Powers.hpp"
 
 #ifdef GS
 	#ifdef KX

@@ -1,23 +1,14 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include "Utilities.hpp"
+#include "Utilities/Observables.hpp"
 
-std::string absolute_output_filename = "";
-std::string absolute_output_filename__steps = "";
-std::string output_file_path = "";
+std::string absolute_output_filename;
+std::string absolute_output_filename_steps;
+std::string output_file_path;
 std::ofstream output_file;
 
 
-
-// ===== State ===============
-/** outstream states */
-std::ostream& operator<< (std::ostream& os, const State& rhs)
-{
-  for (int i = 0; i != N; ++i)
-  	os  << rhs[i];
-  return os;
-}
 
 /** constructs output filename for end-result file */
 std::string get_output_filename( unsigned int sd)
@@ -25,25 +16,32 @@ std::string get_output_filename( unsigned int sd)
     std::stringstream ss;
     bool rift_moves = rift_probability != 0.;
 
-    // FIXME: sigma -> alpha
     #ifdef GS
-              ss << "Model_lr_2d_square" << "_MC_0qp_order" << ORDER << "_sigma" << SIGMA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "mc_embedding_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  << "_seed" << sd << ".dat";
     #else
 
     #ifdef KX
-      #if KX == 0 and KY == 0
-        ss << "Model_lr_2d_square" << "_MC_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 3
-        ss << "Model_lr_2d_square" << "_MC_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-      #elif KX == 0 && KY ==3
-        ss << "Model_lr_2d" << "_MC_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-      #elif KX == 3 && KY == 0
-        ss << "Model_lr_2d_square" << "_MC_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-      #endif
+    #if KX == 0 and KY == 0
+        ss << "mc_embedding_2d_square_model_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 3 && KY == 3
+        ss << "mc_embedding_2d_square_model_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+               << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 0 && KY == 3
+        ss << "mc_embedding_2d_square_model_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 3 && KY == 0
+        ss << "mc_embedding_2d_square_model_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
+    #endif
     #else
-      ss << "Model_lr_2d_square" << "_MC_kx" << kx << "ky" << ky << "__order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N <<  "_seed" << sd << ".dat";
+        ss << "mc_embedding_2d_square_model_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA
+           << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
+           <<  "_seed" << sd << ".dat";
     #endif
     #endif
+
     return ss.str();
 }
 
@@ -55,21 +53,28 @@ std::string get_steps_output_filename( unsigned int sd)
 
 
     #ifdef GS
-        ss << "Model_lr_2d_square" << "_MC_0qp_steps_order" << ORDER << "_sigma" << SIGMA << "_N" << N << (rift_moves? "_rift" : "") << "_seed" << sd << ".dat";
+        ss << "mc_embedding_steps_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  << "_seed" << sd << ".dat";
     #else
 
     #ifdef KX
     #if KX == 0 and KY == 0
-        ss << "Model_lr_2d_square" << "_MC_k0_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+        ss << "mc_embedding_steps_2d_square_model_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N  << "_seed" << sd << ".dat";
     #elif KX == 3 && KY == 3
-        ss << "Model_lr_2d_square" << "_MC_kPi_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-          #elif KX == 0 && KY ==3
-            ss << "Model_lr_2d_square" << "_MC_kx0_kyPi_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
-          #elif KX == 3 && KY == 0
-            ss << "Model_lr_2d_square" << "_MC_kxPi_ky0_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N  << "_seed" << sd << ".dat";
+        ss << "mc_embedding_steps_2d_square_model_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 0 && KY == 3
+        ss << "mc_embedding_steps_2d_square_model_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
+    #elif KX == 3 && KY == 0
+        ss << "mc_embedding_steps_2d_square_model_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
     #endif
     #else
-        ss << "Model_lr_2d_square" << "_MC_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO << "_N" << N <<  "_seed" << sd << ".dat";
+        ss << "mc_embedding_steps_2d_square_model_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma"
+           << SIGMA << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
+           <<  "_seed" << sd << ".dat";
     #endif
     #endif
 
@@ -83,11 +88,10 @@ void init_output_filename( unsigned int sd ) {
 
 /** creates output path + filename for step file  */
 void init_steps_output_filename( unsigned int sd ) {
-  absolute_output_filename__steps = output_file_path + get_steps_output_filename( sd );
+  absolute_output_filename_steps = output_file_path + get_steps_output_filename( sd );
 }
 
 /** reads in values from a file that contains previous results */
-// TODO: Fix me by comparing to sebastian's code
 bool readData( const std::string& fullFileName )
 {
   std::ifstream ifs(fullFileName.c_str());
@@ -115,9 +119,9 @@ bool readData( const std::string& fullFileName )
     double current_integral_value, ref_integral;
     int dummy_N, dummy_ORDER;
 
-    ss >> dummy_ORDER >> dummy_N >> SIGMA >> RHO >> GAMMA >> ref_integral >> weight_param >> rift_probability >> step >> current_integral_value
-         >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
-         >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
+    ss >> dummy_ORDER >> dummy_N >> SIGMA >> RHO >> GAMMA >> ref_integral >> weight_param >> rift_probability
+       >> step >> current_integral_value >> total_est_target.sum >> total_est_target.sum_sq >> total_est_target.num
+       >> total_est_ref.sum >> total_est_ref.sum_sq >> total_est_ref.num;
 
     ALPHA = DIM + SIGMA;
     // otherwise we would double count the step read-in
@@ -206,15 +210,15 @@ void write_current_status_to_file()
               << step << std::endl << std::endl;
 
   output_file << "# Target integral" << std::endl 
-              << estimate_target_integral( total_est_ref, total_est_target )<< std::endl << std::endl;
+              << estimate_target_integral( total_est_ref, total_est_target ) << std::endl << std::endl;
 
   output_file << "# Estimated target" << std::endl 
               << "# sum  sum_sq  num" << std::endl
-              << total_est_target.sum << "  " << total_est_target.sum_sq << " " << total_est_target.num << " " << std::endl << std::endl;
+              << total_est_target.sum << "  " << total_est_target.sum_sq << " " << total_est_target.num << "\n" << std::endl;
 
   output_file << "# Estimated reference" << std::endl 
               << "# sum  sum_sq  num" << std::endl
-              << total_est_ref.sum << "  " << total_est_ref.sum_sq << " " << total_est_ref.num << " " << std::endl << std::endl;
+              << total_est_ref.sum << "  " << total_est_ref.sum_sq << " " << total_est_ref.num << "\n" << std::endl;
 
   output_file << "# Positions of the sites" << std::endl;
 
@@ -232,11 +236,10 @@ void write_current_status_to_file()
   //
   // Log running mean and site positions
   // TODO: Maybe convert to csv format
-  output_file.open( absolute_output_filename__steps.c_str(), std::ios::app);
+  output_file.open( absolute_output_filename_steps.c_str(), std::ios::app);
 
   output_file << step << " " << estimate_target_integral( total_est_ref, total_est_target );
-  for ( int i = 0; i != N; ++i )
-    output_file << " " << curr_state[i];
+  output_file << " " << curr_state;
     
   output_file << std::endl;
 

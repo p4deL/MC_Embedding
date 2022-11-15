@@ -1,6 +1,26 @@
-#include "MC_Run.hpp"
-#include <sys/stat.h>
 #include <chrono>
+#include <sys/stat.h>
+#include "MC_Run.hpp"
+
+
+/** Initializes lookup tables (cosine, powers) */
+void tab_init ()
+{
+    double_sided_zeta_norm = 1. / (2*slow_zeta(GAMMA)-1.);
+    zeta_rho = slow_zeta(RHO);
+
+    // FIXME: Optimize for same distance in different directions
+    for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x){
+        tab_value_rift[pos_x+tab_base] = slow_prob_inv_rift(pos_x+tab_base);
+        tab_value_ref[pos_x+tab_base] = slow_pow_ref(pos_x+tab_base);
+
+        for(int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
+            tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow(pos{pos_x, pos_y});
+            tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k(pos{pos_x, pos_y});
+        }
+    }
+}
+
 
 /** 
 	Passing parameters to variables
@@ -86,14 +106,14 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         exit(1);
     }
 
-#ifndef K
-#ifndef GS
-    if (!kxSet || !kySet) {
-        std::cerr << "Set values for k!" << std::endl;
-        exit(1);
-    }
-#endif
-#endif
+    #ifndef K
+        #ifndef GS
+            if (!kxSet || !kySet) {
+                std::cerr << "Set values for k!" << std::endl;
+                exit(1);
+            }
+        #endif
+    #endif
 
 }
 
@@ -108,7 +128,7 @@ int main(int argc, const char *argv[]) {
 
     if ( !kxSet || !kySet ) {
         std::cerr << "ERROR: Set a value for kx and ky!\n";
-        std::abort();
+        exit(1);
     }
     if ( !sigmaSet ) {
         std::cerr << "Set value for sigma!" << std::endl;
@@ -124,7 +144,7 @@ int main(int argc, const char *argv[]) {
         else
             RHO = ALPHA / 2;
 
-        // Minimum value for af interactions where sigma<2 is allowed!
+        // Minimum value for AF interactions where sigma < 2 is allowed!
         if ( ALPHA <= 2 )
             RHO = 1.1;
 
@@ -160,7 +180,6 @@ int main(int argc, const char *argv[]) {
     output_file << std::setprecision(std::numeric_limits<double>::max_digits10);
     std::cout.precision(std::numeric_limits<double>::max_digits10);
 
-    // FIXME: malloc why?
     std::cout << "# K = (" << kx << ", " << ky << " )" << std::endl;
     std::cout << "# N=" << N << ", O=" << ORDER << std::endl;
 
@@ -178,18 +197,17 @@ int main(int argc, const char *argv[]) {
         std::cout << "init time: " << elapsed/1000 << std::endl;
         write_new_print_steps_to_file(elapsed);
 
-        // reset site positions
-        for (int j = 0; j != N; ++j)
-            curr_state[j] = pos{j, 0};
-
         //rng_data.seed_SplitMix(data_run_seed);
         rng_data.seed(data_run_seed);
 
-        output_file.open(absolute_output_filename__steps.c_str(), std::ios::app);
+        output_file.open(absolute_output_filename_steps.c_str(), std::ios::app);
         output_file << "# Step\tRunning mean\tVertex positions" << std::endl;
         output_file.close();
     }
 
+    // reset site positions
+    for (int j = 0; j != N; ++j)
+        curr_state[j] = pos{j, 0};
 
     std::cout << "# System positions initialized to: \n# ";
     for (int j = 0; j != N; ++j)
@@ -200,8 +218,10 @@ int main(int argc, const char *argv[]) {
         // these graph do not contribute so target integral should to zero but do not divide by zero
         total_est_ref.sum = 1;
         write_current_status_to_file();
+        std::cerr << "No graph contributions for O=" << PCUTORDER << " N=" << N << "." << std::endl;
+        std::cerr << "Terminating program." << std::endl;
     } else
-        MC_run();
+        mc_run();
 
     return 0;
 }

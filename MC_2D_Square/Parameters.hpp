@@ -1,9 +1,13 @@
-#include "Position.hpp"
+//#include "Lookup/Embeddable_Functions.hpp" // include the functions to be evaluated
+// ==== Parameters ================================================================================================== //
+/** \addtogroup Parameters
+ *  @{
+ */
 
-const int32_t N = NSITES;
+
 const int32_t ORDER = PCUTORDER;
 
-using State = std::array<pos, N>;
+
 
 // Parameters
 double SIGMA = 2.0;
@@ -31,9 +35,12 @@ bool sigmaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
 
+/** @} */
 
+//unsigned int overflow_counter = 0;
 //int accept = 0;
 //int rift = 0;
+
 
 // TODO: Comment all macros
 #ifndef KX

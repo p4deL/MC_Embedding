@@ -1,6 +1,11 @@
 #include <array>
 #include <fstream>
 
+// ==== Position ==================================================================================================== //
+/** \addtogroup Random
+ *  @{
+ */
+
 const unsigned int DIM = 2;
 using coord_t = int64_t;
 using pos = std::array<coord_t, DIM>;
@@ -28,7 +33,7 @@ pos operator/ (const pos& lhs, const unsigned int scalar) {
 }
 
 std::ostream& operator<< (std::ostream& os, const pos& rhs) {
-    return os << " (" << rhs[0] << ", " << rhs[1] << ")";
+    return os << "(" << rhs[0] << ", " << rhs[1] << ")";
 }
 
 std::istream& operator>> (std::istream& is, pos& site) {
@@ -63,3 +68,5 @@ std::istream& operator>> (std::istream& is, pos& site) {
     return is;
 
 }
+
+/** @}*/
