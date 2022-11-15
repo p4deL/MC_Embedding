@@ -18,14 +18,14 @@ add_executable(MC_2D_Square
         PRNG/SplitMix64.hpp
         PRNG/Xoshiro256pp.hpp
         PRNG/Xoshiro256ss.hpp
+        Utilities/DataIO.hpp
+        Utilities/Observables.hpp
+        Utilities/Random.hpp
         Utilities/State.hpp
         Utilities/Stats.hpp
-        Utilities/Observables.hpp
-        DataIO.hpp
         Main.cpp
         MC_Run.hpp
-        Parameters.hpp
-        Random.hpp)
+        Parameters.hpp)
 
 add_definitions(-D KX=0
         -D KY=0
