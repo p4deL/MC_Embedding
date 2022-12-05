@@ -1,67 +1,77 @@
-#include <random>
+/*
+ * Random.hpp
+ *
+ *  Created on: 2020-12-03
+ *      Author: padelhardt
+ */
 
+#include <random>
 //#include "PRNG/SplitMix64.hpp"
 //#include "PRNG/Xoshiro256pp.hpp"
 //#include "PRNG/Xoshiro256ss.hpp"
-typedef std::mt19937_64 rng_t;
-//typedef SplitMix64 rng_t;
-//typedef Xoshiro256pp rng_t;
-//typedef Xoshiro256ss rng_t;
-
-
-rng_t rng_data;
-
-
-/**
-	Make them shorter to prevent nans in evaluating the function
-	I encountered an error when a vertex was at 247178859504137599207807
-*/
-int64_t INT64_MAX_HALF = std::numeric_limits<int64_t>::max() / 2;
-
-/**
-	Overflow Error
-*/
-struct OverflowError {};
 
 // ==== Random ====================================================================================================== //
 /** \addtogroup Random
  *  @{
  */
 
+
+typedef std::mt19937_64 rng_t;
+//typedef SplitMix64 rng_t;
+//typedef Xoshiro256pp rng_t;
+//typedef Xoshiro256ss rng_t;
+
+rng_t rng_data;
+
+
 /**
-	Uniform real distribution in interval \f$ \left[0,1\right) \f$
-*/
+ * Make them shorter to prevent nans in evaluating the function
+ * I encountered an error when a vertex was at 247178859504137599207807
+ */
+int64_t COORD_T_MAX_HALF = std::numeric_limits<coord_t>::max() / 2;
+
+
+/** norm for (double-sided) zeta distribution */
+double double_sided_zeta_norm = 0.;
+double zeta_norm = 0.;
+
+
+/** overflow error */
+struct OverflowError {};
+
+/** return uniform real distribution in the interval \f$ \left[0,1\right) \f$.  */
 double random_uniform(rng_t &rng)
 {
     std::uniform_real_distribution<> dis(0, 1);
     return dis(rng);
 }
 
+/** return random sign  */
 int random_sign(rng_t& rng) {
     return random_uniform(rng) < 0.5 ? -1 : 1;
 }
 
-/**
-	Uniform integer distribution in interval \f$ \left[min_{included}, max_{included} \right] \f$
-*/
-coord_t random_int(const coord_t min_included, const coord_t max_included, rng_t& rng)
-{
-    std::uniform_int_distribution<long int> dis(min_included, max_included);
+/** return uniform integer distribution in the interval \f$ \left[\rm{min}, \dots, \rm{max} \right] \f$. */
+coord_t random_int(const coord_t min_included, const coord_t max_included, rng_t& rng) {
+    std::uniform_int_distribution<coord_t> dis(min_included, max_included);
     return dis(rng);
 }
 
+/** return random positions in the interval \f$ \left[\rm{min}, \dots, \rm{max} \right] \f$ for individual
+ * components.
+ */
 pos random_pos( const coord_t min_included, const coord_t max_included, rng_t& rng ) {
     return pos{random_int(min_included, max_included, rng), random_int(min_included, max_included, rng)};
 }
 
 
 /**
-	Draw a zeta variate
-	\f[
-		P(x = \Delta_{new}) = \frac{1}{ \zeta(\alpha)} \frac{1}{|\Delta_{new}|^{\alpha}}
-	\f]
-	with \f$ \Delta_{new} = \left(-\infty, \infty\right) \f$
-*/
+ *	draw from a double-sided zeta distribution
+ *	\f[
+ *		P(x = r^{\rm{new}}_i) = \frac{(1+|r^{\rm{new}}_i|)^{-\gamma}}{ 2\zeta(\gamma)-1}
+ *	\f]
+ *	with \f$ r^{\rm{new}}_i = \left(-\infty, \infty\right) \f$.
+ */
 // TODO: Try to understand this time!
 coord_t random_double_sided_zeta(rng_t &rng) {
     // see if we want to return 0
@@ -72,7 +82,7 @@ coord_t random_double_sided_zeta(rng_t &rng) {
     for (;;) {
         double x = std::pow(random_uniform(rng), -1. / (GAMMA - 1.));
 
-        if (x >= INT64_MAX_HALF)
+        if (x >= COORD_T_MAX_HALF)
             throw OverflowError();
 
         coord_t ret = x + 1;
@@ -81,6 +91,28 @@ coord_t random_double_sided_zeta(rng_t &rng) {
     }
 
 }
+
+//TODO: needed?
+coord_t random_zeta(rng_t &rng)
+{
+    // see if we want to return 0
+    if(random_uniform(rng) < 1. / zeta_norm )
+        return 1;
+    // 2...infty:
+    // simple rejection-sampling scheme
+    for (;;)
+    {
+        double x = pow (1. - random_uniform(rng), -1. / (GAMMA-1.));
+
+        if (x >= COORD_T_MAX_HALF)
+            throw OverflowError();
+
+        coord_t ret = x + 1;
+        if (x * pow (1. - random_uniform (rng), -1. / GAMMA) > ret)
+            return ret;
+    }
+}
+
 
 /** @}*/
 

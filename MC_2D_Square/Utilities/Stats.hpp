@@ -1,14 +1,26 @@
-#include "State.hpp"
+/*
+ * MCRun.hpp
+ *
+ *  Created on: 2020-12-03
+ *      Author: padelhardt
+ */
+
+
+
 #include "Lookup/Embeddable_Functions.hpp"
-#include "Probabilities.hpp"
+#include "Lookup/Probabilities.hpp"
+#include "Random.hpp"
+#include "State.hpp"
 
-
-// ===== monte carlo stats ========================================================================================== //
+// ===== MC Stats =================================================================================================== //
 /** \addtogroup Stats
  *  @{
  */
 
-/** Statistics for Monte Carlo estimates. Contains statistics of target and reference estimates  */
+/** analytic reference integral */
+double reference_integral = 0.;
+
+/** Statistics for Monte Carlo estimates. Contains statistics of target and reference estimates.  */
 struct Stats
 {
     double sum{0.};
@@ -18,16 +30,16 @@ struct Stats
     /** Default constructor */
     Stats() = default;
 
-    /** mean value is actual estimate */
+    /** return mean value of the actual estimate. */
     double mean() const { return sum / num; }
-    /** standard deviation of estimate */
+    /** return standard deviation of estimate. */
     double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
 
-    /** Compound add assignment: Increases Stats values by double value */
-    void operator+=(double x) { sum += x; sum_sq += x*x; num+=1.;}
+    /** increase Stats values by double value (add assignment with double). */
+    Stats& operator+=(double x) { sum += x; sum_sq += x*x; num+=1.; return *this; }
 
-    /** Compound add assignment of two Stats objects */
-    Stats &operator+=(const Stats &other)
+    /** increase Stats values by values of other Stats object (add assignment with Stats). */
+    Stats& operator+=(const Stats &other)
     {
         sum += other.sum;
         sum_sq += other.sum_sq;
@@ -36,18 +48,20 @@ struct Stats
     }
 };
 
-/** reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(2N-2) \f$*/
-double reference_integral() { return n_pow(2*fast_zeta(RHO)-1., 2*N-2); }
+// TODO: Remove reference integral also in the 1D case
+/* calculate reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(2N-2) \f$ */
+//double calc_reference_integral() { return n_pow(2*fast_zeta(RHO)-1., 2*N-2); }
 
 /**
-	Calculates target integral from MC averages and reference integral:
-	\f[
-		S \left[f \right] = S \left[f_0 \right] \langle \frac{f}{\pi} \rangle / \langle \frac{f_0}{\pi} \rangle
-	\f]
-*/
-double estimate_target_integral(const Stats &est_ref, const Stats &est_target)
+ * calculate target integral from MC estimates and reference integral
+ * \f[
+ *	S \left[f \right] = S \left[f_0 \right] \left\langle \frac{f}{\pi} \right\rangle \Big/ \left\langle \frac{f_0}{\pi}
+ * 	\right\rangle
+ * \f].
+ */
+double calc_estimate_target_integral(const Stats &est_ref, const Stats &est_target)
 {
-    return reference_integral() * est_target.sum / est_ref.sum;
+    return reference_integral * est_target.sum / est_ref.sum;
 }
 
 Stats total_est_ref, total_est_target;

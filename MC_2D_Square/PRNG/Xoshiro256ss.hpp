@@ -1,9 +1,13 @@
-//
-// Created by padelhardt on 2022-04-08.
-//
+/*
+ * Xoshiro256ss.hpp
+ *
+ *  Created on: 2022-04-08
+ *      Author: padelhardt
+ */
 
-#ifndef MC_1D_PRNG_XOSHIRO256SS_H
-#define MC_1D_PRNG_XOSHIRO256SS_H
+
+#ifndef MC_2D_SQUARE_PRNG_XOSHIRO256SS_H
+#define MC_2D_SQUARE_PRNG_XOSHIRO256SS_H
 
 #include <cstdint>
 #include "SplitMix64.hpp"
@@ -16,28 +20,29 @@ worldwide. This software is distributed without any warranty.
 
 See <http://creativecommons.org/publicdomain/zero/1.0/>. */
 
-/* This is xoshiro256** 1.0, one of our all-purpose, rock-solid
-   generators. It has excellent (sub-ns) speed, a state (256 bits) that is
-   large enough for any parallel application, and it passes all tests we
-   are aware of.
-
-   For generating just floating-point numbers, xoshiro256+ is even faster.
-
-   The state must be seeded so that it is not everywhere zero. If you have
-   a 64-bit seed, we suggest to seed a splitmix64 generator and use its
-   output to fill s. */
+/** This is xoshiro256** 1.0, one of our all-purpose, rock-solid
+ *  generators. It has excellent (sub-ns) speed, a state (256 bits) that is
+ *  large enough for any parallel application, and it passes all tests we
+ *  are aware of.
+ *
+ *  For generating just floating-point numbers, xoshiro256+ is even faster.
+ *
+ *  The state must be seeded so that it is not everywhere zero. If you have
+ *  a 64-bit seed, we suggest to seed a splitmix64 generator and use its
+ *  output to fill s.
+ */
 class Xoshiro256ss {
 
 public:
     using result_type = uint64_t;
 
-    // init engine with just one seed others are just increments
+    /** init engine with just one seed others are just increments */
     explicit Xoshiro256ss(result_type seed = 1) {
         for (unsigned long & i : state)
             i = seed++;
     }
 
-    // init engine explicitly with all four seeds
+    /** init engine explicitly with all four seeds */
     Xoshiro256ss(result_type seed0, result_type seed1, result_type seed2, result_type seed3) {
         state[0] = seed0;
         state[1] = seed1;
@@ -45,13 +50,14 @@ public:
         state[3] = seed3;
     }
 
-    // helper function to generate next value
+    /** helper function to generate next value */
     static inline result_type rotl(const result_type x, int k) {
         return (x << k) | (x >> (64 - k));
     }
 
-    // advances the engine's state and returns the generated value
-    // Written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
+    /** advance the engine's state and returns the generated value
+     * Written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
+     */
     result_type operator() () {
         const result_type result = rotl(state[1] * 5, 7) * 9;
 
@@ -69,26 +75,26 @@ public:
         return result;
     }
 
-    // sets the current state of the engine
+    /** set the current state of the engine */
     void seed(result_type seed) {
         for (unsigned long & i : state)
             i = seed++;
     }
 
-    // sets the current state of the engine using SplitMix64 PRNG to generate higher quality seed
+    /** set the current state of the engine using SplitMix64 PRNG to generate higher quality seed */
     void seed_SplitMix(result_type seed) {
         SplitMix64 init_rng(seed);
         for (unsigned long & i : state)
             i = init_rng();
     }
 
-    // gets the smallest possible value in the output range
+    /** get the smallest possible value in the output range */
     static result_type min() { return std::numeric_limits<result_type>::min(); };
 
-    // gets largest possible value in the output range
+    /** get largest possible value in the output range */
     static result_type max() { return std::numeric_limits<result_type>::max(); }
 
-    // streams in generator state
+    /** stream in a rng by initializing generator state */
     friend std::istream& operator>>(std::istream& in, Xoshiro256ss& rng) {
         for (auto& i : rng.state)
             in >> i;
@@ -96,7 +102,7 @@ public:
         return in;
     }
 
-    // streams out generator state
+    /** stream out generator state */
     friend std::ostream& operator<<(std::ostream& out, const Xoshiro256ss& rng) {
         for (auto i : rng.state)
             out << i << " ";
@@ -109,4 +115,4 @@ private:
 
 };
 
-#endif //PRNG_XOSHIRO256SS_H
+#endif //MC_2D_SQUARE_PRNG_XOSHIRO256SS_H

@@ -1,30 +1,63 @@
+/*
+ * Main.cpp
+ *
+ *  Created on: 2020-12-03
+ *      Author: padelhardt
+ */
+
 #include <chrono>
 #include <sys/stat.h>
-#include "MC_Run.hpp"
+#include "MCRun.hpp"
 
+// ===== Main ======================================================================================================= //
+/** \addtogroup Main
+ *  @{
+ */
 
-/** Initializes lookup tables (cosine, powers) */
+/** initialize lookup tables (cosine, powers for reference integral, target and rift probabilities) */
 void tab_init ()
 {
-    double_sided_zeta_norm = 1. / (2*slow_zeta(GAMMA)-1.);
-    zeta_rho = slow_zeta(RHO);
+    double_sided_zeta_norm = 1. / (2*zeta(GAMMA)-1.);
+    reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
+    zeta_norm = zeta(GAMMA); // TODO NEW
+
+    for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
+        tab_value_inv_rift[pos_x] = slow_prob_inv_rift(pos_x);
+        tab_value_ref[pos_x] = slow_pow_ref(pos_x);
+
+        tab_value_zeta[pos_x] = slow_prob_zeta(pos_x); // TODO: NEW
+
+        for (int pos_y = 0; pos_y <= pos_x; ++pos_y)
+            // linearized array as only upper triangle needs to be saved.
+            tab_value[(pos_x+1)*pos_x/2+pos_y] = slow_pow(pos{pos_x, pos_y});
+
+
+        #if !defined KX && !defined KY
+        // TODO always init. If table is not used, leave this as comment
+        for (int pos_y = -tab_base; pos_y < tab_base; ++pos_y)
+            tab_value_cosine[pos_x][pos_y] = slow_cos_k(pos{pos_x, pos_y});
+        #endif
+
+    }
+
+
 
     // FIXME: Optimize for same distance in different directions
-    for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x){
+    /*for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x){
         tab_value_rift[pos_x+tab_base] = slow_prob_inv_rift(pos_x+tab_base);
         tab_value_ref[pos_x+tab_base] = slow_pow_ref(pos_x+tab_base);
+
+        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(pos_x+tab_base); // TODO: NEW
 
         for(int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
             tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow(pos{pos_x, pos_y});
             tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k(pos{pos_x, pos_y});
         }
-    }
+    }*/
 }
 
 
-/** 
-	Passing parameters to variables
-*/
+/** pass command line parameters to variables */
 void start_param_use(int numb_of_arguments, const char *argfield[]) {
     for (int i = 1; i < numb_of_arguments; i++) {
         if (strstr(argfield[i], "-sigma")) {
@@ -106,22 +139,11 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         exit(1);
     }
 
-    #ifndef K
-        #ifndef GS
-            if (!kxSet || !kySet) {
-                std::cerr << "Set values for k!" << std::endl;
-                exit(1);
-            }
-        #endif
-    #endif
-
 }
 
-/**
-	Main function. Initializes filenames, constants, states, sets precision and checks
-	whether there are previous calculations available. After weight constant is determine_weight
-	MC run is started.
-*/
+/** initialize filenames, constants, states, set precision and checks whether there are previous calculations available.
+ *  Calculate weight constant in trial run and start the actual mc run afterwards.
+ */
 int main(int argc, const char *argv[]) {
     /* Init parameters */
     start_param_use(argc, argv);
@@ -225,3 +247,5 @@ int main(int argc, const char *argv[]) {
 
     return 0;
 }
+
+/** @} */

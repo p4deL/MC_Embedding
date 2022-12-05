@@ -13,7 +13,6 @@ add_executable(MC_2D_Square
         Lookup/Embeddable_Functions_K.hpp
         Lookup/Embeddable_Functions_K_0.hpp
         Lookup/Num_Print_Steps.hpp
-        Lookup/Table.hpp
         Lookup/Powers.hpp
         PRNG/SplitMix64.hpp
         PRNG/Xoshiro256pp.hpp
@@ -24,10 +23,8 @@ add_executable(MC_2D_Square
         Utilities/State.hpp
         Utilities/Stats.hpp
         Main.cpp
-        MC_Run.hpp
+        MCRun.hpp
         Parameters.hpp)
 
-add_definitions(-D KX=0
-        -D KY=0
-        -D NSITES=5
+add_definitions(-D NSITES=4
         -D PCUTORDER=6)

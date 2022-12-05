@@ -1,7 +1,19 @@
 #include <cmath>
 #include "Parameters.hpp"
 
-//===== powers ===========================
+// ===== powers ===================================================================================================== //
+/** \addtogroup Powers
+ *  @{
+ */
+
+// lookup tables for powers for the embeddable functions and reference function
+std::vector<double> tab_value(tab_base/2*(tab_base+1) ); // triangular matrix with diag. as one dim array
+std::vector<double> tab_value_ref(tab_base);
+
+
+/** compute powers with integer exponents using bit bit manipulations.
+ * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation.
+ */
 double n_pow_bin(const double base, const uint8_t n)
 {
     if (!n)  // n == 0
@@ -28,6 +40,8 @@ double n_pow_bin(const double base, const uint8_t n)
     return ret;
 }
 
+
+/** compute power with integer exponent by sequentially multiplying the base exp times. */
 double n_pow_int(double base, uint8_t n)
 {
     // TODO: Maybe think of a nicer code! However empirically this works pretty well.
@@ -48,11 +62,13 @@ double n_pow_int(double base, uint8_t n)
     return y*base;
 }
 
-/** Calculates power of the distance (\f$base^{-n} \f$) with integer exponent.
- * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation */
+
+/** calculate power integer exponent with as few multiplications as possible. For exponent > 8 call alternative fucntion
+ * n_pow_int or n_pow_bin.
+ */
 double n_pow(const double base, const uint8_t n)
 {
-    // switch is emperically the fastest
+    // switch is empirically the fastest
     switch(n) {
         case 0: {
             return 1.;
@@ -86,31 +102,41 @@ double n_pow(const double base, const uint8_t n)
     }
 }
 
-/** Calculates power of the distance (\f$|\vec{\Delta}|^{-\alpha} \f$) with std::pow */
-double slow_pow(const pos& diff)
-{
+
+/** calculate power of the distance \f$|\vec{r}|\f$ using \f$|\vec{r}|^{-\alpha} \f$ for terms in Embeddable_Functions.
+ */
+double slow_pow(const pos& diff) {
     return std::pow(std::pow(diff[0], 2) + std::pow(diff[1], 2), -ALPHA/2);
 }
 
-/** Looks up power of the distance \f$|\vec{\Delta}|^{-\alpha} \f$) in table */
-double fast_pow(const pos&diff)
-{
-    if( (diff[0] >= -tab_base && diff[0] <= tab_base) && (diff[1] >= -tab_base && diff[1] <= tab_base) )
-        return tab_value[diff[0] + tab_base][diff[1] + tab_base];
+
+/** calculate power of the distance \f$|\vec{r}|\f$ using \f$|\vec{r}|^{-\alpha} \f$ for terms in Embeddable_Functions
+ * using a lookup table for componentwise absolute distances smaller than tab_base to speed up evaluation. */
+double fast_pow(const pos& diff) {
+    pos abs_diff = abs(diff);
+    if( abs_diff < tab_base )
+        return tab_value[(abs_diff[0]+1)*abs_diff[0]/2+abs_diff[1]];
 
     return slow_pow(diff);
 }
 
+
+/** calculate powers (1 + |r_{\nu+1,i}-r_{\nu,i}|)^{\rho} occurring in the reference sum. */
 double slow_pow_ref( coord_t abs_diff ) {
     return std::pow(1+abs_diff, -RHO);
 }
 
+
+/** calculate powers (1 + |r_{\nu+1,i}-r_{\nu,i}|)^{\rho} occurring in the reference sum. */
 double fast_pow_ref( coord_t abs_diff ) {
-    if ( abs_diff <= 2*tab_base)
+    if ( abs_diff < tab_base)
         return tab_value_ref[abs_diff];
 
     return slow_pow_ref(abs_diff);
 }
 
-/** Looks up power of the distance \f$|\vec{i}_2-\vec{i}_1|^{-\alpha} \f$) in table */
-double fast_pow (const pos pos1, const pos pos2) { return fast_pow(pos2 - pos1); }
+
+/** calculate the difference between two positions and call fast_pow with one argument with difference. */
+double fast_pow (const pos& pos1, const pos& pos2) { return fast_pow(pos2 - pos1); }
+
+/** @}*/

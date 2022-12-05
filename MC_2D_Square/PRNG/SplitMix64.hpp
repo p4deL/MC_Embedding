@@ -1,9 +1,13 @@
-//
-// Created by padelhardt on 2022-04-08.
-//
+/*
+ * SplitMix64.h
+ *
+ *  Created on: 2022-04-08
+ *      Author: padelhardt
+ */
 
-#ifndef MC_1D_PRNG_SPLITMIX64_H
-#define MC_1D_PRNG_SPLITMIX64_H
+
+#ifndef MC_2D_SQUARE_PRNG_SPLITMIX64_H
+#define MC_2D_SQUARE_PRNG_SPLITMIX64_H
 
 #include <cstdint>
 #include <limits>
@@ -16,22 +20,24 @@ worldwide. This software is distributed without any warranty.
 
 See <http://creativecommons.org/publicdomain/zero/1.0/>. */
 
-/* This is a fixed-increment version of Java 8's SplittableRandom generator
-   See http://dx.doi.org/10.1145/2714064.2660195 and
-   http://docs.oracle.com/javase/8/docs/api/java/util/SplittableRandom.html
-
-   It is a very fast generator passing BigCrush, and it can be useful if
-   for some reason you absolutely want 64 bits of state. */
+/** This is a fixed-increment version of Java 8's SplittableRandom generator
+ *  See http://dx.doi.org/10.1145/2714064.2660195 and
+ *  http://docs.oracle.com/javase/8/docs/api/java/util/SplittableRandom.html
+ *
+ *  It is a very fast generator passing BigCrush, and it can be useful if
+ *  for some reason you absolutely want 64 bits of state.
+ */
 class SplitMix64 {
 
 public:
     using result_type = uint64_t;
 
-    // init engine with seed
+    /** init engine with seed */
     explicit SplitMix64(result_type seed = 0) : state(seed) {}
 
-    // advances the engine's state and returns the generated value
-    // Written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
+    /** advance the engine's state and return the generated value
+     *   Written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
+     */
     result_type operator() () {
         result_type z = (state += 0x9e3779b97f4a7c15);
         z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9;
@@ -39,21 +45,24 @@ public:
         return z ^ (z >> 31);
     }
 
-    // sets the current state of the engine
+    /** set the current state of the engine */
     void seed(result_type seed) { state = seed; }
 
-    // gets the smallest possible value in the output range
+    /** get the smallest possible value in the output range */
     static result_type min() { return std::numeric_limits<result_type>::min(); };
 
-    // gets largest possible value in the output range
+    /** get largest possible value in the output range */
     static result_type max() { return std::numeric_limits<result_type>::max(); }
 
+    /** stream in a rng by initializing state */
     friend std::istream& operator>>(std::istream& in, SplitMix64& rng) { in >> rng.state; return in; }
 
+
+    /** stream out generator state */
     friend std::ostream& operator<<(std::ostream& out, const SplitMix64& rng) { out << rng.state; return out; }
 
 private:
     result_type state;
 };
 
-#endif //MC_1D_PRNG_SPLITMIX64_H
+#endif //MC_2D_SQUARE_PRNG_SPLITMIX64_H

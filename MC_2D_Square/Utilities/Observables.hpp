@@ -1,3 +1,10 @@
+/*
+ * Observables.hpp
+ *
+ *  Created on: 2022-11-15
+ *      Author: padelhardt
+ */
+
 #include "Stats.hpp"
 
 // ===== observables ================================================================================================ //
@@ -5,13 +12,14 @@
  *  @{
  */
 
-/** Observables struct for Monte Carlo integrands \f$ target = f(a) \f$ and \f$ reference = f_0(a) \f$. Contains
- *  evaluate function, that evaluates target integrand using Embeddable_Functions and calculates reference integrand,
- *  and weight function. */
+/** Observables struct containing Monte Carlo integrands \f$ \rm{target} = f(a) \f$ and \f$ \rm{reference} = f_0(a) \f$.
+ *  The evaluate member function calculates the reference integrand and evaluates the target integrand using
+ *  Embeddable_Functions. */
 struct Observables
 {
     double reference{1.};
     double target{0.};
+    State sorted_pos; //TODO
 
     /** Default constructor */
     Observables() = default;
@@ -36,7 +44,8 @@ struct Observables
         }
     }
 
-    /** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
+    /** Compute current weight \f$ \pi(a) = \sqrt{f_0^2(a) + C f^2(a)} \f$ with global weight parameter
+     * \f$C = \left\langle\frac{f_0(a)}{f(a)} \right\rangle_{\pi|_{C=1}} \f$ predetermined in a trial run. */
     double weight() const { return std::hypot(reference, weight_param*target); }
 
 };

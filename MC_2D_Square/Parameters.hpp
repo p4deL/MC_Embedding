@@ -1,17 +1,23 @@
-//#include "Lookup/Embeddable_Functions.hpp" // include the functions to be evaluated
+/*
+ * Parameters.hpp
+ *
+ *  Created on: 2020-12-03
+ *      Author: padelhardt
+ */
+
+#include <vector>
+
+
 // ==== Parameters ================================================================================================== //
 /** \addtogroup Parameters
  *  @{
  */
 
-
 const int32_t ORDER = PCUTORDER;
-
-
 
 // Parameters
 double SIGMA = 2.0;
-double ALPHA = DIM + SIGMA;  // long-range exponent
+double ALPHA = 2 + SIGMA;  // long-range exponent
 double RHO = ALPHA /2; // reference sum exponent
 double GAMMA = RHO;  // rift move exponent
 
@@ -35,34 +41,14 @@ bool sigmaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
 
-/** @} */
+// base size of lookup tables
+const int tab_base = 20000;
 
 //unsigned int overflow_counter = 0;
 //int accept = 0;
 //int rift = 0;
 
 
-// TODO: Comment all macros
-#ifndef KX
-    double kx;
-    bool kxSet = false, kySet = false;
-    #ifdef KY
-        #error Setting only KY is not supported atm
-    #else
-        double ky;
-        bool kSet = false;
-    #endif
-#endif
 
-#ifndef KY
-    #ifdef KX
-        #error Setting only KX is not supported atm
-    #endif
-#endif
 
-#ifdef KX
-    #ifdef KY
-        bool kxSet = true, kySet = true;
-    #endif
-#endif
-
+/** @} */
