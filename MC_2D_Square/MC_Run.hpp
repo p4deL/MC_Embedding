@@ -99,7 +99,6 @@ void one_rift_move(rng_t &rng) {
 
 
 // TODO: Implement one dim rift move
-
 /**	choose a random position of the current state, select a component (direction) and draw new "rift" in the component
  *  direction from a double-sided zeta distribution and shift all positions with greater positional values by the
  *  proposed rift in this component. Accept the move with probability

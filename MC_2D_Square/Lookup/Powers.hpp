@@ -10,6 +10,7 @@
 
 #include <cmath>
 #include "Parameters.hpp"
+#include "Utilities/Position.hpp"
 
 // ===== powers ===================================================================================================== //
 /** \addtogroup Powers
@@ -116,7 +117,7 @@ double n_pow(const double base, const uint8_t n)
 /** calculate power of the distance \f$|\vec{r}|\f$ using \f$|\vec{r}|^{-\alpha} \f$ for terms in Embeddable_Functions.
  */
 double slow_pow(const pos& diff) {
-    return std::pow(std::pow(diff[0], 2) + std::pow(diff[1], 2), -ALPHA/2);
+    return std::pow(diff[0]*diff[0] + diff[1]*diff[1], -ALPHA/2);
 }
 
 
@@ -124,8 +125,13 @@ double slow_pow(const pos& diff) {
  * using a lookup table for componentwise absolute distances smaller than tab_base to speed up evaluation. */
 double fast_pow(const pos& diff) {
     pos abs_diff = abs(diff);
-    if( abs_diff < tab_base )
-        return tab_value[(abs_diff[0]+1)*abs_diff[0]/2+abs_diff[1]];
+    if (abs_diff < tab_base) {
+        if (abs_diff[1] <= abs_diff[0]) {
+            return tab_value[(abs_diff[0] + 1) * abs_diff[0] / 2 + abs_diff[1]];
+        } else {
+            return tab_value[(abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]];
+        }
+    }
 
     return slow_pow(diff);
 }

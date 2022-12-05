@@ -8,29 +8,34 @@
 #ifndef MC_2D_SQUARE_COSINES_H
 #define MC_2D_SQUARE_COSINES_H
 
+#include <cmath>
+#include <vector>
+#include "Parameters.hpp"
+#include "Utilities/Position.hpp"
+
 #if !defined KX && !defined KY
 std::vector<std::vector<double>> tab_value_cosine(2*tab_base+1, std::vector<double>(2*tab_base+1));
 #endif
 
 #ifndef KX
-double kx;
-bool kxSet = false, kySet = false;
-#ifdef KY
-#error Setting only KY is not supported atm
-#else
-double ky;
-bool kSet = false;
-#endif
+    double kx;
+    bool kxSet = false, kySet = false;
+    #ifdef KY
+        #error Setting only KY is not supported atm
+    #else
+        double ky;
+        bool kSet = false;
+    #endif
 #endif
 
 #ifndef KY
-#ifdef KX
-#error Setting only KX is not supported atm
-#endif
+    #ifdef KX
+        #error Setting only KX is not supported atm
+    #endif
 #endif
 
 #ifdef KX
-#ifdef KY
+    #ifdef KY
         bool kxSet = true, kySet = true;
     #endif
 #endif
@@ -107,12 +112,21 @@ bool is_even( const coord_t& num ) { return num%2 == 0; }
 #else
 #warning Compiling code for arbitrary k=(KX,KY). Using Lookup table for cosines
 
+// FIXME: for very large distances the narrowing conversion can have significant consequences? cos(narrowed arg) -> wrong sign
 inline double slow_cos_k ( const pos& p ) { return std::cos ( kx*p[0] + ky*p[1] ); }
 
 inline double cos_k ( const pos& p ) {
-    if ( (p[0] >= 0 && p[0] <= 2*tab_base) && (p[1] >= -tab_base && p[1] <= tab_base) )
-        return tab_value_cosine[p[0]][p[1]+tab_base];
-    return slow_cos_k (p);
+    if ( (p[0] >= -tab_base && p[0] <= tab_base) && (p[1] >= -tab_base && p[1] <= tab_base) ) {
+        if (p[0] < 0 && p[1] < 0)
+            return tab_value_cosine[-p[0]][-p[1]];
+        else if (p[0] < 0 && p[1] >= 0)
+            return tab_value_cosine[-p[0]][p[1]];
+
+        return tab_value_cosine[p[0]][p[1]];
+
+    }
+
+    return slow_cos_k(p);
 }
 #endif
 

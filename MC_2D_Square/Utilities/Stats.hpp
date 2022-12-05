@@ -8,12 +8,10 @@
 #ifndef MC_2D_SQUARE_STATS_H
 #define MC_2D_SQUARE_STATS_H
 
-// FIXME ORDER!
-#include "State.hpp"
 #include "Lookup/Embeddable_Functions.hpp"
 #include "Lookup/Probabilities.hpp"
-#include "Random.hpp"
-
+#include "Utilities/Random.hpp"
+#include "Utilities/State.hpp"
 
 // ===== MC Stats =================================================================================================== //
 /** \addtogroup Stats

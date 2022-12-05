@@ -10,7 +10,6 @@
 
 #include <vector>
 
-
 // ==== Parameters ================================================================================================== //
 /** \addtogroup Parameters
  *  @{
@@ -50,7 +49,6 @@ const int tab_base = 20000;
 //unsigned int overflow_counter = 0;
 //int accept = 0;
 //int rift = 0;
-
 
 /** @} */
 

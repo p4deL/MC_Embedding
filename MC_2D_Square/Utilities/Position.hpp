@@ -8,10 +8,8 @@
 #ifndef MC_2D_SQUARE_POSITION_H
 #define MC_2D_SQUARE_POSITION_H
 
-
 #include <array>
 #include <fstream>
-#include "Int128.hpp"
 
 // ==== Position ==================================================================================================== //
 /** \addtogroup Position
