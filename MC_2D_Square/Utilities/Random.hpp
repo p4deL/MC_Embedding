@@ -5,6 +5,10 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_RANDOM_H
+#define MC_2D_SQUARE_RANDOM_H
+
+
 #include <random>
 //#include "PRNG/SplitMix64.hpp"
 //#include "PRNG/Xoshiro256pp.hpp"
@@ -116,6 +120,7 @@ coord_t random_zeta(rng_t &rng)
 
 /** @}*/
 
+#endif //MC_2D_SQUARE_RANDOM_H
 
 
 

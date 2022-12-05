@@ -7,7 +7,7 @@
 
 #include <chrono>
 #include <sys/stat.h>
-#include "MCRun.hpp"
+#include "MC_Run.hpp"
 
 // ===== Main ======================================================================================================= //
 /** \addtogroup Main

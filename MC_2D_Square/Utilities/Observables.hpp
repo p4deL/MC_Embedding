@@ -5,6 +5,9 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_OBSERVABLES_H
+#define MC_2D_SQUARE_OBSERVABLES_H
+
 #include "Stats.hpp"
 
 // ===== observables ================================================================================================ //
@@ -53,3 +56,5 @@ struct Observables
 Observables curr_obs;
 
 /** @}*/
+
+#endif //MC_2D_SQUARE_OBSERVABLES_H

@@ -17,13 +17,13 @@ add_executable(MC_2D_Square
         PRNG/SplitMix64.hpp
         PRNG/Xoshiro256pp.hpp
         PRNG/Xoshiro256ss.hpp
-        Utilities/DataIO.hpp
+        Utilities/Data_IO.hpp
         Utilities/Observables.hpp
         Utilities/Random.hpp
         Utilities/State.hpp
         Utilities/Stats.hpp
         Main.cpp
-        MCRun.hpp
+        MC_Run.hpp
         Parameters.hpp)
 
 add_definitions(-D NSITES=4

@@ -5,6 +5,9 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_DATA_IO_H
+#define MC_2D_SQUARE_DATA_IO_H
+
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -261,3 +264,6 @@ void write_new_print_steps_to_file(double init_time) {
 }
 
 /** @} */
+
+
+#endif //MC_2D_SQUARE_DATA_IO_H

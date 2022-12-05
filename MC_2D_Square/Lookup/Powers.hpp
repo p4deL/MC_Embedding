@@ -1,3 +1,13 @@
+/*
+ * Powers.hpp
+ *
+ *  Created on: 2022-11-15
+ *      Author: padelhardt
+ */
+
+#ifndef MC_2D_SQUARE_POWERS_H
+#define MC_2D_SQUARE_POWERS_H
+
 #include <cmath>
 #include "Parameters.hpp"
 
@@ -140,3 +150,5 @@ double fast_pow_ref( coord_t abs_diff ) {
 double fast_pow (const pos& pos1, const pos& pos2) { return fast_pow(pos2 - pos1); }
 
 /** @}*/
+
+#endif //MC_2D_SQUARE_POWERS_H

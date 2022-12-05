@@ -1,3 +1,5 @@
+#ifndef MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
+#define MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
 
 #include "Powers.hpp"
 #include "Cosines.h"
@@ -24,3 +26,5 @@
 		#include "Embeddable_Functions_K.hpp"
 	#endif
 #endif
+
+#endif //MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H

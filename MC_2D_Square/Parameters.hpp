@@ -5,6 +5,9 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_PARAMETERS_H
+#define MC_2D_SQUARE_PARAMETERS_H
+
 #include <vector>
 
 
@@ -49,6 +52,6 @@ const int tab_base = 20000;
 //int rift = 0;
 
 
-
-
 /** @} */
+
+#endif //MC_2D_SQUARE_PARAMETERS_H

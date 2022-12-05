@@ -5,12 +5,15 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_STATS_H
+#define MC_2D_SQUARE_STATS_H
 
-
+// FIXME ORDER!
+#include "State.hpp"
 #include "Lookup/Embeddable_Functions.hpp"
 #include "Lookup/Probabilities.hpp"
 #include "Random.hpp"
-#include "State.hpp"
+
 
 // ===== MC Stats =================================================================================================== //
 /** \addtogroup Stats
@@ -67,3 +70,5 @@ double calc_estimate_target_integral(const Stats &est_ref, const Stats &est_targ
 Stats total_est_ref, total_est_target;
 
 /** @}*/
+
+#endif //MC_2D_SQUARE_STATS_H

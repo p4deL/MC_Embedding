@@ -5,6 +5,9 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_STATE_H
+#define MC_2D_SQUARE_STATE_H
+
 #include <array>
 #include "Position.hpp"
 
@@ -57,5 +60,6 @@ std::ostream& operator<< (std::ostream& os, const State& rhs)
 
 State curr_state;
 
-
 /** @}*/
+
+#endif //MC_2D_SQUARE_STATE_H

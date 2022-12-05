@@ -5,6 +5,9 @@
  *      Author: padelhardt
  */
 
+#ifndef MC_2D_SQUARE_PROBABILITIES_H
+#define MC_2D_SQUARE_PROBABILITIES_H
+
 #include <boost/math/special_functions/zeta.hpp>
 //#include "Utilities/Random.hpp"
 
@@ -76,3 +79,6 @@ double fast_prob_zeta(double alpha, coord_t x)
 }*/
 
 /** @}*/
+
+
+#endif //MC_2D_SQUARE_PROBABILITIES_H

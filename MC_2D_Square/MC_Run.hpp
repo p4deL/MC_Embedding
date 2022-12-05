@@ -5,7 +5,10 @@
  *      Author: padelhardt
  */
 
-#include "Utilities/DataIO.hpp"
+#ifndef MC_2D_SQUARE_MC_RUN_H
+#define MC_2D_SQUARE_MC_RUN_H
+
+#include "Utilities/Data_IO.hpp"
 
 // ===== MC Run ===================================================================================================== //
 /** \addtogroup MCRun
@@ -245,6 +248,8 @@ void determine_weight_constant(const uint64_t num_steps) {
 }
 
 /** @} */
+
+#endif //MC_2D_SQUARE_MC_RUN_H
 
 
 
