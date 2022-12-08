@@ -82,9 +82,9 @@ void one_rift_move(rng_t &rng) {
             (curr_obs.weight() * fast_prob_inv_rift(curr_rift[0])*fast_prob_inv_rift(curr_rift[1]));
 
     // TODO: Maybe: if proposed and current_rift > tab_base calculate differently (as Sebastian)
-    //double p_accept = proposed_obs.weight () / curr_obs.weight ()
-    //                  * std::pow ( ( (1. + std::abs( proposed_rift[0])) * ( 1. + std::abs( proposed_rift[1])) )
-    //                             / ( (1. + std::abs( curr_rift[0])) * (1. + std::abs( curr_rift[1])) ) , GAMMA);
+    /*double p_accept = proposed_obs.weight () / curr_obs.weight ()
+                      * std::pow ( ( (1. + std::abs( proposed_rift[0])) * ( 1. + std::abs( proposed_rift[1])) )
+                                 / ( (1. + std::abs( curr_rift[0])) * (1. + std::abs( curr_rift[1])) ) , GAMMA);*/
 
 
     if (not metropolis_rejects(p_accept, rng)) {

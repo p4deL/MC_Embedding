@@ -22,7 +22,7 @@ struct Observables
 {
     double reference{1.};
     double target{0.};
-    State sorted_pos; //TODO
+    State sorted_pos{}; //TODO
 
     /** Default constructor */
     Observables() = default;

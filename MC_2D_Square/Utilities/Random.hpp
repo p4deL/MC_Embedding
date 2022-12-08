@@ -82,11 +82,11 @@ coord_t random_double_sided_zeta(rng_t &rng) {
         return 0;
     // 1...infty:
     // simple rejection-sampling scheme
-    for (;;) {
+    while (true) {
         double x = std::pow(random_uniform(rng), -1. / (GAMMA - 1.));
 
-        if (x >= COORD_T_MAX_HALF)
-            throw OverflowError();
+        // accounting for poss. overflow of int64_t
+        if (x >= COORD_T_MAX_HALF) { throw OverflowError(); }
 
         coord_t ret = x + 1;
         if (x * std::pow(random_uniform(rng), -1. / GAMMA) > ret)
@@ -98,17 +98,17 @@ coord_t random_double_sided_zeta(rng_t &rng) {
 //TODO: needed?
 coord_t random_zeta(rng_t &rng)
 {
-    // see if we want to return 0
+    // see if we want to return 1
     if(random_uniform(rng) < 1. / zeta_norm )
         return 1;
     // 2...infty:
     // simple rejection-sampling scheme
     for (;;)
     {
-        double x = pow (1. - random_uniform(rng), -1. / (GAMMA-1.));
+        double x = std::pow(1. - random_uniform(rng), -1. / (GAMMA-1.));
 
-        if (x >= COORD_T_MAX_HALF)
-            throw OverflowError();
+        // accounting for poss. overflow of int64_t
+        if (x >= COORD_T_MAX_HALF) { throw OverflowError(); }
 
         coord_t ret = x + 1;
         if (x * pow (1. - random_uniform (rng), -1. / GAMMA) > ret)

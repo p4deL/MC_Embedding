@@ -18,7 +18,7 @@
  */
 
 // lookup tables for powers for the embeddable functions and reference function
-std::vector<double> tab_value(tab_base/2*(tab_base+1) ); // triangular matrix with diag. as one dim array
+std::vector<double> tab_value(tab_base*(tab_base+1)/2 ); // triangular matrix with diag. as one dim array
 std::vector<double> tab_value_ref(tab_base);
 
 
@@ -117,7 +117,11 @@ double n_pow(const double base, const uint8_t n)
 /** calculate power of the distance \f$|\vec{r}|\f$ using \f$|\vec{r}|^{-\alpha} \f$ for terms in Embeddable_Functions.
  */
 double slow_pow(const pos& diff) {
-    return std::pow(diff[0]*diff[0] + diff[1]*diff[1], -ALPHA/2);
+    auto d1 = static_cast<double>(diff[0]);
+    auto d2 = static_cast<double>(diff[1]);
+
+    return std::pow(d1*d1 + d2*d2, -ALPHA/2);
+
 }
 
 
@@ -128,8 +132,10 @@ double fast_pow(const pos& diff) {
     if (abs_diff < tab_base) {
         if (abs_diff[1] <= abs_diff[0]) {
             return tab_value[(abs_diff[0] + 1) * abs_diff[0] / 2 + abs_diff[1]];
+            //return tab_value.at((abs_diff[0] + 1) * abs_diff[0] / 2 + abs_diff[1]);
         } else {
             return tab_value[(abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]];
+            //return tab_value.at((abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]);
         }
     }
 
@@ -147,6 +153,7 @@ double slow_pow_ref( coord_t abs_diff ) {
 double fast_pow_ref( coord_t abs_diff ) {
     if ( abs_diff < tab_base)
         return tab_value_ref[abs_diff];
+        //return tab_value_ref.at(abs_diff);
 
     return slow_pow_ref(abs_diff);
 }

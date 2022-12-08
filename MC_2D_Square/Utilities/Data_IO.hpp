@@ -13,7 +13,6 @@
 #include <sstream>
 #include "Utilities/Observables.hpp"
 
-
 // ==== DataIO ====================================================================================================== //
 /** \addtogroup DataIO
  *  @{
@@ -264,6 +263,5 @@ void write_new_print_steps_to_file(double init_time) {
 }
 
 /** @} */
-
 
 #endif //MC_2D_SQUARE_DATA_IO_H

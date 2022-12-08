@@ -22,38 +22,24 @@ void tab_init ()
     zeta_norm = zeta(GAMMA); // TODO NEW
 
     for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
-        tab_value_inv_rift[pos_x] = slow_prob_inv_rift(pos_x);
-        tab_value_ref[pos_x] = slow_pow_ref(pos_x);
+        // use .at() instead of [] to check ranges when initializing
+        tab_value_inv_rift.at(pos_x) = slow_prob_inv_rift(pos_x);
+        tab_value_ref.at(pos_x) = slow_pow_ref(pos_x);
 
-        tab_value_zeta[pos_x] = slow_prob_zeta(pos_x); // TODO: NEW
+        tab_value_zeta.at(pos_x) = slow_prob_zeta(pos_x); // TODO: NEW
 
-        for (int pos_y = 0; pos_y <= pos_x; ++pos_y)
+        for (int pos_y = 0; pos_y <= pos_x; ++pos_y) {
             // linearized array as only upper triangle needs to be saved.
-            tab_value[(pos_x+1)*pos_x/2+pos_y] = slow_pow(pos{pos_x, pos_y});
-
+            tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = slow_pow(pos{pos_x, pos_y});
+        }
 
         #if !defined KX && !defined KY
-        // TODO always init. If table is not used, leave this as comment
-        for (int pos_y = -tab_base; pos_y < tab_base; ++pos_y)
-            tab_value_cosine[pos_x][pos_y] = slow_cos_k(pos{pos_x, pos_y});
+        for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
+            tab_value_cosine.at(pos_x).at(tab_base+pos_y) = slow_cos_k(pos{pos_x, pos_y});
+        }
         #endif
 
     }
-
-
-
-    // FIXME: Optimize for same distance in different directions
-    /*for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x){
-        tab_value_rift[pos_x+tab_base] = slow_prob_inv_rift(pos_x+tab_base);
-        tab_value_ref[pos_x+tab_base] = slow_pow_ref(pos_x+tab_base);
-
-        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(pos_x+tab_base); // TODO: NEW
-
-        for(int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
-            tab_value[pos_x+tab_base][pos_y+tab_base] = slow_pow(pos{pos_x, pos_y});
-            tab_value_cosine[pos_x+tab_base][pos_y+tab_base] = slow_cos_k(pos{pos_x, pos_y});
-        }
-    }*/
 }
 
 
@@ -66,7 +52,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
             sigmaSet = true;
         }
 
-        if (strstr(argfield[i], "-gamma")) {
+        if (strstr(argfield[i], "-rho")) {
             RHO = atof(argfield[i + 1]);
             rhoSet = true;
         }
@@ -163,8 +149,10 @@ int main(int argc, const char *argv[]) {
             RHO = 3.5;
         else if ( ALPHA >= 7  )
             RHO = 3;
-        else
+        else if ( ALPHA >= 2.5 )
             RHO = ALPHA / 2;
+        else // TODO: Check if this is really better for order > 1
+            RHO = 1.20;
 
         // Minimum value for AF interactions where sigma < 2 is allowed!
         if ( ALPHA <= 2 )
@@ -172,23 +160,20 @@ int main(int argc, const char *argv[]) {
 
         std::cerr << "# No value for RHO set, using RHO=" << RHO << std::endl;
     }
-    if ( !gammaSet )
-    {
+    if ( !gammaSet ) {
         GAMMA = RHO;
         std::cerr << "# No value for GAMMA set, using GAMMA=" << GAMMA << std::endl;
     }
 
     #ifndef KX
-        if ( !kxSet )
-        {
+        if ( !kxSet ) {
             std::cerr << "Set value for kx!" << std::endl;
             exit(1);
         }
     #endif
 
     #ifndef KY
-        if ( !kySet )
-        {
+        if ( !kySet ) {
             std::cerr << "Set value for ky!" << std::endl;
             exit(1);
         }
