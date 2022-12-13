@@ -212,7 +212,7 @@ void mc_run() {
  *	\f]
  *  during a trial run.
  */
-void determine_weight_constant(const uint64_t num_steps) {
+void determine_weight_constant(const uint64_t num_wsteps) {
     // seed random number engine
     rng_t rng_weight;
     //rng_weight.seed_SplitMix(weight_run_seed);
@@ -223,7 +223,7 @@ void determine_weight_constant(const uint64_t num_steps) {
     Stats est_ref, est_target;
 
     // do num_steps many moves
-    for (uint64_t wstep = 0; wstep != num_steps; ++wstep) {
+    for (uint64_t wstep = 0; wstep != num_wsteps; ++wstep) {
         // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
 
@@ -241,7 +241,7 @@ void determine_weight_constant(const uint64_t num_steps) {
 
     // determine weight_param C = |S[f]/S[f_0]|
     // FIXME: This way to compare better with Sebastian's results. Maybe just leave it like this. also adapt cout
-    weight_param = est_ref.sum / est_target.sum;
+    weight_param = std::abs(est_ref.sum / est_target.sum);
     //weight_param = est_target.sum / est_ref.sum;
     std::cout << "# ref/target (weight parameter) = " << weight_param << std::endl;
 }

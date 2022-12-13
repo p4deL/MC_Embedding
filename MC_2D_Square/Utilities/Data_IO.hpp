@@ -11,7 +11,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include "Utilities/Observables.hpp"
+#include "Observables.hpp"
 
 // ==== DataIO ====================================================================================================== //
 /** \addtogroup DataIO
@@ -27,7 +27,6 @@ std::ofstream output_file;
 /** construct output filename for end-result file. */
 std::string get_output_filename(unsigned int sd) {
     std::stringstream ss;
-    bool rift_moves = rift_probability != 0.;
 
 #ifdef GS
     ss << "mc_embedding_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
@@ -62,7 +61,6 @@ std::string get_output_filename(unsigned int sd) {
 /** construct output filename for step file */
 std::string get_steps_output_filename(unsigned int sd) {
     std::stringstream ss;
-    bool rift_moves = rift_probability != 0.;
 
 #ifdef GS
     ss << "mc_embedding_steps_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO

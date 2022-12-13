@@ -9,8 +9,8 @@
 #define MC_2D_SQUARE_POWERS_H
 
 #include <cmath>
-#include "Parameters.hpp"
-#include "Utilities/Position.hpp"
+#include "../Parameters.hpp"
+#include "../Utilities/Position.hpp"
 
 // ===== powers ===================================================================================================== //
 /** \addtogroup Powers

@@ -9,7 +9,7 @@
 #define MC_2D_SQUARE_PROBABILITIES_H
 
 #include <boost/math/special_functions/zeta.hpp>
-#include "Parameters.hpp"
+#include "../Parameters.hpp"
 
 // ==== Probabilities =============================================================================================== //
 /** \addtogroup Probabilities

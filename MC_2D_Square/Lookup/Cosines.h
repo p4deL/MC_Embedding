@@ -10,8 +10,8 @@
 
 #include <cmath>
 #include <vector>
-#include "Parameters.hpp"
-#include "Utilities/Position.hpp"
+#include "../Parameters.hpp"
+#include "../Utilities/Position.hpp"
 
 
 #if !defined KX && !defined KY

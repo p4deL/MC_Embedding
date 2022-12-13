@@ -9,9 +9,12 @@
 #define MC_2D_SQUARE_RANDOM_H
 
 #include <random>
-//#include "PRNG/SplitMix64.hpp"
-//#include "PRNG/Xoshiro256pp.hpp"
-//#include "PRNG/Xoshiro256ss.hpp"
+#include "Position.hpp"
+#include "../Parameters.hpp"
+
+//#include "../PRNG/SplitMix64.hpp"
+//#include "../PRNG/Xoshiro256pp.hpp"
+//#include "../PRNG/Xoshiro256ss.hpp"
 
 // ==== Random ====================================================================================================== //
 /** \addtogroup Random
