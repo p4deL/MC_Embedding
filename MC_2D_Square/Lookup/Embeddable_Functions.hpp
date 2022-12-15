@@ -1,9 +1,9 @@
 #ifndef MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
 #define MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
 
-#include "Lookup/Cosines.h"
-#include "Lookup/Powers.hpp"
-#include "Utilities/State.hpp"
+#include "Cosines.h"
+#include "Powers.hpp"
+#include "../Utilities/State.hpp"
 
 #ifdef GS
 	#ifdef KX

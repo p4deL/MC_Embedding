@@ -8,7 +8,6 @@
 #ifndef MC_2D_SQUARE_PROBABILITIES_H
 #define MC_2D_SQUARE_PROBABILITIES_H
 
-#include <boost/math/special_functions/zeta.hpp>
 #include "../Parameters.hpp"
 
 // ==== Probabilities =============================================================================================== //
@@ -26,7 +25,7 @@ std::vector<double> tab_value_zeta(tab_base);
 
 
 /** calculate \f$ \zeta(\rm{exp})\f$. */
-double zeta(double exponent) { return boost::math::zeta<double>(exponent); }
+double zeta(double exponent) { return std::riemann_zeta(exponent); }
 
 
 /** calculate \f$ (1 + |r_i|)^{\gamma} \f$ a-priori probability distribution for rift moves. */
