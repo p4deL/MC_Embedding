@@ -8,6 +8,7 @@
 #ifndef MC_2D_SQUARE_MC_RUN_H
 #define MC_2D_SQUARE_MC_RUN_H
 
+#include <algorithm>
 #include "Utilities/Data_IO.hpp"
 
 // ===== MC Run ===================================================================================================== //

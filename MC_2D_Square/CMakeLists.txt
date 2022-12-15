@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.17)
 project(MC_2D_Square)
 set(CMAKE_CXX_COMPILER "g++")
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 #SET(CMAKE_C_FLAGS_DEBUG "-ffast-math ${CMAKE_C_FLAGS_DEBUG}")
 
 include_directories(.)
@@ -26,4 +26,4 @@ add_executable(MC_2D_Square
         MC_Run.hpp
         Parameters.hpp)
 
-add_definitions(-D KX=3 -D KY=3 -D NSITES=4 -D PCUTORDER=6)
+add_definitions(-D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=10)

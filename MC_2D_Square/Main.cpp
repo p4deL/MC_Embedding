@@ -6,6 +6,8 @@
  */
 
 #include <chrono>
+#include <cstring>
+#include <iomanip>
 #include <sys/stat.h>
 #include "MC_Run.hpp"
 
@@ -111,7 +113,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
 
             // Check if folder is accessible
             struct stat buffer;
-            if (!(stat(output_file_path.c_str(), &buffer) == 0)) {
+            if (stat(output_file_path.c_str(), &buffer) != 0) {
                 std::cerr << "ERROR: Target folder does not exist. Exiting..." << std::endl;
                 throw std::ios_base::failure("Target folder not accessible.");
             }
