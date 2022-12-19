@@ -35,10 +35,12 @@ void tab_init ()
             tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = slow_pow(pos{pos_x, pos_y});
         }
 
-        #if !defined KX && !defined KY
-        for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
-            tab_value_cosine.at(pos_x).at(tab_base+pos_y) = slow_cos_k(pos{pos_x, pos_y});
-        }
+        #ifndef GS
+            #if !defined KX && !defined KY
+            for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
+                tab_value_cosine.at(pos_x).at(tab_base+pos_y) = slow_cos_k(pos{pos_x, pos_y});
+            }
+            #endif
         #endif
 
     }
@@ -136,10 +138,14 @@ int main(int argc, const char *argv[]) {
     /* Init parameters */
     start_param_use(argc, argv);
 
+
+    /*#ifndef GS
     if ( !kxSet || !kySet ) {
         std::cerr << "ERROR: Set a value for kx and ky!\n";
         exit(1);
     }
+    #endif*/
+
     if ( !sigmaSet ) {
         std::cerr << "Set value for sigma!" << std::endl;
         exit(1);
@@ -167,18 +173,20 @@ int main(int argc, const char *argv[]) {
         std::cerr << "# No value for GAMMA set, using GAMMA=" << GAMMA << std::endl;
     }
 
-    #ifndef KX
-        if ( !kxSet ) {
-            std::cerr << "Set value for kx!" << std::endl;
-            exit(1);
-        }
-    #endif
+    #ifndef GS
+        #ifndef KX
+            if ( !kxSet ) {
+                std::cerr << "Set value for kx!" << std::endl;
+                exit(1);
+            }
+        #endif
 
-    #ifndef KY
-        if ( !kySet ) {
-            std::cerr << "Set value for ky!" << std::endl;
-            exit(1);
-        }
+        #ifndef KY
+            if ( !kySet ) {
+                std::cerr << "Set value for ky!" << std::endl;
+                exit(1);
+            }
+        #endif
     #endif
 
     init_output_filename(data_run_seed);

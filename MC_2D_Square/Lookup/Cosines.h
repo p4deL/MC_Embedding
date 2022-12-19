@@ -13,9 +13,10 @@
 #include "../Parameters.hpp"
 #include "../Utilities/Position.hpp"
 
-
-#if !defined KX && !defined KY
-    std::vector<std::vector<double>> tab_value_cosine(tab_base, std::vector<double>(2*tab_base+1));
+#ifndef GS
+    #if !defined KX && !defined KY
+        std::vector<std::vector<double>> tab_value_cosine(tab_base, std::vector<double>(2*tab_base+1));
+    #endif
 #endif
 
 #ifndef KX
@@ -55,6 +56,7 @@ bool is_even( const coord_t& num ) { return num%2 == 0; }
 	3 means PI
 */
 
+#ifndef GS
 #if defined KX && defined KY
 #if KX == 0 && KY == 0
     double kx = 0, ky = 0;
@@ -132,6 +134,7 @@ inline double cos_k ( const pos& p ) {
 
     return slow_cos_k(p);
 }
+#endif
 #endif
 
 #endif //MC_2D_SQUARE_COSINES_H
