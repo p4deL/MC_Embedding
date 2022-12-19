@@ -32,7 +32,7 @@ const uint64_t re_center_stepsize = 10000;
 
 double rift_probability = 0.3;
 unsigned int data_run_seed;
-unsigned int weight_run_seed = 42;
+unsigned int weight_run_seed = data_run_seed + 1000;
 
 bool infinite_run = true;
 bool seed_externally_set = false;
