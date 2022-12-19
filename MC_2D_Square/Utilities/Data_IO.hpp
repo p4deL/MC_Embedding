@@ -30,7 +30,7 @@ std::string get_output_filename(unsigned int sd) {
 
 #ifdef GS
     ss << "mc_embedding_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  << "_seed" << sd << ".dat";
+       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
 #else
 
 #ifdef KX
@@ -64,7 +64,7 @@ std::string get_steps_output_filename(unsigned int sd) {
 
 #ifdef GS
     ss << "mc_embedding_steps_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  << "_seed" << sd << ".dat";
+       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
 #else
 
 #ifdef KX
