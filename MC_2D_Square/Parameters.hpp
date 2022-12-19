@@ -27,7 +27,7 @@ uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;
 #include "Lookup/Num_Print_Steps.hpp"
-const uint64_t num_weight_adjusting_steps =10*print_stepsize;
+const uint64_t num_weight_adjusting_steps =60*print_stepsize;
 const uint64_t re_center_stepsize = 10000;
 
 double rift_probability = 0.3;
@@ -44,8 +44,8 @@ bool rhoSet = false;
 bool gammaSet = false;
 
 // base size of lookup tables
-const int tab_base = 20001;
-
+const int tab_base = 2001;
+// const int tab_base = 3001;
 
 //unsigned int overflow_counter = 0;
 //int accept = 0;
