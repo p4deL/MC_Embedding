@@ -6,7 +6,8 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -O3 -DNDEBUG
 
 test:
 	source $$MODULESHOME/init/bash; module load gcc;
-	g++ -std=c++17 -Wall -Wextra -O2 -pg -DNDEBUG -D KX=0 -D KY=0 -D NSITES=6 -D PCUTORDER=8 -o MC_1d_k0_test Main.cpp
+	g++ -std=c++17 -Wall -Wextra -O2 -pg -DNDEBUG -D GS -D NSITES=2 -D PCUTORDER=2 -o MC_2d_0qp_O2_N2 Main.cpp
+	./MC_2d_0qp_O2_N2 -dseed 1 -prift 0.3 -sigma 1 -target results/ &
 
 run1:
 	source $$MODULESHOME/init/bash; module load gcc;
@@ -85,10 +86,10 @@ MC1D.E0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D GS -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_0qp__O$(ORDER)_N$(NSITES)
  
 MC1D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D K=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kPi__O$(ORDER)_N$(NSITES)
+	$(CXX) $(CXXFLAGS) -D KX=3 -D KY=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kPi__O$(ORDER)_N$(NSITES)
 
 MC1D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
-	$(CXX) $(CXXFLAGS) -D K=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_k0__O$(ORDER)_N$(NSITES)
+	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_k0__O$(ORDER)_N$(NSITES)
  
 MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kgen__O$(ORDER)_N$(NSITES)

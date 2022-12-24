@@ -43,7 +43,7 @@ struct Observables
         reference = 1.;
         for (auto site_it = state.begin(); site_it != std::prev(state.end()); ++site_it) {
             pos dist = *std::next(site_it) - *site_it;
-            reference *= fast_pow_ref(abs(dist[0]))*fast_pow_ref(abs(dist[1]));
+            reference *= fast_pow_ref(std::abs(dist[0]))*fast_pow_ref(std::abs(dist[1]));
         }
     }
 
