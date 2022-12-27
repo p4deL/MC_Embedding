@@ -3,20 +3,19 @@
 # Created on: 2019-10-28
 # Author: padelhardt
 #
-# Program calculates a gap series form the Monte Carlo Embeddings for alpha by taking the mean over num_seeds
-# many contributions and adding up all contributions for a given order o.
-# Usage: Calc_Series.py -p <path to contributions> -k <k value as string> -o <maximal order> -a <alpha value>
-# -n <number of seeds>
+# Program calculates a gap series form the Monte Carlo Embeddings by taking the mean over num_seeds
+# many contributions and adding up all contributions for a given order.
+# Usage: Calc_1QPGap_Series.py -p <path to contributions> -o <maximal order> -n <number of seeds>
 #
 import getopt
 import os
+import re
 import sys
 from uncertainties import ufloat
 from numpy import array
 from numpy import append
 from numpy import sqrt
 from numpy import fabs
-import re
 
 
 
@@ -110,7 +109,7 @@ def process(path_to_contributions, info_tuple):
         site_specific_contributions_err = array([])
 
         # iterate over number of sites
-        for nsites in range(1, order + 2):
+        for nsites in range(2, order + 2):
 
             # list all files with given base name
             filename_list = list_site_specific_files(path_to_contributions, order, nsites)
@@ -145,6 +144,7 @@ def process(path_to_contributions, info_tuple):
 
     
     # extract info for output filenames
+    # FIXME: catch boundary case when list is empty
     filename = filename_list[0]
     
     # actract dim and lattice model and k
