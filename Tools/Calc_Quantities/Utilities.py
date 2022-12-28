@@ -19,7 +19,7 @@ def list_site_specific_files(path_to_contributions : str, order : int, nsites : 
 
     ret_list = []
     for f in os.listdir(path_to_contributions):
-        order_str = "order" + str(order)
+        order_str = "order" + str(order) + "_"
         nsites_str = "N" + str(nsites)
         if (not f.startswith("mc_embedding_steps")) and (order_str in f) and (nsites_str in f):
             ret_list.append(f)
