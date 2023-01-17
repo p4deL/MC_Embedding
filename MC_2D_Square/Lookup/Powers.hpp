@@ -21,18 +21,6 @@
 std::vector<double> tab_value(tab_base*(tab_base+1)/2 ); // triangular matrix with diag. as one dim array
 std::vector<double> tab_value_ref(tab_base);
 
-
-template<typename T>
-inline double pow(const T& base, const double exp ) {
-    return std::pow(base, exp);
-}
-
-template<>
-inline double pow<__int128_t>(const __int128_t& base, const double exp) {
-    return std::pow(static_cast<double>(base), exp);
-}
-
-
 /** compute powers with integer exponents using bit bit manipulations.
  * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation.
  */
