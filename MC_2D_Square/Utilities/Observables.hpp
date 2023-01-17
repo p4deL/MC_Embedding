@@ -40,11 +40,19 @@ struct Observables
             target = 0.;
 
         // calc reference integrand
+        sorted_pos = state;
+        /*pos dist = state[1] - state[0];
+        reference = fast_pow_ref(abs(dist[0]))*fast_pow_ref(abs(dist[1]));
+        for(unsigned int i = 2; i < state.size(); ++i) {
+            dist = state[i] - state[i-2];
+            reference *= fast_pow_ref(abs(dist[0]))*fast_pow_ref(abs(dist[1]));
+        }*/
         reference = 1.;
         for (auto site_it = state.begin(); site_it != std::prev(state.end()); ++site_it) {
             pos dist = *std::next(site_it) - *site_it;
-            reference *= fast_pow_ref(std::abs(dist[0]))*fast_pow_ref(std::abs(dist[1]));
+            reference *= fast_pow_ref(abs(dist[0]))*fast_pow_ref(abs(dist[1]));
         }
+
     }
 
     /** Compute current weight \f$ \pi(a) = \sqrt{f_0^2(a) + C f^2(a)} \f$ with global weight parameter

@@ -22,6 +22,17 @@ std::vector<double> tab_value(tab_base*(tab_base+1)/2 ); // triangular matrix wi
 std::vector<double> tab_value_ref(tab_base);
 
 
+template<typename T>
+inline double pow(const T& base, const double exp ) {
+    return std::pow(base, exp);
+}
+
+template<>
+inline double pow<__int128_t>(const __int128_t& base, const double exp) {
+    return std::pow(static_cast<double>(base), exp);
+}
+
+
 /** compute powers with integer exponents using bit bit manipulations.
  * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation.
  */
@@ -121,7 +132,6 @@ double slow_pow(const pos& diff) {
     auto d2 = static_cast<double>(diff[1]);
 
     return std::pow(d1*d1 + d2*d2, -ALPHA/2);
-
 }
 
 
@@ -145,7 +155,7 @@ double fast_pow(const pos& diff) {
 
 /** calculate powers (1 + |r_{\nu+1,i}-r_{\nu,i}|)^{\rho} occurring in the reference sum. */
 double slow_pow_ref( coord_t abs_diff ) {
-    return std::pow(1+abs_diff, -RHO);
+    return pow(1 + abs_diff, -RHO);
 }
 
 

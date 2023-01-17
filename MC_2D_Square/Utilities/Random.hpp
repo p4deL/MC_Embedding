@@ -32,9 +32,16 @@ rng_t rng_data;
 
 /**
  * Make them shorter to prevent nans in evaluating the function
- * I encountered an error when a vertex was at 247178859504137599207807
+ * S. Fey: "I encountered an error when a vertex was at 247178859504137599207807"
+ * Don't use std::numeric_limits which may lead to unexpected behavior for non-standard types like int128
+ * E.g., define upper bound like \f$ \text{max} > \sqrt{a^2+a^2} = \sqrt{2}a\f$
+ * \f$ \text{max}/\sqrt{2} > \text{max}/2 > a \f$
  */
-int64_t COORD_T_MAX_HALF = std::numeric_limits<coord_t>::max() / 2;
+template<typename T>
+T COORD_T_MAX_HALF = std::numeric_limits<T>::max()/2;
+
+template<>
+__int128_t COORD_T_MAX_HALF<__int128_t> = ( ((__uint128_t) -1)>> 1 ) / 2;
 
 
 /** norm for (double-sided) zeta distribution */
@@ -58,15 +65,15 @@ int random_sign(rng_t& rng) {
 }
 
 /** return uniform integer distribution in the interval \f$ \left[\rm{min}, \dots, \rm{max} \right] \f$. */
-coord_t random_int(const coord_t min_included, const coord_t max_included, rng_t& rng) {
-    std::uniform_int_distribution<coord_t> dis(min_included, max_included);
+int64_t random_int(const int64_t min_included, const int64_t max_included, rng_t& rng) {
+    std::uniform_int_distribution<int64_t> dis(min_included, max_included);
     return dis(rng);
 }
 
 /** return random positions in the interval \f$ \left[\rm{min}, \dots, \rm{max} \right] \f$ for individual
  * components.
  */
-pos random_pos( const coord_t min_included, const coord_t max_included, rng_t& rng ) {
+pos random_pos( const int64_t min_included, const int64_t max_included, rng_t& rng ) {
     return pos{random_int(min_included, max_included, rng), random_int(min_included, max_included, rng)};
 }
 
@@ -89,7 +96,7 @@ coord_t random_double_sided_zeta(rng_t &rng) {
         double x = std::pow(random_uniform(rng), -1. / (GAMMA - 1.));
 
         // accounting for poss. overflow of int64_t
-        if (x >= COORD_T_MAX_HALF) { throw OverflowError(); }
+        if (x >= COORD_T_MAX_HALF<coord_t>) { throw OverflowError(); }
 
         coord_t ret = x + 1;
         if (x * std::pow(random_uniform(rng), -1. / GAMMA) > ret)
@@ -111,10 +118,10 @@ coord_t random_zeta(rng_t &rng)
         double x = std::pow(1. - random_uniform(rng), -1. / (GAMMA-1.));
 
         // accounting for poss. overflow of int64_t
-        if (x >= COORD_T_MAX_HALF) { throw OverflowError(); }
+        if (x >= COORD_T_MAX_HALF<coord_t>) { throw OverflowError(); }
 
         coord_t ret = x + 1;
-        if (x * pow (1. - random_uniform (rng), -1. / GAMMA) > ret)
+        if (x * std::pow (1. - random_uniform (rng), -1. / GAMMA) > ret)
             return ret;
     }
 }

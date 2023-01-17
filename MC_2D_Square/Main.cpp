@@ -20,8 +20,9 @@
 void tab_init ()
 {
     double_sided_zeta_norm = 1. / (2*zeta(GAMMA)-1.);
-    reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
     zeta_norm = zeta(GAMMA); // TODO NEW
+    reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
+
 
     for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
         // use .at() instead of [] to check ranges when initializing
@@ -157,10 +158,11 @@ int main(int argc, const char *argv[]) {
             RHO = 3.5;
         else if ( ALPHA >= 7  )
             RHO = 3;
-        else if ( ALPHA >= 2.5 )
-            RHO = ALPHA / 2;
+        //else if ( ALPHA >= 2.5 )
+        //    RHO = ALPHA / 2;
         else // TODO: Check if this is really better for order > 1
-            RHO = 1.20;
+            //RHO = 1.20;
+            RHO = ALPHA / 2;
 
         // Minimum value for AF interactions where sigma < 2 is allowed!
         if ( ALPHA <= 2 )
@@ -203,6 +205,20 @@ int main(int argc, const char *argv[]) {
     // initialize somehow
     for (int j = 0; j != N; ++j)
         curr_state[j] = pos{j, 0};
+    /*for (int j = 0; j != N; ++j) {
+        if (j % 2 == 0) {
+            curr_state[j] = {N / 2 + j / 2, 0};
+        } else {
+            curr_state[j] = {N / 2 + -j / 2 - 1, 0};
+        }
+    }*/
+    std::cout << curr_state << std::endl;
+    /*curr_state[3] = pos{0, 0};
+    curr_state[1] = pos{1, 0};
+    curr_state[0] = pos{2, 0};
+    curr_state[2] = pos{3, 0};
+    curr_state[4] = pos{4, 0};*/
+
 
     bool prev_calc_avail = check_and_load_previous_calculations();
 

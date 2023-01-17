@@ -84,8 +84,8 @@ void one_rift_move(rng_t &rng) {
 
     // TODO: Maybe: if proposed and current_rift > tab_base calculate differently (as Sebastian)
     /*double p_accept = proposed_obs.weight () / curr_obs.weight ()
-                      * std::pow ( ( (1. + std::abs( proposed_rift[0])) * ( 1. + std::abs( proposed_rift[1])) )
-                                 / ( (1. + std::abs( curr_rift[0])) * (1. + std::abs( curr_rift[1])) ) , GAMMA);*/
+                      * std::pow ( ( (1. + abs( proposed_rift[0])) * ( 1. + abs( proposed_rift[1])) )
+                                 / ( (1. + abs( curr_rift[0])) * (1. + abs( curr_rift[1])) ) , GAMMA);*/
 
 
     if (not metropolis_rejects(p_accept, rng)) {
@@ -113,16 +113,22 @@ void one_rift_move(rng_t &rng) {
 void one_rift_move_directional(rng_t &rng) {
     // select component
     coord_t component = random_int(0, 1, rng);
+    //coord_t component = 0;
 
-    State sorted_state = curr_state; // FIXME: should work
-    std::sort(sorted_state.begin(), sorted_state.end(), [component](const pos& left, const pos& right) {
+    //State sorted_state = curr_state; // FIXME: should work
+    std::sort(curr_obs.sorted_pos.begin(), curr_obs.sorted_pos.end(), [component](const pos& left, const pos& right) {
                                                             return (left[component] < right[component]);
                                                            });
 
-    coord_t where_to_rift = random_int(0, N - 2, rng);
-    coord_t base = sorted_state[where_to_rift][component];
-    coord_t curr_rift = sorted_state[where_to_rift + 1][component]
-                         - sorted_state[where_to_rift][component];
+    /*std::sort(sorted_state.begin(), sorted_state.end(), [component](const pos& left, const pos& right) {
+        return (left[component] < right[component]);
+    });*/
+
+
+     coord_t where_to_rift = random_int(0, N - 2, rng);
+    coord_t base = curr_obs.sorted_pos[where_to_rift][component];
+    coord_t curr_rift = curr_obs.sorted_pos[where_to_rift + 1][component]
+                         - curr_obs.sorted_pos[where_to_rift][component];
 
     coord_t proposed_rift = random_zeta(rng);
     //coord_t proposed_rift = random_double_sided_zeta(rng);
@@ -135,7 +141,7 @@ void one_rift_move_directional(rng_t &rng) {
      else
          diff = pos{0, proposed_rift-curr_rift};
 
-     for (coord_t i = where_to_rift + 1; i != N; ++i) {
+     for (coord_t i = 0; i != N; ++i) {
          if (proposed_state[i][component] > base )
             proposed_state[i] += diff;
      }
@@ -218,6 +224,8 @@ void determine_weight_constant(const uint64_t num_wsteps) {
     rng_t rng_weight;
     //rng_weight.seed_SplitMix(weight_run_seed);
     rng_weight.seed(weight_run_seed);
+    //FIXME Remove this again
+    rng_weight.seed(42);
 
     // pre-evaluate current observables (f_0 and f) and declare of stat variables to determine weight
     curr_obs.evaluate(curr_state);
@@ -244,7 +252,7 @@ void determine_weight_constant(const uint64_t num_wsteps) {
     // FIXME: This way to compare better with Sebastian's results. Maybe just leave it like this. also adapt cout
     weight_param = std::abs(est_ref.sum / est_target.sum);
     //weight_param = est_target.sum / est_ref.sum;
-    std::cout << "# ref/target (weight parameter) = " << weight_param << std::endl;
+    std::cout << "# ref/target (weight parameter) = " << weight_param << '\n';
 }
 
 /** @} */

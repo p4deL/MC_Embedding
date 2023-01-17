@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.17)
+cmake_minimum_required(VERSION 3.23)
 project(MC_2D_Square)
 set(CMAKE_CXX_COMPILER "g++")
 set(CMAKE_CXX_STANDARD 17)
@@ -26,4 +26,4 @@ add_executable(MC_2D_Square
         MC_Run.hpp
         Parameters.hpp)
 
-add_definitions(-D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=10)
+add_definitions(-D KX=0 -D KY=0 -D NSITES=5 -D PCUTORDER=4)

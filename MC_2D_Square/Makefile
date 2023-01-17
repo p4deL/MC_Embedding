@@ -4,24 +4,28 @@ SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Make
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O3 -DNDEBUG
 
+
+debug:
+	g++ -g -std=c++17 -Wall -Wextra -DNDEBUG -D KX=0 -D KY=0 -D NSITES=5 -D PCUTORDER=4 -o MC_2D_Square Main.cpp
+
 test:
 	source $$MODULESHOME/init/bash; module load gcc;
 	g++ -std=c++17 -Wall -Wextra -O2 -pg -DNDEBUG -D GS -D NSITES=2 -D PCUTORDER=2 -o MC_2d_0qp_O2_N2 Main.cpp
-	./MC_2d_0qp_O2_N2 -dseed 1 -prift 0.3 -sigma 1 -target results/ &
+	#./MC_2d_0qp_O2_N2 -dseed 1 -prift 0.3 -sigma 1 -target results/ &
 
 run1:
 	source $$MODULESHOME/init/bash; module load gcc;
-	g++ -std=c++17 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=2 -D PCUTORDER=2 -o MC_1d_kPi__O2_N2 Main.cpp
-	./MC_1d_kPi__O2_N2 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N2 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
+	g++ -std=c++17 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=4 -D PCUTORDER=4 -o MC_1d_k0__O4_N4 Main.cpp
+	./MC_1d_k0__O4_N4 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
+	./MC_1d_k0__O4_N4 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
 
 run2:
 	source $$MODULESHOME/init/bash; module load gcc;
