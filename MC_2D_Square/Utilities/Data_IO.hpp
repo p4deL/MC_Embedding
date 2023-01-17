@@ -146,7 +146,7 @@ bool readData(const std::string &fullFileName) {
 
         return true;
     } else {
-        std::cerr << "Failed to read " << fullFileName << std::endl;
+        std::cerr << "Failed to read " << fullFileName << '\n';
         ifs.close();
 
         return false;
@@ -160,12 +160,12 @@ bool check_and_load_previous_calculations() {
     std::string fname = absolute_output_filename;
     std::ifstream file(fname.c_str());
     if (!file) {
-        std::cout << "# No previous calculation data found. Starting new calculation.." << std::endl;
+        std::cout << "# No previous calculation data found. Starting new calculation.." << '\n';
         return false;
     } else {
         file.close();
         readData(fname);
-        std::cout << "# Old results found. Continuing at " << step << " steps." << std::endl;
+        std::cout << "# Old results found. Continuing at " << step << " steps." << '\n';
 
         return true;
     }
@@ -178,56 +178,44 @@ void write_current_status_to_file() {
     // write current status to file
     output_file.open(absolute_output_filename.c_str(), std::ios::out);
 
-    output_file << "# MC calculation" << std::endl;
+    output_file << "# MC calculation" << '\n';
 
-    output_file << "# Order " << std::endl
-                << ORDER << std::endl << std::endl;
+    output_file << "# Order " << '\n' << ORDER << "\n\n";
 
-    output_file << "# Number of vertices N" << std::endl
-                << N << std::endl << std::endl;
+    output_file << "# Number of vertices N" << '\n' << N << "\n\n" ;
 
-    output_file << "# sigma" << std::endl
-                << SIGMA << std::endl << std::endl;
+    output_file << "# sigma" << '\n' << SIGMA << "\n\n";
 
-    output_file << "# rho" << std::endl
-                << RHO << std::endl << std::endl;
+    output_file << "# rho" << '\n' << RHO << "\n\n";
 
-    output_file << "# gamma" << std::endl
-                << GAMMA << std::endl << std::endl;
+    output_file << "# gamma" << '\n' << GAMMA << "\n\n";
 
-    output_file << "# Reference integral" << std::endl
-                << reference_integral << std::endl << std::endl;
+    output_file << "# Reference integral" << '\n' << reference_integral << "\n\n";
 
-    output_file << "# Weight parameter" << std::endl
-                << weight_param << std::endl << std::endl;
+    output_file << "# Weight parameter" << '\n' << weight_param << "\n\n";
 
-    output_file << "# Rift probability" << std::endl
-                << rift_probability << std::endl << std::endl;
+    output_file << "# Rift probability" << '\n' << rift_probability << "\n\n";
 
-    output_file << "# Total steps" << std::endl
-                << step << std::endl << std::endl;
+    output_file << "# Total steps" << '\n' << step << "\n\n";
 
-    output_file << "# Target integral" << std::endl
-                << calc_estimate_target_integral(total_est_ref, total_est_target) << std::endl << std::endl;
+    output_file << "# Target integral" << '\n' << calc_estimate_target_integral(total_est_ref, total_est_target)
+                << "\n\n";
 
-    output_file << "# Estimated target" << std::endl
-                << "# sum  sum_sq  num" << std::endl
-                << total_est_target.sum << "  " << total_est_target.sum_sq << " " << total_est_target.num << "\n"
-                << std::endl;
+    output_file << "# Estimated target" << '\n' << "# sum  sum_sq  num" << '\n'
+                << total_est_target.sum << "  " << total_est_target.sum_sq << " " << total_est_target.num << "\n\n";
 
-    output_file << "# Estimated reference" << std::endl
-                << "# sum  sum_sq  num" << std::endl
-                << total_est_ref.sum << "  " << total_est_ref.sum_sq << " " << total_est_ref.num << "\n" << std::endl;
+    output_file << "# Estimated reference" << '\n' << "# sum  sum_sq  num" << '\n'
+                << total_est_ref.sum << "  " << total_est_ref.sum_sq << " " << total_est_ref.num << "\n\n";
 
-    output_file << "# Positions of the sites" << std::endl;
+    output_file << "# Positions of the sites" << '\n';
 
     for (int site = 0; site < N; ++site)
-        output_file << curr_state[site] << std::endl;
+        output_file << curr_state[site] << '\n';
 
-    output_file << std::endl;
+    output_file << '\n';
 
-    output_file << "# Random number generator state" << std::endl
-                << rng_data << std::endl;
+    output_file << "# Random number generator state" << '\n'
+                << rng_data << '\n';
 
     output_file.close();
 
@@ -238,7 +226,7 @@ void write_current_status_to_file() {
     output_file << step << " " << calc_estimate_target_integral(total_est_ref, total_est_target);
     output_file << " " << curr_state;
 
-    output_file << std::endl;
+    output_file << '\n';
 
 
     output_file.close();
@@ -255,7 +243,7 @@ void write_new_print_steps_to_file(double init_time) {
 
     output_file << "#if PCUTORDER == " << ORDER << " && NSITES == " << N << "\n";
     output_file << "\tconst uint64_t print_stepsize = " << (uint64_t) (print_stepsize * 600000.0 / init_time) << ";\n";
-    output_file << "#endif" << std::endl;
+    output_file << "#endif" << '\n';
 
     output_file.close();
 }
