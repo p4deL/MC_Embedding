@@ -5,6 +5,7 @@
 #
 
 import re
+import numpy as np
 import Include.Utilities as util
 
 
@@ -140,8 +141,18 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_0qp_list, n_vert
 	out_file.write("\t\t\tdouble ret = 0;\n")
 
 	# write initial site positions
-	for n in range(n_vertices):
-		out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+	#for n in range(n_vertices):
+	#	out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+
+	# write initial site positions
+	# the labeling corresponds to the canonical labeling of a linear graph
+	# This is important for the convergence in >1D so the bonds of the reference and target sum coincide
+	# as much as possible. This problem does not occur in 1D since the graph vertices get sorted before evlaluating ref.
+	for n, n_odd in zip(np.arange(0, n_vertices / 2, 1, dtype=int), np.flip(np.arange(1, n_vertices, 2, dtype=int))):
+		out_file.write("\t\t\tpos s" + str(n_odd) + " = state[" + str(n) + "];\n")
+
+	for n, n_even in zip(np.arange(n_vertices / 2, n_vertices, 1, dtype=int), np.arange(0, n_vertices, 2, dtype=int)):
+		out_file.write("\t\t\tpos s" + str(n_even) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load 0qp contribution of graph
 	for graph in graph_0qp_list:
@@ -173,8 +184,18 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 	out_file.write("\t\t\tdouble ret = 0;\n")
 
 	# init site positions
-	for n in range(n_vertices):
-		out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+	#for n in range(n_vertices):
+	#	out_file.write("\t\t\tcoord_t s" + str(n) + " = state[" + str(n) + "];\n")
+
+	# write initial site positions
+	# the labeling corresponds to the canonical labeling of a linear graph
+	# This is important for the convergence in >1D so the bonds of the reference and target sum coincide
+	# as much as possible. This problem does not occur in 1D since the graph vertices get sorted before evlaluating ref.
+	for n, n_odd in zip(np.arange(0, n_vertices / 2, 1, dtype=int), np.flip(np.arange(1, n_vertices, 2, dtype=int))):
+		out_file.write("\t\t\tpos s" + str(n_odd) + " = state[" + str(n) + "];\n")
+
+	for n, n_even in zip(np.arange(n_vertices / 2, n_vertices, 1, dtype=int), np.arange(0, n_vertices, 2, dtype=int)):
+		out_file.write("\t\t\tpos s" + str(n_even) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load contribution of graph
 	for graph in graph_list:
