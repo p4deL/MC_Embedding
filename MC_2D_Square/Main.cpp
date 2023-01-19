@@ -205,20 +205,6 @@ int main(int argc, const char *argv[]) {
     // initialize somehow
     for (int j = 0; j != N; ++j)
         curr_state[j] = pos{j, 0};
-    /*for (int j = 0; j != N; ++j) {
-        if (j % 2 == 0) {
-            curr_state[j] = {N / 2 + j / 2, 0};
-        } else {
-            curr_state[j] = {N / 2 + -j / 2 - 1, 0};
-        }
-    }*/
-    std::cout << curr_state << std::endl;
-    /*curr_state[3] = pos{0, 0};
-    curr_state[1] = pos{1, 0};
-    curr_state[0] = pos{2, 0};
-    curr_state[2] = pos{3, 0};
-    curr_state[4] = pos{4, 0};*/
-
 
     bool prev_calc_avail = check_and_load_previous_calculations();
 
