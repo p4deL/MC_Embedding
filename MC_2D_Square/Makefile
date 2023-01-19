@@ -1,7 +1,7 @@
 SHELL:=/bin/bash
 SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Makefile
 
-CXX = g++
+CXX = icpc
 CXXFLAGS = -std=c++17 -Wall -Wextra -O3 -DNDEBUG
 
 
@@ -48,9 +48,9 @@ doc :
 
 gs:
 	source $$MODULESHOME/init/bash; \
-	module load gcc; \
-	for ORDER in 2 3 4 5 6 7 8 9 10 11; do \
-		for NSITES in 2 3 4 5 6 7 8 8 9 10 11; do \
+	module load intel/2022.1.0; \
+	for ORDER in 2 3 4 5 6 7 8 9 10 11 12 13; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11 12 13; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
 				make MC1D.E0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
@@ -59,9 +59,9 @@ gs:
 
 pi:
 	source $$MODULESHOME/init/bash; \
-	module load gcc; \
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
+	module load intel/2022.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 				make MC1D.PI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
@@ -70,9 +70,9 @@ pi:
 
 zero:
 	source $$MODULESHOME/init/bash; \
-	module load gcc; \
-	for ORDER in 1 2 3 4 5 6 7 8 9; do \
-		for NSITES in 2 3 4 5 6 7 8 9 10; do \
+	module load intel/2022.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
 				make MC1D.0.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
 			fi \
