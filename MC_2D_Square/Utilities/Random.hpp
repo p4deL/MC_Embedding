@@ -105,28 +105,6 @@ coord_t random_double_sided_zeta(rng_t &rng) {
 
 }
 
-//TODO: needed?
-coord_t random_zeta(rng_t &rng)
-{
-    // see if we want to return 1
-    if(random_uniform(rng) < 1. / zeta_norm )
-        return 1;
-    // 2...infty:
-    // simple rejection-sampling scheme
-    for (;;)
-    {
-        double x = std::pow(1. - random_uniform(rng), -1. / (GAMMA-1.));
-
-        // accounting for poss. overflow of int64_t
-        if (x >= COORD_T_MAX_HALF<coord_t>) { throw OverflowError(); }
-
-        coord_t ret = x + 1;
-        if (x * std::pow (1. - random_uniform (rng), -1. / GAMMA) > ret)
-            return ret;
-    }
-}
-
-
 /** @}*/
 
 #endif //MC_2D_SQUARE_RANDOM_H

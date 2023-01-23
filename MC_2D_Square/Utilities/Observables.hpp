@@ -22,7 +22,6 @@ struct Observables
 {
     double reference{1.};
     double target{0.};
-    State sorted_pos{}; //TODO
 
     /** Default constructor */
     Observables() = default;
@@ -40,7 +39,6 @@ struct Observables
             target = 0.;
 
         // calc reference integrand
-        sorted_pos = state;
         reference = 1.;
         for (auto site_it = state.begin(); site_it != std::prev(state.end()); ++site_it) {
             pos dist = *std::next(site_it) - *site_it;

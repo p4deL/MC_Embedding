@@ -20,7 +20,6 @@
 void tab_init ()
 {
     double_sided_zeta_norm = 1. / (2*zeta(GAMMA)-1.);
-    zeta_norm = zeta(GAMMA); // TODO NEW
     reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
 
 
@@ -28,8 +27,6 @@ void tab_init ()
         // use .at() instead of [] to check ranges when initializing
         tab_value_inv_rift.at(pos_x) = slow_prob_inv_rift(pos_x);
         tab_value_ref.at(pos_x) = slow_pow_ref(pos_x);
-
-        tab_value_zeta.at(pos_x) = slow_prob_zeta(pos_x); // TODO: NEW
 
         for (int pos_y = 0; pos_y <= pos_x; ++pos_y) {
             // linearized array as only upper triangle needs to be saved.

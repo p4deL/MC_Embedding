@@ -45,25 +45,6 @@ double fast_prob_inv_rift(coord_t x) {
     return slow_prob_inv_rift(x);
 }
 
-
-//TODO: needed?
-double slow_prob_zeta(coord_t x) {
-    if (x <= 0)
-        return 0.;
-    else
-        return pow(x, -GAMMA);
-}
-
-
-//TODO: needed?
-double fast_prob_zeta(coord_t x) {
-    if(x >= 0 && x < tab_base)
-        return tab_value_zeta[x];
-        //return tab_value_zeta.at(x);
-
-    return slow_prob_zeta(x);
-}
-
 /** @}*/
 
 #endif //MC_2D_SQUARE_PROBABILITIES_H
