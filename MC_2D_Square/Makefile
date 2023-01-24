@@ -79,6 +79,16 @@ zero:
 		done;\
 	done
 
+zeropi:
+	source $$MODULESHOME/init/bash; \
+	module load intel/2022.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC1D.ZEROPI.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
 
 
 all:
@@ -95,6 +105,9 @@ MC1D.PI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 MC1D.0.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=0 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_k0__O$(ORDER)_N$(NSITES)
  
+MC1D.ZEROPI.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=3 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx0_kyPi__O$(ORDER)_N$(NSITES)
+
 MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kgen__O$(ORDER)_N$(NSITES)
  
