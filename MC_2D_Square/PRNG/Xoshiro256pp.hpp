@@ -43,6 +43,7 @@ public:
             i = seed++;
     }
 
+
     /** init engine explicitly with all four seeds */
     Xoshiro256pp(result_type seed0, result_type seed1, result_type seed2, result_type seed3) {
         state[0] = seed0;
@@ -51,10 +52,12 @@ public:
         state[3] = seed3;
     }
 
+
     /** helper function to generate next value */
     static inline result_type rotl(const result_type x, int k) {
         return (x << k) | (x >> (64 - k));
     }
+
 
     /** advance the engine's state and returns the generated value
      * Written in 2019 by David Blackman and Sebastiano Vigna (vigna@acm.org)
@@ -76,11 +79,13 @@ public:
         return result;
     }
 
+
     /** set the current state of the engine */
     void seed(result_type seed) {
         for (unsigned long & i : state)
             i = seed++;
     }
+
 
     /** set the current state of the engine using SplitMix64 PRNG to generate higher quality seed */
     void seed_splitmix(result_type seed) {
@@ -89,11 +94,14 @@ public:
             i = init_rng();
     }
 
+
     /** get the smallest possible value in the output range */
     static result_type min() { return std::numeric_limits<result_type>::min(); };
 
+
     /** get largest possible value in the output range */
     static result_type max() { return std::numeric_limits<result_type>::max(); }
+
 
     /** stream in a rng by initializing generator state */
     friend std::istream& operator>>(std::istream& in, Xoshiro256pp& rng) {
@@ -102,6 +110,7 @@ public:
 
         return in;
     }
+
 
     /** stream out generator state */
     friend std::ostream& operator<<(std::ostream& out, const Xoshiro256pp& rng) {

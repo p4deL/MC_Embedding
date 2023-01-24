@@ -130,10 +130,8 @@ double fast_pow(const pos& diff) {
     if (abs_diff < tab_base) {
         if (abs_diff[1] <= abs_diff[0]) {
             return tab_value[(abs_diff[0] + 1) * abs_diff[0] / 2 + abs_diff[1]];
-            //return tab_value.at((abs_diff[0] + 1) * abs_diff[0] / 2 + abs_diff[1]);
         } else {
             return tab_value[(abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]];
-            //return tab_value.at((abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]);
         }
     }
 
@@ -151,7 +149,6 @@ double slow_pow_ref( coord_t abs_diff ) {
 double fast_pow_ref( coord_t abs_diff ) {
     if ( abs_diff < tab_base)
         return tab_value_ref[abs_diff];
-        //return tab_value_ref.at(abs_diff);
 
     return slow_pow_ref(abs_diff);
 }

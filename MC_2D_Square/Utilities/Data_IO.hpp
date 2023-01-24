@@ -8,11 +8,15 @@
 #ifndef MC_2D_SQUARE_DATA_IO_H
 #define MC_2D_SQUARE_DATA_IO_H
 
-#include <iostream>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include "Int128.hpp"
 #include "Observables.hpp"
+#include "Random.hpp"
+#include "State.hpp"
+#include "Stats.hpp"
+#include "../Parameters.hpp"
 
 // ==== DataIO ====================================================================================================== //
 /** \addtogroup DataIO

@@ -9,6 +9,14 @@
 #include <cstring>
 #include <iomanip>
 #include <sys/stat.h>
+#include "Parameters.hpp"
+#include "Lookup/Probabilities.hpp"
+#include "Lookup/Powers.hpp"
+#include "Utilities/Data_IO.hpp"
+#include "Utilities/Position.hpp"
+#include "Utilities/Random.hpp"
+#include "Utilities/State.hpp"
+#include "Utilities/Stats.hpp"
 #include "MC_Run.hpp"
 
 // ===== Main ======================================================================================================= //
@@ -21,7 +29,6 @@ void tab_init ()
 {
     double_sided_zeta_norm = 1. / (2*zeta(GAMMA)-1.);
     reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
-
 
     for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
         // use .at() instead of [] to check ranges when initializing
@@ -129,20 +136,13 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
 
 }
 
+
 /** initialize filenames, constants, states, set precision and checks whether there are previous calculations available.
  *  Calculate weight constant in trial run and start the actual mc run afterwards.
  */
 int main(int argc, const char *argv[]) {
     /* Init parameters */
     start_param_use(argc, argv);
-
-
-    /*#ifndef GS
-    if ( !kxSet || !kySet ) {
-        std::cerr << "ERROR: Set a value for kx and ky!\n";
-        exit(1);
-    }
-    #endif*/
 
     if ( !sigmaSet ) {
         std::cerr << "Set value for sigma!" << std::endl;
@@ -155,10 +155,7 @@ int main(int argc, const char *argv[]) {
             RHO = 3.5;
         else if ( ALPHA >= 7  )
             RHO = 3;
-        //else if ( ALPHA >= 2.5 )
-        //    RHO = ALPHA / 2;
-        else // TODO: Check if this is really better for order > 1
-            //RHO = 1.20;
+        else
             RHO = ALPHA / 2;
 
         // Minimum value for AF interactions where sigma < 2 is allowed!
@@ -228,7 +225,7 @@ int main(int argc, const char *argv[]) {
     std::cout << "# System positions initialized to: \n# ";
     for (int j = 0; j != N; ++j)
         std::cout << curr_state[j] << " ";
-    std::cout << std::endl << std::endl;
+    std::cout << "\n\n";
 
     if (weight_param == 0) {
         // these graph do not contribute so target integral should to zero but do not divide by zero

@@ -8,11 +8,6 @@
 #ifndef MC_2D_SQUARE_STATS_H
 #define MC_2D_SQUARE_STATS_H
 
-#include "Random.hpp"
-#include "State.hpp"
-#include "../Lookup/Embeddable_Functions.hpp"
-#include "../Lookup/Probabilities.hpp"
-
 // ===== MC Stats =================================================================================================== //
 /** \addtogroup Stats
  *  @{
@@ -28,20 +23,25 @@ struct Stats
     double sum_sq{0.};
     double num{0.};
 
+
     /** Default constructor */
     Stats() = default;
 
+
     /** return mean value of the actual estimate. */
-    double mean() const { return sum / num; }
+    [[nodiscard]] double mean() const { return sum / num; }
+
+
     /** return standard deviation of estimate. */
-    double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
+    [[nodiscard]] double stddev() const { double m = mean(); return std::sqrt(sum_sq/num - m*m); }
+
 
     /** increase Stats values by double value (add assignment with double). */
-    Stats& operator+=(double x) { sum += x; sum_sq += x*x; num+=1.; return *this; }
+    Stats& operator+=(const double x) { sum += x; sum_sq += x*x; num+=1.; return *this; }
+
 
     /** increase Stats values by values of other Stats object (add assignment with Stats). */
-    Stats& operator+=(const Stats &other)
-    {
+    Stats& operator+=(const Stats& other) {
         sum += other.sum;
         sum_sq += other.sum_sq;
         num += other.num;
@@ -49,9 +49,6 @@ struct Stats
     }
 };
 
-// TODO: Remove reference integral also in the 1D case
-/* calculate reference integral \f$ S\left[f_0 \right] = (2\zeta(\rho)-1)^(2N-2) \f$ */
-//double calc_reference_integral() { return n_pow(2*fast_zeta(RHO)-1., 2*N-2); }
 
 /**
  * calculate target integral from MC estimates and reference integral
@@ -60,8 +57,7 @@ struct Stats
  * 	\right\rangle
  * \f].
  */
-double calc_estimate_target_integral(const Stats &est_ref, const Stats &est_target)
-{
+double calc_estimate_target_integral(const Stats &est_ref, const Stats &est_target) {
     return reference_integral * est_target.sum / est_ref.sum;
 }
 

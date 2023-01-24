@@ -8,8 +8,14 @@
 #ifndef MC_2D_SQUARE_MC_RUN_H
 #define MC_2D_SQUARE_MC_RUN_H
 
-#include <algorithm>
+//#include <algorithm>
+#include "Lookup/Probabilities.hpp"
 #include "Utilities/Data_IO.hpp"
+#include "Utilities/Observables.hpp"
+#include "Utilities/Position.hpp"
+#include "Utilities/Random.hpp"
+#include "Utilities/State.hpp"
+#include "Utilities/Stats.hpp"
 
 // ===== MC Run ===================================================================================================== //
 /** \addtogroup MCRun
@@ -35,12 +41,11 @@ void one_shift_move(rng_t &rng) {
     unsigned int which_to_move = random_int(0, N - 1, rng);
     pos old_position = curr_state[which_to_move];
 
-    pos ran_pos = random_pos(-N, N, rng);
-    pos new_position = old_position + ran_pos;
-    curr_state[which_to_move] = new_position;
-    //curr_state[which_to_move] =  old_position + random_pos(-N, N, rng);
+    // obtain new state by adding random pos to old position
+    curr_state[which_to_move] =  old_position + random_pos(-N, N, rng);
     Observables proposed_obs{curr_state};
 
+    // acceptence probability is just the quotient of weights as we drew from uniform distributions
     double p_accept = proposed_obs.weight() / curr_obs.weight();
 
     if (metropolis_rejects(p_accept, rng))
@@ -72,21 +77,16 @@ void one_rift_move(rng_t &rng) {
     State proposed_state = curr_state;
     pos diff = proposed_rift - curr_rift;
     for (coord_t i = where_to_rift + 1; i != N; ++i) {
-            proposed_state[i] += diff;
+        // add diff to all positions with larger index
+        proposed_state[i] += diff;
     }
 
-    // evaluate observable
+    // evaluate proposed observable
     Observables proposed_obs{proposed_state};
 
     // Metropolis-Hastings acceptance probability
     double p_accept = (proposed_obs.weight() * fast_prob_inv_rift(proposed_rift[0])*fast_prob_inv_rift(proposed_rift[1])) /
             (curr_obs.weight() * fast_prob_inv_rift(curr_rift[0])*fast_prob_inv_rift(curr_rift[1]));
-
-    // TODO: Maybe: if proposed and current_rift > tab_base calculate differently (as Sebastian)
-    /*double p_accept = proposed_obs.weight () / curr_obs.weight ()
-                      * std::pow ( ( (1. + abs( proposed_rift[0])) * ( 1. + abs( proposed_rift[1])) )
-                                 / ( (1. + abs( curr_rift[0])) * (1. + abs( curr_rift[1])) ) , GAMMA);*/
-
 
     if (not metropolis_rejects(p_accept, rng)) {
         // accept move
@@ -169,6 +169,7 @@ void determine_weight_constant(const uint64_t num_wsteps) {
         // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
 
+        // add up estimates
         double weight = curr_obs.weight();
         est_ref += curr_obs.reference / weight;
         est_target += curr_obs.target / weight;

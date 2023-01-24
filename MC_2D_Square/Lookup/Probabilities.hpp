@@ -8,7 +8,11 @@
 #ifndef MC_2D_SQUARE_PROBABILITIES_H
 #define MC_2D_SQUARE_PROBABILITIES_H
 
+#include <cmath>
+#include <vector>
 #include "../Parameters.hpp"
+#include "../Utilities/Int128.hpp"
+#include "../Utilities/Position.hpp"
 
 // ==== Probabilities =============================================================================================== //
 /** \addtogroup Probabilities
@@ -18,10 +22,6 @@
 
 /** lookup table for inv rift function */
 std::vector<double> tab_value_inv_rift(tab_base);
-
-
-/** lookup table for 1d rift function */
-std::vector<double> tab_value_zeta(tab_base);
 
 
 /** calculate \f$ \zeta(\rm{exp})\f$. */
@@ -40,7 +40,6 @@ double fast_prob_inv_rift(coord_t x) {
     coord_t abs_x = abs(x);
     if (abs_x < tab_base)
         return tab_value_inv_rift[abs_x];
-        //return tab_value_inv_rift.at(std::abs(x));
 
     return slow_prob_inv_rift(x);
 }

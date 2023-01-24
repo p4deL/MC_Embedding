@@ -8,7 +8,10 @@
 #ifndef MC_2D_SQUARE_OBSERVABLES_H
 #define MC_2D_SQUARE_OBSERVABLES_H
 
+#include <cmath>
 #include "Stats.hpp"
+#include "../Lookup/Embeddable_Functions.hpp"
+#include "../Lookup/Powers.hpp"
 
 // ===== observables ================================================================================================ //
 /** \addtogroup Observables
@@ -23,15 +26,17 @@ struct Observables
     double reference{1.};
     double target{0.};
 
+
     /** Default constructor */
     Observables() = default;
+
 
     /** When a state is passed, the state is evaluated to update observable variables */
     explicit Observables(const State &state) { evaluate(state); }
 
+
     /** compute and update observable variables */
-    void evaluate(const State &state)
-    {
+    void evaluate(const State &state) {
         // calc target integrand
         if (not is_overlapping( state ) )
             target = f(state);
@@ -44,12 +49,12 @@ struct Observables
             pos dist = *std::next(site_it) - *site_it;
             reference *= fast_pow_ref(abs(dist[0]))*fast_pow_ref(abs(dist[1]));
         }
-
     }
+
 
     /** Compute current weight \f$ \pi(a) = \sqrt{f_0^2(a) + C f^2(a)} \f$ with global weight parameter
      * \f$C = \left\langle\frac{f_0(a)}{f(a)} \right\rangle_{\pi|_{C=1}} \f$ predetermined in a trial run. */
-    double weight() const { return std::hypot(reference, weight_param*target); }
+    [[nodiscard]] double weight() const { return std::hypot(reference, weight_param*target); }
 
 };
 

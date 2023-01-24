@@ -29,7 +29,6 @@ template<>
 inline __int128_t abs<__int128_t> (const __int128_t& x ) {
     __int128_t const mask = x >> (sizeof(__int128_t) * 7 - 1);
     return ((x + mask) ^ mask);
-    //return x<0 ? -x : x;
 }
 
 

@@ -9,6 +9,7 @@
 #define MC_2D_SQUARE_STATE_H
 
 #include <array>
+#include <iostream>
 #include "Position.hpp"
 
 // ===== State ====================================================================================================== //
@@ -21,9 +22,9 @@
 const int32_t N = NSITES;
 using State = std::array<pos, N>;
 
+
 /** recenter state around 0 by subtracting the center or mass form each position. */
-void re_center(State &state)
-{
+void re_center(State &state) {
     // Using double to prevent overflow in the sum
     pos center = pos{0, 0};
 
@@ -51,8 +52,7 @@ bool is_overlapping(const State& state) {
 
 
 /** stream out state with positions separated by whitespaces. */
-std::ostream& operator<< (std::ostream& os, const State& rhs)
-{
+std::ostream& operator<< (std::ostream& os, const State& rhs) {
     for (int i = 0; i != N; ++i)
         os  << rhs[i] << " ";
     return os;

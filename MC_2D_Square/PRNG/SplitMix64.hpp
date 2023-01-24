@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <iostream>
 
 /*  Originally written in 2015 by Sebastiano Vigna (vigna@acm.org)
 
@@ -45,14 +46,18 @@ public:
         return z ^ (z >> 31);
     }
 
+
     /** set the current state of the engine */
     void seed(result_type seed) { state = seed; }
+
 
     /** get the smallest possible value in the output range */
     static result_type min() { return std::numeric_limits<result_type>::min(); };
 
+
     /** get largest possible value in the output range */
     static result_type max() { return std::numeric_limits<result_type>::max(); }
+
 
     /** stream in a rng by initializing state */
     friend std::istream& operator>>(std::istream& in, SplitMix64& rng) { in >> rng.state; return in; }

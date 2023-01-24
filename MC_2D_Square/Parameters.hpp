@@ -8,8 +8,6 @@
 #ifndef MC_2D_SQUARE_PARAMETERS_H
 #define MC_2D_SQUARE_PARAMETERS_H
 
-#include <vector>
-
 // ==== Parameters ================================================================================================== //
 /** \addtogroup Parameters
  *  @{
@@ -45,7 +43,6 @@ bool gammaSet = false;
 
 // base size of lookup tables
 const int tab_base = 25001;
-// const int tab_base = 3001;
 
 //unsigned int overflow_counter = 0;
 //int accept = 0;
