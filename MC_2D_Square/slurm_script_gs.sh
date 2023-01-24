@@ -37,7 +37,7 @@ mkdir -p ${RESULTSDIR}
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
 do
-	sitesMax=$(($o+1))	
+	sitesMax=$(($o))	
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
@@ -54,7 +54,7 @@ echo "# Config file for the mpiexec command for distributing multiple programs o
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
 do
-	sitesMax=$(($o+1))
+	sitesMax=$(($o))
 	for (( n=$sitesMin; n<=$sitesMax; ++n ))
 	do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
