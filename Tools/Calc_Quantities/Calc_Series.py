@@ -22,9 +22,9 @@ def param_use(argv):
 
     path_to_contributions = ""
     min_order = max_order = max_nsite_offset = numb_seeds = 0
-    found_path = found_order = found_seed = False
+    found_path = found_order = found_seed = check_contributions = False
     try:
-        opts, args = getopt.getopt(argv, 'p:q:o:n:h', ['pathToContributions=', 'quantity=' 'maxOrder=', 'numbSeeds=', 'help'])
+        opts, args = getopt.getopt(argv, 'p:q:o:n:ch', ['pathToContributions=', 'quantity=' 'maxOrder=', 'numbSeeds=', 'checkContributions' 'help'])
     except getopt.GetoptError:
         usage()
         sys.exit(2)
@@ -43,6 +43,8 @@ def param_use(argv):
         elif opt in ("-n", "--numbSeed"):
             numb_seeds = int(arg)
             found_seed = True
+        elif opt in ("-c", "--checkContributions"):
+            check_contributions = True
         elif opt in ("-h", "--help"):
             usage()
             sys.exit(2)
@@ -79,7 +81,7 @@ def param_use(argv):
 
     
 
-    return path_to_contributions, (quantity, min_order, max_order, max_nsite_offset, numb_seeds)
+    return path_to_contributions, (quantity, min_order, max_order, max_nsite_offset, numb_seeds, check_contributions)
 
 
 def main(argv):

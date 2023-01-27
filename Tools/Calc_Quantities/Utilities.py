@@ -91,7 +91,7 @@ def process(path_to_contributions, info_tuple):
     write the resulting prefactors with errors into gap series file.
     """
 
-    quantity, min_order, max_order, max_nsite_offset, numb_seeds = info_tuple
+    quantity, min_order, max_order, max_nsite_offset, numb_seeds, check_contributions = info_tuple
     prefactor_list = []
 
     # iterate over all orders to determine the corresponding prefactors
@@ -137,11 +137,23 @@ def process(path_to_contributions, info_tuple):
         # determine prefactor for given order and append
         prefactor_list.append([site_specific_contributions.sum(), sqrt(site_specific_contributions_err.sum())])
 
-    
+        rounded_site_specific = round_sci(list(zip(site_specific_contributions, sqrt(site_specific_contributions_err))))
+        if check_contributions:
+            print(rounded_site_specific)
+
+   
     # extract info for output filenames
     # FIXME: catch boundary case when list is empty
     filename = filename_list[0]
-    
+
+    #rounded = round_sci(prefactor_list)
+    #with open(path_to_contributions + "/" + quantity + "_series_sigma0.5_order" + str(max_order)
+    #                    + ".tex", 'w') as out_file:
+    #    out_file.write('\[\n')
+    #    for res in rounded:
+    #        out_file.write(res + '\n')
+    #    out_file.write('\]')
+
     # actract dim and lattice model and k
     info_string = re.search('mc_embedding_(.*)_order', filename).group(1)
 
