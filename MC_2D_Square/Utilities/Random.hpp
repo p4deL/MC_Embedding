@@ -35,8 +35,8 @@ rng_t rng_data;
  * Make them shorter to prevent nans in evaluating the function
  * S. Fey: "I encountered an error when a vertex was at 247178859504137599207807"
  * Don't use std::numeric_limits which may lead to unexpected behavior for non-standard types like int128
- * E.g., define upper bound like \f$ \text{max} > \sqrt{a^2+a^2} = \sqrt{2}a\f$
- * \f$ \text{max}/\sqrt{2} > \text{max}/2 > a \f$
+ * E.g., define upper bound like \f$ \rm{max} > \sqrt{a^2+a^2} = \sqrt{2}a\f$
+ * \f$ \rm{max}/\sqrt{2} > \rm{max}/2 > a \f$
  */
 template<typename T>
 T COORD_T_MAX_HALF = std::numeric_limits<T>::max()/2;
