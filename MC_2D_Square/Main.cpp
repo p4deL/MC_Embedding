@@ -37,6 +37,8 @@ void tab_init ()
 
         for (int pos_y = 0; pos_y <= pos_x; ++pos_y) {
             // linearized array as only upper triangle needs to be saved.
+            //int sign = -1*((pos_x+pos_y)%2);
+            //tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = sign * slow_pow(pos{pos_x, pos_y});
             tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = slow_pow(pos{pos_x, pos_y});
         }
 

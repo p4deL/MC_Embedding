@@ -134,6 +134,8 @@ double fast_pow(const pos& diff) {
             return tab_value[(abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]];
         }
     }
+    //coord_t sign = -1*((diff[0]+diff[1])%2);
+    //return sign*slow_pow(diff);
 
     return slow_pow(diff);
 }
