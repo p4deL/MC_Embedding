@@ -38,22 +38,22 @@ def round_sci(values_list):
     return results_list
 
 
-def repair_value(path_to_contributions, filename_steps, filename):
+def repair_value(filename_steps, filename):
     """If the target integral value of the regular file is broken use the latest value form the file with all steps
     to restore the original file and return the target integral value.
     """
 
     print("Repairing...") 
     # find target integral value in file with all steps
-    with open(path_to_contributions + "/" + filename_steps, 'r') as file:
+    with open(filename_steps, 'r') as file:
         for last_line in file:  # use latest value
             pass
 
     # target integral value is second value
-    target_integral = last_line.split("\t")[1]
+    target_integral = last_line.split(" ")[1]
 
     # write value to original file
-    with open(path_to_contributions + "/" + filename, "w") as file:
+    with open(filename, "w") as file:
         file.write("# Error: Recovered target integral values\n")
         file.write("# Target integral\n")
         file.write(target_integral)
@@ -80,10 +80,10 @@ def read_target_value_from_file(filename):
         if not target_found:
             print("@" + filename)
             print("No target integral value found.")
-            split_pos = len("mc_embedding")
+            split_pos = filename.find("mc_embedding") + len("mc_embedding")
             filename_steps = filename[:split_pos] + "_steps" + filename[split_pos:]
             
-        return repair_value(path_to_contributions, filename_steps, filename)
+        return repair_value(filename_steps, filename)
 
 
 def process(path_to_contributions, info_tuple):
