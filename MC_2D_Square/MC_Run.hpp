@@ -1,5 +1,5 @@
 /*
- * Random.hpp
+ * MC_Run.hpp
  *
  *  Created on: 2020-12-03
  *      Author: padelhardt
