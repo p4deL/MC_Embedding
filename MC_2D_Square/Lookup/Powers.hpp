@@ -24,7 +24,7 @@ std::vector<double> tab_value_ref(tab_base);
 /** compute powers with integer exponents using bit bit manipulations.
  * See https://de.wikipedia.org/wiki/Bin%C3%A4re_Exponentiation.
  */
-double n_pow_bin(const double base, const uint8_t n)
+double n_pow_bin(const double base, const uint64_t n)
 {
     if (!n)  // n == 0
         return 1.;
@@ -52,7 +52,7 @@ double n_pow_bin(const double base, const uint8_t n)
 
 
 /** compute power with integer exponent by sequentially multiplying the base exp times. */
-double n_pow_int(double base, uint8_t n)
+double n_pow_int(double base, uint64_t n)
 {
     // TODO: Maybe think of a nicer code! However empirically this works pretty well.
     if (n == 0)
@@ -76,7 +76,7 @@ double n_pow_int(double base, uint8_t n)
 /** calculate power integer exponent with as few multiplications as possible. For exponent > 8 call alternative fucntion
  * n_pow_int or n_pow_bin.
  */
-double n_pow(const double base, const uint8_t n)
+double n_pow(const double base, const uint64_t n)
 {
     // switch is empirically the fastest
     switch(n) {
@@ -134,7 +134,9 @@ double fast_pow(const pos& diff) {
             return tab_value[(abs_diff[1] + 1) * abs_diff[1] / 2 + abs_diff[0]];
         }
     }
-    //coord_t sign = -1*((diff[0]+diff[1])%2);
+
+    //int sign = 0;
+    //((diff[0]+diff[1])%2) ? sign = 1 : sign = -1;
     //return sign*slow_pow(diff);
 
     return slow_pow(diff);
