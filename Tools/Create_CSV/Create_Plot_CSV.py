@@ -102,7 +102,7 @@ def create_data_list(dirs, base_name):
 
                 # append values to list
                 sigma = a_dir.split('/')[-1]
-                sigma = round(float(sigma[5:])-1., 5)
+                sigma = round(float(sigma[5:]), 5)
                 output_list.append((sigma, float(lamb), float(dlamb), float(exp), float(dexp)))
         else:
             print("No extrapolation data was found in dir " + a_dir)
