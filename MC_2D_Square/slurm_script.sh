@@ -10,9 +10,6 @@
 
 unset SLURM_EXPORT_ENV
 
-# variables and dirs
-TMPDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
-
 # variables to be set in advance
 declare -a seeds=(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
 sigma=1
@@ -23,6 +20,9 @@ kystring=0
 orderMin=1
 orderMax=6
 sitesMin=2
+
+# variables and dirs
+TMPDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
 
 # Load necessary modules
 module load intelmpi
