@@ -116,4 +116,4 @@ clean:
 	rm -f MC_1d_k*_O*N*
 	Lookup/Num_Print_Steps_New.hpp
 
-.PHONY: all general zero pi clean test generaltest
+.PHONY: gs pi zero zeropi clean test run1 run2

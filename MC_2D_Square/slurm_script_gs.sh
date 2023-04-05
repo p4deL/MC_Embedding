@@ -1,19 +1,17 @@
 #!/bin/bash -l
 #SBATCH --job-name=MC_2D_Square_Ferro
-#SBATCH --partition=work
 #SBATCH --nodes=9
-#SBATCH --ntasks-per-node=20
+#SBATCH --ntasks-per-node=72
 #SBATCH --time=12:00:00
 #SBATCH --mail-user patrick.adelhardt@fau.de
 #SBATCH --mail-type=ALL
-#SBATCH --output=/home/hpc/mpt1/mpt1010h/Runs/MCEmbedding/MC_2D_Square/output/sigma3.out
+#SBATCH --output=output/sigma3.out
 #SBATCH --export=NONE
 
 unset SLURM_EXPORT_ENV
 
 # variables and dirs
 TMPDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
-RESULTSDIR=/home/vault/mpt1/mpt1010h/results/MC/2D_Square/Ising/Ferro/GS_Energy/SIGMA$sigma
 
 # variables to be set in advance
 declare -a seeds=(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
@@ -23,17 +21,12 @@ orderMax=6
 sitesMin=2
 
 # Load necessary modules
-#echo "Loading modules..."
-#module load intel64 
 module load intelmpi
-
-#echo ""
 
 # Create folders
 mkdir -p ${TMPDIR}/bin
 mkdir -p ${TMPDIR}/nohup
 mkdir -p ${TMPDIR}/results
-mkdir -p ${RESULTSDIR}
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
 do
@@ -42,7 +35,7 @@ do
 	do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
 			# copy binaries
-			cp ${HOME}/Runs/MCEmbedding/MC_2D_Square/MC_2d_0qp__O${o}_N${n} ${TMPDIR}/bin
+			cp MC_2d_0qp__O${o}_N${n} ${TMPDIR}/bin
 		fi
 	done
 done
