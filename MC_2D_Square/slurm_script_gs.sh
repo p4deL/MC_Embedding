@@ -18,14 +18,15 @@ orderMax=6
 sitesMin=2
 
 # variables and dirs
-TMPDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
+TMPDIR="/dev/shm/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
+RESDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
 
 # Load necessary modules
 module load intelmpi
 
 # Create folders
-mkdir -p ${TMPDIR}/bin
-mkdir -p ${TMPDIR}/nohup
+mkdir -p ${RESDIR}/bin
+mkdir -p ${RESDIR}/nohup
 mkdir -p ${TMPDIR}/results
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
@@ -35,10 +36,22 @@ do
 	do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
 			# copy binaries
-			cp MC_2d_0qp__O${o}_N${n} ${TMPDIR}/bin
+			cp MC_2d_0qp__O${o}_N${n} ${RESDIR}/bin
 		fi
 	done
 done
+
+# parsing walltime limte from HH:MM:SS format to milliseconds
+limit=$(squeue -h -j $SLURM_JOB_ID -o "%L")
+convert_vals=(3600000 60000 1000)
+walltime=0
+index=2
+while [ $index -ge 0 ]; do
+	walltime=$(( ${walltime} + ${limit##*[:]}*${convert_vals[index]} ))
+	line=${limit%[:]*}
+	((index--))
+done
+
 
 echo 'Writing the Appfile with the programs for mpiexec'
 cd ${TMPDIR}
@@ -53,7 +66,7 @@ do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
 			for seed in "${seeds[@]}"
 			do
-				echo "-np 1 bin/MC_2d_0qp__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
+				echo "-np 1 bin/MC_2d_0qp__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -walltime ${walltime} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
 				echo "# 0qp, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
 			done
 		fi
@@ -64,6 +77,12 @@ echo
 echo "Submitting jobs..."
 
 mpiexec.hydra -configfile mpirun_appfile.txt
+
+echo "MC runs done"
+
+cp -r ${TMPDIR}/results ${RESDIR}
+
+echo "data was copied. Exiting"
 
 exit 
 			
