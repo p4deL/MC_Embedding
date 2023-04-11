@@ -91,6 +91,21 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
             }
         }
 
+        if (strstr(argfield[i], "-walltime")) {
+            uint64_t walltime = atof(argfield[i+1]);
+            // walltime should be greater than two times walltime, so that there is enough time for the slurm_script
+            // to do postprocessing
+            if (walltime <= 2*weight_adjusting_time) {
+                std::cerr << "Walltime must be at least > 2*init_runtime for -walltime option\n";
+                std::abort();
+            }
+
+            // calc num_steps for current run (subtract two times init runtime)
+            infinite_run = false;
+            num_steps = static_cast<double>(walltime-2*weight_adjusting_time)/print_time * print_stepsize;
+
+        }
+
         if (strstr(argfield[i], "-prift")) {
             rift_probability = atof(argfield[i + 1]);
         }

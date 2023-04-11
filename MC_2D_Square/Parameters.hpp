@@ -8,6 +8,8 @@
 #ifndef MC_2D_SQUARE_PARAMETERS_H
 #define MC_2D_SQUARE_PARAMETERS_H
 
+#include "Lookup/Num_Print_Steps.hpp"
+
 // ==== Parameters ================================================================================================== //
 /** \addtogroup Parameters
  *  @{
@@ -21,13 +23,14 @@ double ALPHA = 2 + SIGMA;  // long-range exponent
 double RHO = ALPHA /2; // reference sum exponent
 double GAMMA = RHO;  // rift move exponent
 
+const double output_factor = 2;
+const uint64_t num_weight_adjusting_steps = output_factor*print_stepsize;
+const uint64_t print_time = 300000;
+const uint64_t weight_adjusting_time = output_factor*print_time;
+
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
 double weight_param = 1.;
-#include "Lookup/Num_Print_Steps.hpp"
-const uint64_t num_weight_adjusting_steps = 2*print_stepsize;
-const uint64_t re_center_stepsize = 10000;
-
 double rift_probability = 0.3;
 unsigned int data_run_seed;
 unsigned int weight_run_seed = data_run_seed + 1000;
