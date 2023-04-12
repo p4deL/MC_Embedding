@@ -5,7 +5,6 @@
  *      Author: padelhardt
  */
 
-#include <chrono>
 #include <cstring>
 #include <iomanip>
 #include <sys/stat.h>
@@ -92,18 +91,14 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         }
 
         if (strstr(argfield[i], "-walltime")) {
-            uint64_t walltime = atof(argfield[i+1]);
-            // walltime should be greater than two times walltime, so that there is enough time for the slurm_script
-            // to do postprocessing
-            if (walltime <= 2*weight_adjusting_time) {
-                std::cerr << "Walltime must be at least > 2*init_runtime for -walltime option\n";
+            walltime = atof(argfield[i+1]);
+            infinite_run = false;
+
+            // walltime should be greater than init runtime + print time, so slurm script can do postprocessing
+            if (walltime <= weight_adjusting_time + print_time) {
+                std::cerr << "Walltime must be at least > init_runtime + print_time for -walltime option\n";
                 std::abort();
             }
-
-            // calc num_steps for current run (subtract two times init runtime)
-            infinite_run = false;
-            num_steps = static_cast<double>(walltime-2*weight_adjusting_time)/print_time * print_stepsize;
-
         }
 
         if (strstr(argfield[i], "-prift")) {
@@ -221,12 +216,12 @@ int main(int argc, const char *argv[]) {
     bool prev_calc_avail = check_and_load_previous_calculations();
 
     if (!prev_calc_avail) {
-        auto start = std::chrono::system_clock::now();
+        start_time = std::chrono::system_clock::now();
         determine_weight_constant(num_weight_adjusting_steps);
-        auto end = std::chrono::system_clock::now();
-        double elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-        std::cout << "init time: " << elapsed/1000 << std::endl;
-        write_new_print_steps_to_file(elapsed);
+        current_time = std::chrono::system_clock::now();
+        int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
+        std::cout << "init time: " << elapsed_time/1000 << std::endl;
+        write_new_print_steps_to_file(elapsed_time);
 
         //rng_data.seed_SplitMix(data_run_seed);
         rng_data.seed(data_run_seed);

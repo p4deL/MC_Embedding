@@ -8,6 +8,7 @@
 #ifndef MC_2D_SQUARE_PARAMETERS_H
 #define MC_2D_SQUARE_PARAMETERS_H
 
+#include <chrono>
 #include "Lookup/Num_Print_Steps.hpp"
 
 // ==== Parameters ================================================================================================== //
@@ -25,8 +26,11 @@ double GAMMA = RHO;  // rift move exponent
 
 const double output_factor = 2;
 const uint64_t num_weight_adjusting_steps = output_factor*print_stepsize;
-const uint64_t print_time = 300000;
-const uint64_t weight_adjusting_time = output_factor*print_time;
+const int64_t print_time = 300000;
+const int64_t weight_adjusting_time = output_factor*print_time;
+int64_t walltime = 1e12;
+std::chrono::system_clock::time_point start_time{};
+std::chrono::system_clock::time_point current_time{};
 
 uint64_t num_steps = 1e9;
 uint64_t step = 0;
