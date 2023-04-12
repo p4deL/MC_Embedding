@@ -41,20 +41,26 @@ do
 	done
 done
 
-# parsing walltime limte from HH:MM:SS format to milliseconds
+# parsing walltime limit from HH:MM:SS format to milliseconds
 limit=$(squeue -h -j $SLURM_JOB_ID -o "%L")
-convert_vals=(3600000 60000 1000)
+IFS=":"
+read -a time_array <<< ${limit}
+
+# reverse array
+f() { time_array=("${BASH_ARGV[@]}"); }
+shopt -s extdebug
+f "${time_array[@]}"
+shopt -u extdebug
+
+# parsing walltime limit to milliseconds
+convert_vals=(1000 60000 3600000)
 walltime=0
-index=2
-while [ $index -ge 0 ]; do
-	walltime=$(( ${walltime} + ${limit##*[:]}*${convert_vals[index]} ))
-	line=${limit%[:]*}
-	((index--))
+for (( idx=${#time_array[@]}-1 ; idx>=0 ; idx-- )) ; do
+	walltime=$((${walltime} + ${time_array[idx]}*${convert_vals[idx]}))
 done
 
-
 echo 'Writing the Appfile with the programs for mpiexec'
-cd ${TMPDIR}
+cd ${RESDIR}
 echo "# Config file for the mpiexec command for distributing multiple programs on the hosts \n
 # One parallel job per line. " > mpirun_appfile.txt
 
