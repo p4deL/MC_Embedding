@@ -92,7 +92,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
 
         if (strstr(argfield[i], "-walltime")) {
             walltime = atof(argfield[i+1]);
-            infinite_run = false;
 
             // walltime should be greater than init runtime + print time, so slurm script can do postprocessing
             if (walltime <= weight_adjusting_time + print_time) {
@@ -119,11 +118,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
             num_steps = atof(argfield[i + 1]);
             infinite_run = false;
             num_steps_externally_set = true;
-        }
-
-        if (strstr(argfield[i], "-infinite")) {
-            infinite_run = true;
-            infinite_run_externally_set = true;
         }
 
         if (strstr(argfield[i], "-target")) {

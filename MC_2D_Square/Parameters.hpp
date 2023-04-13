@@ -43,7 +43,6 @@ bool infinite_run = true;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
 bool num_steps_externally_set = false;
-bool infinite_run_externally_set = false;
 bool sigmaSet = false;
 bool rhoSet = false;
 bool gammaSet = false;
