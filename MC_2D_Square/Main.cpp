@@ -134,13 +134,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         }
     }
 
-    if (infinite_run_externally_set && num_steps_externally_set) {
-        std::cerr
-                << "Conflicting arguments: Program set to run infinitely long, but also maximum number of steps given!"
-                << std::endl;
-        exit(1);
-    }
-
 }
 
 
