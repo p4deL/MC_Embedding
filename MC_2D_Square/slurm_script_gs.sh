@@ -18,8 +18,8 @@ orderMax=6
 sitesMin=2
 
 # variables and dirs
-TMPDIR="/dev/shm/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
-RESDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
+TMPDIR="/dev/shm/"
+RESDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/GS_Energy/SIGMA"$sigma
 
 # Load necessary modules
 module load intelmpi
@@ -27,7 +27,7 @@ module load intelmpi
 # Create folders
 mkdir -p ${RESDIR}/bin
 mkdir -p ${RESDIR}/nohup
-mkdir -p ${TMPDIR}/results
+mkdir -p ${RESDIR}/results
 
 for (( o=$orderMin; o<=$orderMax; ++o ))
 do
@@ -86,7 +86,7 @@ mpiexec.hydra -configfile mpirun_appfile.txt
 
 echo "MC runs done"
 
-cp -r ${TMPDIR}/results ${RESDIR}
+sgather -k -r ${TMPDIR} ${RESDIR}/results
 
 echo "data was copied. Exiting"
 

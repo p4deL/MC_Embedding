@@ -22,7 +22,7 @@ orderMax=6
 sitesMin=2
 
 # variables and dirs
-TMPDIR="/dev/shm/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
+TMPDIR="/dev/shm/"
 RESDIR=${WORK}"/Runs/MC/2D_Square/Ising/Ferro/SIGMA"$sigma
 
 
@@ -97,7 +97,7 @@ mpiexec.hydra -configfile mpirun_appfile.txt
 
 echo "MC runs done"
 
-cp -r ${TMPDIR}/results ${RESDIR}
+sgather -k -r ${TMPDIR} ${RESDIR}/results
 
 echo "data was copied. Exiting"
 
