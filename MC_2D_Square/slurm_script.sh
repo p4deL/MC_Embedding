@@ -32,7 +32,6 @@ module load intelmpi
 # Create folders
 mkdir -p ${RESDIR}/bin
 mkdir -p ${RESDIR}/nohup
-mkdir -p ${TMPDIR}/results
 
 # copying binaries
 for (( o=$orderMin; o<=$orderMax; ++o ))
@@ -80,7 +79,7 @@ do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
 			for seed in "${seeds[@]}"
 			do
-				echo "-np 1 bin/MC_2d_k${kstring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -walltime ${walltime} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
+				echo "-np 1 bin/MC_2d_k${kstring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -walltime ${walltime} -target ${TMPDIR} >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
 				echo "#k=${kstring}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
 				#echo "-np 1 bin/MC_2d_kx${kxstring}_ky${kystring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
 				#echo "#kx=${kxstring}, ky=${kystring}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
