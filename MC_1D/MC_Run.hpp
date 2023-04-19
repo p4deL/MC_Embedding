@@ -63,9 +63,10 @@ void one_rift_move(rng_t &rng) {
 
     coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
     State proposed_state = curr_state;
+    coord_t diff = proposed_rift - current_rift;
     for (int i = 0; i != N; ++i) {
         if (proposed_state[i] > base)
-            proposed_state[i] += proposed_rift - current_rift;
+            proposed_state[i] += diff;
     }
 
     Observables proposed_obs(proposed_state);
@@ -120,11 +121,17 @@ void MC_run() {
         // after print_stepsize many steps recenter
         // save progress
         if ((step % print_stepsize) == 0) {
-            //save progress
-            writeCurrentStatusToFile();
             // recenter graph on lattice
             re_center(curr_state);
-            curr_obs.evaluate(curr_state); // need to update sorted pos!
+            //save progress
+            writeCurrentStatusToFile();
+
+            current_time = std::chrono::system_clock::now();
+            int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
+            if (walltime - elapsed_time <= print_time)
+                break;
+
+            //curr_obs.evaluate(curr_state); // need to update sorted pos!
         }
 
     }
@@ -136,7 +143,7 @@ void MC_run() {
 		 C = S[f(a)] / S[f_0(a)]
 	\f]
 */
-void determine_weight_constant(const uint64_t num_steps) {
+void determine_weight_constant(const uint64_t num_wsteps) {
     // seed random number engine
     rng_t rng_weight;
     //rng_weight.seed_SplitMix(weight_run_seed);
@@ -147,20 +154,20 @@ void determine_weight_constant(const uint64_t num_steps) {
     Stats est_ref, est_target;
 
     // do num_steps many moves
-    for (uint64_t wstep = 0; wstep != num_steps; ++wstep) {
-        // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
+    for (uint64_t wstep = 0; wstep != num_wsteps; ++wstep) {
+        // do mc move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
 
         est_ref += curr_obs.reference / curr_obs.weight();
         est_target += curr_obs.target / curr_obs.weight();
     }
 
-    // determine weight_param C = |S[f]/S[f_0]|
+    // determine weight_param c = |s[f]/s[f_0]|
     weight_param = est_target.sum / est_ref.sum;
     std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }
 
-/** Initializes lookup tables (cosine, powers) */
+/** initializes lookup tables (cosine, powers) */
 void tab_init ()
 {
     zeta_rift = slow_zeta(exponent_for_rift_moves);
@@ -169,7 +176,7 @@ void tab_init ()
     for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
     {
         tab_value[pos_x+tab_base] = slow_pow(pos_x);
-        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x);
+        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x); //FIXME Actually this should always be positive
         tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
     }
 

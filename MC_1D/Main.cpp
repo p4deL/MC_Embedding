@@ -1,6 +1,5 @@
 #include "MC_Run.hpp"
 #include <sys/stat.h>
-#include <chrono>
 
 /** 
 	Passing parameters to variables
@@ -25,6 +24,16 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
             }
         }
 
+        if (strstr(argfield[i], "-walltime")) {
+            walltime = atof(argfield[i+1]);
+
+            // walltime should be greater than init runtime + print time, so slurm script can do postprocessing
+            if (walltime <= weight_adjusting_time + print_time) {
+                std::cerr << "Walltime must be at least > init_runtime + print_time for -walltime option\n";
+                std::abort();
+            }
+        }
+
         if (strstr(argfield[i], "-prift")) {
             rift_probability = atof(argfield[i + 1]);
         }
@@ -42,12 +51,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         if (strstr(argfield[i], "-Nsteps")) {
             num_steps = atof(argfield[i + 1]);
             infinite_run = false;
-            num_steps__externally_set = true;
-        }
-
-        if (strstr(argfield[i], "-infinite")) {
-            infinite_run = true;
-            infinite_run_externally_set = true;
         }
 
         if (strstr(argfield[i], "-target")) {
@@ -62,13 +65,6 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
                 throw std::ios_base::failure("Target folder not accessible.");
             }
         }
-    }
-
-    if (infinite_run_externally_set && num_steps__externally_set) {
-        std::cerr
-                << "Conflicting arguments: Program set to run infinitely long, but also maximum number of steps given!"
-                << std::endl;
-        exit(1);
     }
 
     if (!alphaSet) {
@@ -114,12 +110,12 @@ int main(int argc, const char *argv[]) {
     bool prev_calc_avail = check_and_load_previous_calculations();
 
     if (!prev_calc_avail) {
-        auto start = std::chrono::system_clock::now();
+        start_time = std::chrono::system_clock::now();
         determine_weight_constant(num_weight_adjusting_steps);
-        auto end = std::chrono::system_clock::now();
-        double elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-        std::cout << "init time: " << elapsed/1000 << std::endl;
-        writeNewPrintStepsToFile(elapsed);
+        current_time = std::chrono::system_clock::now();
+        int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
+        std::cout << "init time: " << elapsed_time/1000 << std::endl;
+        writeNewPrintStepsToFile(elapsed_time);
 
         // reset site positions
         for (int j = 0; j != N; ++j)

@@ -29,7 +29,6 @@ doc :
 gs:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 8 9 10 11; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -41,7 +40,6 @@ gs:
 pi:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 2 3 4 5 6 7 8 9; do \
 		for NSITES in 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -53,7 +51,6 @@ pi:
 zero:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \

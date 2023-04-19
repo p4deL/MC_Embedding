@@ -6,7 +6,7 @@ CXXFLAGS = -std=c++11 -Wall -Wextra -O3 -DNDEBUG
 
 test:
 	source $$MODULESHOME/init/bash; module load gcc; module load boost
-	g++ -std=c++11 -Wall -Wextra -O2 -pg -DNDEBUG -D K=0 -D NSITES=6 -D PCUTORDER=10 -o MC_1d_k0_test Main.cpp
+	g++ -std=c++11 -Wall -Wextra -O2 -pg -DNDEBUG -D K=0 -D NSITES=3 -D PCUTORDER=3 -o MC_1d_k0_test Main.cpp
 
 run:
 	source $$MODULESHOME/init/bash; module load gcc; module load boost
@@ -28,7 +28,6 @@ doc :
 gs:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 8 9 10 11; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -40,7 +39,6 @@ gs:
 pi:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -52,7 +50,6 @@ pi:
 zero:
 	source $$MODULESHOME/init/bash; \
 	module load gcc; \
-	module load boost; \
 	for ORDER in 1 2 3 4 5 6 7 8 9; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \

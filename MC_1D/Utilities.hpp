@@ -98,8 +98,6 @@ double estimate_target_integral(const Stats &est_ref, const Stats &est_target)
 }
 
 
-
-
 // ===== run variables ===================
 State curr_state;
 Observables curr_obs;

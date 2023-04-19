@@ -120,11 +120,17 @@ void MC_run() {
         // after print_stepsize many steps recenter
         // save progress
         if ((step % print_stepsize) == 0) {
-            //save progress
-            writeCurrentStatusToFile();
             // recenter graph on lattice
             re_center(curr_state);
-            curr_obs.evaluate(curr_state); // need to update sorted pos!
+            //save progress
+            writeCurrentStatusToFile();
+
+            current_time = std::chrono::system_clock::now();
+            int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
+            if (walltime - elapsed_time <= print_time)
+                break;
+
+            //curr_obs.evaluate(curr_state); // need to update sorted pos
         }
 
     }
@@ -136,7 +142,7 @@ void MC_run() {
 		 C = S[f(a)] / S[f_0(a)]
 	\f]
 */
-void determine_weight_constant(const uint64_t num_steps) {
+void determine_weight_constant(const uint64_t num_wsteps) {
     // seed random number engine
     rng_t rng_weight;
     rng_weight.seed(weight_run_seed);
@@ -146,7 +152,7 @@ void determine_weight_constant(const uint64_t num_steps) {
     Stats est_ref, est_target;
 
     // do num_steps many moves
-    for (uint64_t wstep = 0; wstep != num_steps; ++wstep) {
+    for (uint64_t wstep = 0; wstep != num_wsteps; ++wstep) {
         // do MC move and update stat estimate (ref.sum = <f_0/pi> and target.sum = <f/pi>, ...)
         one_move(rng_weight);
 
