@@ -60,7 +60,7 @@ def param_use(argv):
     elif quantity == "gsenergy":
         min_order = 1
         max_nsite_offset = 0
-        quantity = "0qp_gs_energy" 
+        quantity = "gs_energy"
     else:
         print("given quantity is unknown.")
         usage()
