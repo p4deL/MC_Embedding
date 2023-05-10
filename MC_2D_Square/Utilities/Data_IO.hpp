@@ -34,26 +34,26 @@ std::string get_output_filename(unsigned int sd) {
     std::stringstream ss;
 
 #ifdef GS
-    ss << "mc_embedding_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_2d_square_model_gs_energy_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
 #else
 
 #ifdef KX
 #if KX == 0 and KY == 0
-    ss << "mc_embedding_2d_square_model_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_2d_square_model_quantity_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO ? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N << "_seed" << sd << ".dat";
 #elif KX == 3 && KY == 3
-    ss << "mc_embedding_2d_square_model_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_2d_square_model_quantity_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
            << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #elif KX == 0 && KY == 3
-    ss << "mc_embedding_2d_square_model_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_2d_square_model_quantity_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #elif KX == 3 && KY == 0
-    ss << "mc_embedding_2d_square_model_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_2d_square_model_quantity_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #endif
 #else
-    ss << "mc_embedding_2d_square_model_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA
+    ss << "mc_embedding_2d_square_model_quantity_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA
        << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
        <<  "_seed" << sd << ".dat";
 #endif
@@ -68,26 +68,26 @@ std::string get_steps_output_filename(unsigned int sd) {
     std::stringstream ss;
 
 #ifdef GS
-    ss << "mc_embedding_steps_2d_square_model_0qp_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_steps_2d_square_model_gs_energy_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
 #else
 
 #ifdef KX
 #if KX == 0 and KY == 0
-    ss << "mc_embedding_steps_2d_square_model_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_steps_2d_square_model_quantity_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO ? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N << "_seed" << sd << ".dat";
 #elif KX == 3 && KY == 3
-    ss << "mc_embedding_steps_2d_square_model_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_steps_2d_square_model_quantity_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #elif KX == 0 && KY == 3
-    ss << "mc_embedding_steps_2d_square_model_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_steps_2d_square_model_quantity_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #elif KX == 3 && KY == 0
-    ss << "mc_embedding_steps_2d_square_model_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+    ss << "mc_embedding_steps_2d_square_model_quantity_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
        << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
 #endif
 #else
-    ss << "mc_embedding_steps_2d_square_model_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma"
+    ss << "mc_embedding_steps_2d_square_model_quantity_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma"
        << SIGMA << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
        <<  "_seed" << sd << ".dat";
 #endif
