@@ -170,7 +170,7 @@ def process(path_to_contributions, info_tuple):
 
 	# write result to gap series file
 	if quantity == "1qp_sw": max_order -= 1
-	with open(path_to_contributions + "/" + quantity + "_series_" + momentum + info_string + "_sigma" + str(sigma) + "_order"
+	with open(path_to_contributions + "/" + quantity + "_" + momentum + "series_" + info_string + "_sigma" + str(sigma) + "_order"
 						+ str(max_order) + ".csv", 'w') as out_file:
 		out_file.write("order,prefactor,error,relative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
@@ -180,7 +180,7 @@ def process(path_to_contributions, info_tuple):
 				out_file.write(str(count) + "," + str(pair[0]) + "," + str(pair[1]) + "," + str(fabs(pair[1] / pair[0])) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/" + quantity + "_series_" + momentum + info_string + "_sigma" + str(sigma) + "_order" + str(
+	with open(path_to_contributions + "/" + quantity + "_" + momentum + "series_" + info_string + "_sigma" + str(sigma) + "_order" + str(
 		max_order)
 						+ ".tex", 'w') as out_file:
 		out_file.write('\[\n')
