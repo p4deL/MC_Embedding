@@ -160,7 +160,8 @@ def process(path_to_contributions, info_tuple):
 	# extract momentum
 	momentum = info_string.rsplit('_', 1)[1]
 	info_string = info_string.replace('_' + momentum, '')
-	if momentum == "0qp":
+	if momentum == "energy":
+		info_string = info_string.replace('_gs', '')
 		momentum = ''
 	else:
 		momentum += '_'
