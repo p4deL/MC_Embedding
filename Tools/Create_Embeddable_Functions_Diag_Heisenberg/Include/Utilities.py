@@ -205,9 +205,28 @@ def convert(poly_list, sym_factor, lookup_table):
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
 		if (int(bond[0]) + int(offset)) % 2 == 0:
-			out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			#out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			out_str = out_str.replace("h" + str(bond[0]), "pow_s" + str(bond[2]) + "s" + str(bond[1]))
 		else:
-			out_str = out_str.replace("h" + str(bond[0]), "fast_pow_diag(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			#out_str = out_str.replace("h" + str(bond[0]), "fast_pow_diag(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+			out_str = out_str.replace("h" + str(bond[0]), "pow_diag_s" + str(bond[2]) + "s" + str(bond[1]))
 
 	return out_str
+
+
+def get_pow_var_str(n_vertices, ret_str):
+	"""Return string defining power variables."""
+
+	site_list = ["s" + str(i) for i in range(n_vertices)]
+	pow_var_str = ""
+	for idx, site1 in enumerate(reversed(site_list[1:])):
+		for site2 in reversed(site_list[:-(idx+1)]):
+			pow_str = "pow_" + site1 + site2
+			if pow_str in ret_str:
+				pow_var_str += "\t\t\tdouble " + pow_str + " = " + "fast_pow(" + site1 + ", " + site2 + ");\n"
+			pow_diag_str = "pow_diag_" + site1 + site2
+			if pow_diag_str in ret_str:
+				pow_var_str += "\t\t\tdouble " + pow_diag_str + " = " + "fast_pow_diag(" + site1 + ", " + site2 + ");\n"
+
+	return pow_var_str
 
