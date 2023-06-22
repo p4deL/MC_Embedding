@@ -98,6 +98,7 @@ def convert(poly_list, sym_factor, lookup_table):
 	#						contribution of monomial1 																		contribution of monomial 2,				...
 	data_list = []
 
+
 	# iterate over monomials
 	for monomial in poly_list:
 		inner_list = []  # entry for single monomial
@@ -180,6 +181,11 @@ def convert(poly_list, sym_factor, lookup_table):
 
 	out_str = ""
 
+
+	# convert remaining powers to c++ format
+	#for bond in lookup_table:
+	#	out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+
 	# once again iterate over monomials, but this time reduced list
 	for idx, monomial in enumerate(data_list):
 		# individual symmetry number for this specific process
@@ -202,9 +208,24 @@ def convert(poly_list, sym_factor, lookup_table):
 			else:
 				out_str += "*n_pow(h" + param_number + ", " + exponent + ")"
 
+
 	# convert remaining powers to c++ format
 	for bond in lookup_table:
-		out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+		#out_str = out_str.replace("h" + str(bond[0]), "fast_pow(s" + str(bond[2]) + ", s" + str(bond[1]) + ")")
+		out_str = out_str.replace("h" + str(bond[0]), "pow_s" + str(bond[2]) + "s" + str(bond[1]))
 
 	return out_str
 
+
+def get_pow_var_str(n_vertices, ret_str):
+	"""Return string defining power variables."""
+
+	site_list = ["s" + str(i) for i in range(n_vertices)]
+	pow_var_str = ""
+	for idx, site1 in enumerate(reversed(site_list[1:])):
+		for site2 in reversed(site_list[:-(idx+1)]):
+			pow_str = "pow_" + site1 + site2
+			if pow_str in ret_str:
+				pow_var_str += "\t\t\tdouble " + pow_str + " = " + "fast_pow(" + site1 + ", " + site2 + ");\n"
+
+	return pow_var_str

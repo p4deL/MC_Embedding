@@ -155,6 +155,7 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_0qp_list, n_vert
 		out_file.write("\t\t\tpos s" + str(n_even) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load 0qp contribution of graph
+	ret_str = ""
 	for graph in graph_0qp_list:
 		graph_name = graph[0]
 		sym_number_global = graph[1]
@@ -164,10 +165,13 @@ def write_0qp_file(out_file, path_to_graph_contributions, graph_0qp_list, n_vert
 		with open(path_to_graph_contributions + "/order" + str(curr_order) + "/" + graph_name + "_0qp.dat", "r") as file:
 			contribution = file.read().replace("\n", "")
 
-		# if non-zero contribution, convert
 		if contribution != "" and contribution != "0" and contribution != "0.":
 			poly_list = util.contribution_to_poly_list(contribution)
-			out_file.write("\t\t\tret += " + util.convert(poly_list, "1/" + str(sym_number_global), lookup_table) + ";\n")
+			ret_str += "\t\t\tret += " + util.convert(poly_list, "1/" + str(sym_number_global), lookup_table) + ";\n"
+
+	# predefine pow variables to aviod calculating the same powers more than once
+	pow_var_str = util.get_pow_var_str(n_vertices, ret_str)
+	out_file.write("\n" + pow_var_str + "\n" + ret_str)
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
@@ -198,6 +202,7 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 		out_file.write("\t\t\tpos s" + str(n_even) + " = state[" + str(n) + "];\n")
 
 	# iterate over graph names and load contribution of graph
+	ret_str = ""
 	for graph in graph_list:
 		graph_name = graph[0]
 		process_list = graph[2]
@@ -218,11 +223,14 @@ def write_k_file(out_file, path_to_graph_contributions, graph_list, n_vertices, 
 			if contribution != "" and contribution != "0" and contribution != "0.":
 				poly_list = util.contribution_to_poly_list(contribution)
 				if i == j or k_equal_0:  # cosine is always one in this case
-					out_file.write("\t\t\tret += " + util.convert(poly_list, sym_factor, lookup_table) + ";\n")
+					ret_str += "\t\t\tret += " + util.convert(poly_list, sym_factor, lookup_table) + ";\n"
 				else:
-					out_file.write(
-						"\t\t\tret += (" + util.convert(poly_list, sym_factor, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
-							i) + ");\n")
+					ret_str += "\t\t\tret += (" + util.convert(poly_list, sym_factor, lookup_table) + ")*cos_k(s" + str(j) + "-s" + str(
+							i) + ");\n"
+
+	# predefine pow variables to aviod calculating the same powers more than once
+	pow_var_str = util.get_pow_var_str(n_vertices, ret_str)
+	out_file.write("\n" + pow_var_str + "\n" + ret_str)
 
 	out_file.write("\n\t\t\treturn ret;\n")
 	out_file.write("\t\t}\n")
