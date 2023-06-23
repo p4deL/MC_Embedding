@@ -65,6 +65,11 @@ for (( idx=${#time_array[@]}-1 ; idx>=0 ; idx-- )) ; do
 	walltime=$((${walltime} + ${time_array[idx]}*${convert_vals[idx]}))
 done
 
+# subtract extra 5min buffer from walltime
+walltime=$(($walltime - 300000))
+echo "walltime: "
+echo $walltime
+
 echo 'Writing the Appfile with the programs for mpiexec'
 cd ${RESDIR}
 
