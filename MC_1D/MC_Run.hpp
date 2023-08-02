@@ -166,8 +166,6 @@ void mc_run() {
             if (walltime - elapsed_time <= print_time)
                 break;
 
-            // FIXME: Do I need this?
-            //curr_obs.evaluate(curr_state); // need to update sorted pos!
         }
 
     }
