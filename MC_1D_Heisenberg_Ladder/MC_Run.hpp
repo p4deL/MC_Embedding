@@ -130,7 +130,6 @@ void MC_run() {
             if (walltime - elapsed_time <= print_time)
                 break;
 
-            //curr_obs.evaluate(curr_state); // need to update sorted pos
         }
 
     }
