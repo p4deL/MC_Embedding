@@ -1,25 +1,49 @@
-#include "DataIO.hpp"
+/*
+ * MC_Run.hpp
+ *
+ *  Created on: 2023-07-31
+ *      Author: padelhardt
+ */
+
+#ifndef MC_1D_MC_RUN_H
+#define MC_1D_MC_RUN_H
+
+//#include <algorithm>
+#include "Lookup/Probabilities.hpp"
+#include "Utilities/Data_IO.hpp"
+#include "Utilities/Observables.hpp"
+#include "Utilities/Position.hpp"
+#include "Utilities/Random.hpp"
+#include "Utilities/State.hpp"
+#include "Utilities/Stats.hpp"
+
+// ===== MC Run ===================================================================================================== //
+/** \addtogroup MCRun
+ *  @{
+ */
+
 
 /**
-	Draw random uniform number between \f$ x \in \left[0,1\right) \f$ and reject if \f$ x \ge p_{accept} \f$.
-*/
+ *	Draw random uniform number between \f$ x \in \left[0,1\right) \f$ and reject if \f$ x \ge p_{accept} \f$.
+ */
 bool metropolis_rejects(double p_accept, rng_t &rng) {
     return (random_uniform(rng) >= p_accept);
 }
 
+
 /**
-	Shift moves are the most common MC moves. Which draw a random difference \f$ \vec{\Delta} \f$ 
-	within (-N, N), where N is the number of sites of the graph. The selected site is moved by 
-	\f$ \vec{\Delta} \f$ and we accept with
-	\f[
- 		p_{accept} = \frac{\pi(b)}{pi(a)}. 
-	\f] 
-*/
+ *	Shift moves are the most common MC moves. Which draw a random difference \f$ \vec{\Delta} \f$
+ *	within (-N, N), where N is the number of sites of the graph. The selected site is moved by
+ *	\f$ \vec{\Delta} \f$ and we accept with
+ *	\f[
+ * 		p_{accept} = \frac{\pi(b)}{pi(a)}.
+ *	\f]
+ */
 void one_shift_move(rng_t &rng) {
     // determine which particle to move
-    long which_to_move = random_int(0, N - 1, rng);
-    coord_t old_position = curr_state[which_to_move];
-    coord_t new_position = old_position + random_int(-N, N, rng);
+    unsigned int which_to_move = random_int(0, N - 1, rng);
+    pos old_position = curr_state[which_to_move];
+    pos new_position = old_position + random_int(-N, N, rng);
 
     // check for overlaps, reject if found
     if (new_position != old_position) {
@@ -32,8 +56,9 @@ void one_shift_move(rng_t &rng) {
         }
     }
 
+    // obtain new state by adding new position
     curr_state[which_to_move] = new_position;
-    Observables proposed_obs(curr_state);
+    Observables proposed_obs{curr_state};
 
     double p_accept = proposed_obs.weight() / curr_obs.weight();
 
@@ -45,35 +70,42 @@ void one_shift_move(rng_t &rng) {
         curr_obs = proposed_obs;
 }
 
+
 /**
-	Rift moves are implement to downsize the graph on the lattice in order to return to embedding 
-	contributions with larger weights. We choose a random offset site and and calculate a new rift
-	by (draw new position relative to reference site) drawing from a double-sided \f$ \zeta \f$-distribution. 
-	We accept with 
-	\f[
- 		p_{accept} = \frac{\pi(b)A(b)}{\pi(a)A(a)}, 
-	\f]
-	where \f$ A \f$ is the rift probability. 
-*/
+ *	Rift moves are implement to downsize the graph on the lattice in order to return to embedding
+ *	contributions with larger weights. We choose a random offset site and and calculate a new rift
+ *	by (draw new position relative to reference site) drawing from a double-sided \f$ \zeta \f$-distribution.
+ *	We accept with
+ *	\f[
+ * 		p_{accept} = \frac{\pi(b)A(b)}{\pi(a)A(a)},
+ *	\f]
+ *	where \f$ A \f$ is the rift probability.
+ */
 void one_rift_move(rng_t &rng) {
-    long where_to_rift = random_int(0, N - 2, rng);
+    // determine current rift
+    unsigned int where_to_rift = random_int(0, N - 2, rng);
     coord_t base = curr_obs.sorted_pos[where_to_rift];
     coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
                            - curr_obs.sorted_pos[where_to_rift];
 
-    coord_t proposed_rift = random_zeta(exponent_for_rift_moves, rng);
+    // draw from zeta distribution (x>0) for proposed rift
+    coord_t proposed_rift = random_zeta(rng);
+
+    // determine proposed state
     State proposed_state = curr_state;
     coord_t diff = proposed_rift - current_rift;
     for (int i = 0; i != N; ++i) {
         if (proposed_state[i] > base)
+            // add to diff to all states at positions larger than base
             proposed_state[i] += diff;
     }
 
+    // evaluate proposed observable
     Observables proposed_obs(proposed_state);
 
-    // Metropolis-Hastings
-    double p_accept = (proposed_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, current_rift)) /
-            (curr_obs.weight() * fast_prob_zeta(exponent_for_rift_moves, proposed_rift));
+    // Metropolis-Hastings acceptence probability
+    double p_accept = ( proposed_obs.weight() * fast_prob_inv_rift(proposed_rift) ) /
+                      ( curr_obs.weight() * fast_prob_inv_rift(current_rift) );
 
     if (!metropolis_rejects(p_accept, rng)) {
         // accept move
@@ -85,10 +117,11 @@ void one_rift_move(rng_t &rng) {
 
 }
 
+
 /** 
-	One MC move. Draw random number for particle to move and a second random number in [0,1). 
-	If the second number is smaller than rift probability do a rift_move otherwise do a shift_move. 
-*/
+ *	One MC move. Draw random number for particle to move and a second random number in [0,1).
+ *	If the second number is smaller than rift probability do a rift_move otherwise do a shift_move.
+ */
 void one_move(rng_t &rng) {
     try {
         double rand_num = random_uniform(rng);
@@ -98,15 +131,17 @@ void one_move(rng_t &rng) {
             one_shift_move(rng);
     }
     catch (OverflowError) {
+        //overflow_counter++
+
         // ignore. individual steps assure that previous state
         // is restored, i.e. the step is rejected.
     }
 }
 
 /** 
-	MC loop. Updating estimates and recentering State 
-*/
-void MC_run() {
+ *	MC loop. Updating estimates and recentering State
+ */
+void mc_run() {
 
     curr_obs.evaluate(curr_state);
 
@@ -131,6 +166,7 @@ void MC_run() {
             if (walltime - elapsed_time <= print_time)
                 break;
 
+            // FIXME: Do I need this?
             //curr_obs.evaluate(curr_state); // need to update sorted pos!
         }
 
@@ -138,11 +174,11 @@ void MC_run() {
 }
 
 /** 
-	Determine constant C for probability constant \f$ \pi(a) \f$:
-	\f[
-		 C = S[f(a)] / S[f_0(a)]
-	\f]
-*/
+ *	Determine constant C for probability constant \f$ \pi(a) \f$:
+ *	\f[
+ *		 C = S[f(a)] / S[f_0(a)]
+ *	\f]
+ */
 void determine_weight_constant(const uint64_t num_wsteps) {
     // seed random number engine
     rng_t rng_weight;
@@ -167,17 +203,6 @@ void determine_weight_constant(const uint64_t num_wsteps) {
     std::cout << "# target/ref (weight parameter) = " << weight_param << std::endl;
 }
 
-/** initializes lookup tables (cosine, powers) */
-void tab_init ()
-{
-    zeta_rift = slow_zeta(exponent_for_rift_moves);
-    zeta_alpha = slow_zeta(ALPHA);
+/** @} */
 
-    for(int pos_x = -tab_base; pos_x <= tab_base; ++pos_x)
-    {
-        tab_value[pos_x+tab_base] = slow_pow(pos_x);
-        tab_value_zeta[pos_x+tab_base] = slow_prob_zeta(exponent_for_rift_moves, pos_x); //FIXME Actually this should always be positive
-        tab_value_cosine[pos_x+tab_base] = slow_cos_k(pos_x);
-    }
-
-}
+#endif //MC_1D_MC_RUN_H

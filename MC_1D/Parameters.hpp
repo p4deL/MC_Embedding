@@ -1,20 +1,28 @@
-#include <array>
+/*
+ * Parameters.hpp
+ *
+ *  Created on:
+ *      Author: padelhardt
+ */
+
+#ifndef MC_1D_PARAMETERS_H
+#define MC_1D_PARAMETERS_H
+
 #include <chrono>
+#include "Lookup/Num_Print_Steps.hpp"
 
-const int N = NSITES;
-const int ORDER = PCUTORDER;
+//const int N = NSITES;
+const int32_t ORDER = PCUTORDER;
 
-typedef int64_t coord_t;
-typedef std::array<coord_t, N> State;
+//typedef int64_t coord_t;
+//typedef std::array<coord_t, N> State;
 
 // Parameters
-double ALPHA = 2.0;
-double exponent_for_rift_moves = ALPHA;
+double SIGMA = 2.0;
+double ALPHA = 1 + SIGMA;
+double GAMMA = ALPHA;
+double RHO = ALPHA;
 
-uint64_t num_steps = 1e9;
-uint64_t step = 0;
-double weight_param = 1.;
-#include "Lookup/Num_Print_Steps.hpp"
 const double output_factor = 2;
 const uint64_t num_weight_adjusting_steps = output_factor*print_stepsize;
 const int64_t print_time = 300000;
@@ -23,15 +31,28 @@ int64_t walltime = 1e12;
 std::chrono::system_clock::time_point start_time{};
 std::chrono::system_clock::time_point current_time{};
 
+uint64_t num_steps = 1e9;
+uint64_t step = 0;
+double weight_param = 1.;
 double rift_probability = 0.3;
 unsigned int data_run_seed;
-unsigned int weight_run_seed = 42;
+unsigned int weight_run_seed = data_run_seed + 1000;
 
 bool infinite_run = true;
 bool seed_externally_set = false;
 bool wseed_externally_set = false;
-bool infinite_run_externally_set = false;
-bool alphaSet = false;
+bool num_steps_externally_set = false;
+bool sigmaSet = false;
+bool rhoSet = false;
+bool gammaSet = false;
+
+// base size of lookup tables
+const int tab_base = 200000;
+
+//unsigned int overflow_counter = 0;
+//int accept = 0;
+//int rift = 0;
+
 
 
 //int accept = 0;
@@ -43,3 +64,6 @@ bool alphaSet = false;
 #else
 	bool kSet = true;	
 #endif
+
+
+#endif //MC_1D_PARAMETERS_H

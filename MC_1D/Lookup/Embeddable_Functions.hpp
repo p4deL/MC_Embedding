@@ -1,4 +1,10 @@
-#include "Table.hpp"
+#ifndef MC_1D_EMBEDDABLE_FUNCTIONS_H
+#define MC_1D_EMBEDDABLE_FUNCTIONS_H
+
+
+#include "Cosines.hpp"
+#include "Powers.hpp"
+#include "../Utilities/State.hpp"
 
 #ifdef GS
 	#ifdef K
@@ -19,3 +25,5 @@
 		#include "Embeddable_Functions_K.hpp"
 	#endif
 #endif
+
+#endif //MC_1D_EMBEDDABLE_FUNCTIONS_H

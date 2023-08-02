@@ -78,7 +78,7 @@ double fast_prob_zeta(double alpha, coord_t x)
 coord_t random_zeta(double alpha, rng_t &rng)
 {
   // see if we want to return 0
-  if(random_uniform(rng) < 1. / fast_zeta(alpha) )
+  if(random_uniform(rng) < zeta_norm 1. / fast_zeta(alpha) )
     return 1;
   // 2...infty:
   // simple rejection-sampling scheme

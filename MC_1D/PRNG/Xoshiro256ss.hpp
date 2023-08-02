@@ -1,6 +1,9 @@
-//
-// Created by padelhardt on 2022-04-08.
-//
+/*
+ * Xoshiro256ss.hpp
+ *
+ *  Created on: 2022-04-08
+ *      Author: padelhardt
+ */
 
 #ifndef MC_1D_PRNG_XOSHIRO256SS_H
 #define MC_1D_PRNG_XOSHIRO256SS_H

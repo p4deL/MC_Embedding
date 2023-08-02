@@ -1,15 +1,67 @@
-#include "MC_Run.hpp"
+/*
+ * Main.cpp
+ *
+ *  Created on:
+ *      Author: padelhardt
+ */
+
+#include <cstring>
+#include <iomanip>
 #include <sys/stat.h>
+#include "Parameters.hpp"
+#include "Lookup/Probabilities.hpp"
+#include "Lookup/Powers.hpp"
+#include "Utilities/Data_IO.hpp"
+#include "Utilities/Position.hpp"
+#include "Utilities/Random.hpp"
+#include "Utilities/State.hpp"
+#include "Utilities/Stats.hpp"
+#include "MC_Run.hpp"
+
+// ===== Main ======================================================================================================= //
+/** \addtogroup Main
+ *  @{
+ */
+
+/** initializes lookup tables (cosine, powers) */
+void tab_init () {
+
+    zeta_norm = 1. / zeta(GAMMA);
+    reference_integral = n_pow(zeta(RHO), N-1) * tgamma(N+1);
+
+    for(int pos_x = 0; pos_x <= tab_base; ++pos_x) {
+        tab_value.at(pos_x) = slow_pow(pos_x);
+        tab_value_inv_rift.at(pos_x) = slow_prob_inv_rift(pos_x);
+
+        #ifndef GS
+            #ifndef K
+                tab_value_cosine.at(pos_x) = slow_cos_k(pos_x);
+            #endif
+        #endif
+
+    }
+}
+
 
 /** 
-	Passing parameters to variables
-*/
+ *	Passing parameters to variables
+ */
 void start_param_use(int numb_of_arguments, const char *argfield[]) {
     for (int i = 1; i < numb_of_arguments; i++) {
-        if (strstr(argfield[i], "-alpha")) {
-            ALPHA = atof(argfield[i + 1]);
-            exponent_for_rift_moves = ALPHA;
-            alphaSet = true;
+        if (strstr(argfield[i], "-sigma")) {
+            SIGMA = atof(argfield[i + 1]);
+            ALPHA = DIM + SIGMA;
+            sigmaSet = true;
+        }
+
+        if (strstr(argfield[i], "-rho")) {
+            RHO = atof(argfield[i + 1]);
+            rhoSet = true;
+        }
+
+        if (strstr(argfield[i], "-gamma")) {
+            GAMMA = atof(argfield[i + 1]);
+            gammaSet = true;
         }
 
         if (strstr(argfield[i], "-k")) {
@@ -25,7 +77,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         }
 
         if (strstr(argfield[i], "-walltime")) {
-            walltime = atof(argfield[i+1]);
+            walltime = atof(argfield[i + 1]);
 
             // walltime should be greater than init runtime + print time, so slurm script can do postprocessing
             if (walltime <= weight_adjusting_time + print_time) {
@@ -51,6 +103,7 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         if (strstr(argfield[i], "-Nsteps")) {
             num_steps = atof(argfield[i + 1]);
             infinite_run = false;
+            num_steps_externally_set = true;
         }
 
         if (strstr(argfield[i], "-target")) {
@@ -60,37 +113,45 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
 
             // Check if folder is accessible
             struct stat buffer;
-            if (!(stat(output_file_path.c_str(), &buffer) == 0)) {
+            if (stat(output_file_path.c_str(), &buffer) != 0) {
                 std::cerr << "ERROR: Target folder does not exist. Exiting..." << std::endl;
                 throw std::ios_base::failure("Target folder not accessible.");
             }
         }
     }
 
-    if (!alphaSet) {
-        std::cerr << "Set value for alpha!" << std::endl;
-        exit(1);
-    }
-
-#ifndef K
-#ifndef GS
-    if (!kSet) {
-        std::cerr << "Set value for k!" << std::endl;
-        exit(1);
-    }
-#endif
-#endif
-
 }
 
 /**
-	Main function. Initializes filenames, constants, states, sets precision and checks
-	whether there are previous calculations available. After weight constant is determine_weight
-	MC run is started.
-*/
+ *	Main function. Initializes filenames, constants, states, sets precision and checks
+ *	whether there are previous calculations available. After weight constant is determine_weight
+ *	MC run is started.
+ */
 int main(int argc, const char *argv[]) {
     /* Init parameters */
     start_param_use(argc, argv);
+
+    if ( !sigmaSet ) {
+        std::cerr << "Set value for sigma!" << std::endl;
+        exit(1);
+    }
+    if ( !rhoSet ) {
+        RHO = ALPHA;
+        std::cerr << "# No value for RHO set, using RHO=" << RHO << std::endl;
+    }
+    if ( !gammaSet ) {
+        GAMMA = RHO;
+        std::cerr << "# No value for GAMMA set, using GAMMA=" << GAMMA << std::endl;
+    }
+
+    #ifndef K
+        #ifndef GS
+            if (!kSet) {
+                std::cerr << "Set value for k!" << std::endl;
+                exit(1);
+            }
+        #endif
+    #endif
 
     init_output_filename(data_run_seed);
     init_steps_output_filename(data_run_seed);
@@ -117,30 +178,33 @@ int main(int argc, const char *argv[]) {
         std::cout << "init time: " << elapsed_time/1000 << std::endl;
         writeNewPrintStepsToFile(elapsed_time);
 
-        // reset site positions
-        for (int j = 0; j != N; ++j)
-            curr_state[j] = j;
-
         //rng_data.seed_SplitMix(data_run_seed);
         rng_data.seed(data_run_seed);
 
-        output_file.open(absolute_output_filename__steps.c_str(), std::ios::app);
+        output_file.open(absolute_output_filename_steps.c_str(), std::ios::app);
         output_file << "# Step\tRunning mean\tVertex positions" << std::endl;
         output_file.close();
     }
 
+    // reset site positions
+    for (int j = 0; j != N; ++j)
+        curr_state[j] = j;
 
     std::cout << "# System positions initialized to: \n# ";
     for (int j = 0; j != N; ++j)
         std::cout << curr_state[j] << " ";
-    std::cout << std::endl << std::endl;
+    std::cout << "\n\n";
 
     if (weight_param == 0) {
         // these graph do not contribute so target integral should to zero but do not divide by zero
         total_est_ref.sum = 1;
         writeCurrentStatusToFile();
+        std::cerr << "No graph contributions for O=" << PCUTORDER << " N=" << N << "." << std::endl;
+        std::cerr << "Terminating program." << std::endl;
     } else
-        MC_run();
+        mc_run();
 
     return 0;
 }
+
+/** @} */

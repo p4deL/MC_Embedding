@@ -1,6 +1,9 @@
-//
-// Created by padelhardt on 2022-04-08.
-//
+/*
+ * SplitMix64.hpp
+ *
+ *  Created on: 2022-04-08
+ *      Author: padelhardt
+ */
 
 #ifndef MC_1D_PRNG_SPLITMIX64_H
 #define MC_1D_PRNG_SPLITMIX64_H
