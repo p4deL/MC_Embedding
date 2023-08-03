@@ -12,17 +12,17 @@ test:
 
 run:
 	source $$MODULESHOME/init/bash; module load gcc/12.1.0;
-	$(CXX) $(CXXFLAGS) -D K=3 -D NSITES=7 -D PCUTORDER=6 -o MC_1d_kPi__O1_N2 Main.cpp
-	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 4 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 5 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 6 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 7 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 8 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 9 -prift 0.3 -alpha 8 -target results/ &
-	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -alpha 8 -target results/ &
+	$(CXX) $(CXXFLAGS) -D K=1 -D NSITES=7 -D PCUTORDER=6 -o MC_1d_kPi__O1_N2 Main.cpp
+	./MC_1d_kPi__O1_N2 -dseed 1 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 2 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 3 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 4 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 5 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 6 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 7 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 8 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 9 -prift 0.3 -sigma 8 -target results/ &
+	./MC_1d_kPi__O1_N2 -dseed 10 -prift 0.3 -sigma 8 -target results/ &
 
 doc :
 	doxygen MCEmbedding.dox

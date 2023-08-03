@@ -83,7 +83,7 @@ void one_shift_move(rng_t &rng) {
  */
 void one_rift_move(rng_t &rng) {
     // determine current rift
-    unsigned int where_to_rift = random_int(0, N - 2, rng);
+    int64_t where_to_rift = random_int(0, N - 2, rng);
     coord_t base = curr_obs.sorted_pos[where_to_rift];
     coord_t current_rift = curr_obs.sorted_pos[where_to_rift + 1]
                            - curr_obs.sorted_pos[where_to_rift];
@@ -158,6 +158,7 @@ void mc_run() {
         if ((step % print_stepsize) == 0) {
             // recenter graph on lattice
             re_center(curr_state);
+            curr_obs.update_sorted_pos(curr_state);
             //save progress
             writeCurrentStatusToFile();
 

@@ -122,6 +122,7 @@ void MC_run() {
         if ((step % print_stepsize) == 0) {
             // recenter graph on lattice
             re_center(curr_state);
+			curr_obs.update_sorted_pos(curr_state);
             //save progress
             writeCurrentStatusToFile();
 

@@ -77,6 +77,13 @@ struct Observables
                 reference *= fast_pow_ref(dist);
         }
 	}
+
+    /** update sorted_pos member variable by sorting state positions */
+    void update_sorted_pos(const State &state) {
+        sorted_pos = state;
+        std::sort(sorted_pos.begin(), sorted_pos.end());
+    }
+
 	
 	/** Computes current weight with observables \f$ f(a), f_0 $\f$ and global weight parameter \f$C\f$ */
 	double weight() const { return std::hypot(weight_param*reference, target); }

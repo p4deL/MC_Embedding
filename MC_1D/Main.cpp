@@ -168,10 +168,11 @@ int main(int argc, const char *argv[]) {
     for (int j = 0; j != N; ++j)
         curr_state[j] = j;
 
+
+    start_time = std::chrono::system_clock::now();
     bool prev_calc_avail = check_and_load_previous_calculations();
 
     if (!prev_calc_avail) {
-        start_time = std::chrono::system_clock::now();
         determine_weight_constant(num_weight_adjusting_steps);
         current_time = std::chrono::system_clock::now();
         int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
@@ -184,11 +185,11 @@ int main(int argc, const char *argv[]) {
         output_file.open(absolute_output_filename_steps.c_str(), std::ios::app);
         output_file << "# Step\tRunning mean\tVertex positions" << std::endl;
         output_file.close();
-    }
 
-    // reset site positions
-    for (int j = 0; j != N; ++j)
-        curr_state[j] = j;
+        // reset site positions
+        for (int j = 0; j != N; ++j)
+            curr_state[j] = j;
+    }
 
     std::cout << "# System positions initialized to: \n# ";
     for (int j = 0; j != N; ++j)

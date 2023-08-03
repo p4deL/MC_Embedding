@@ -45,14 +45,21 @@ struct Observables
 
         // calc reference integrand
         reference = 1.;
-        sorted_pos = state;
-        std::sort(sorted_pos.begin(), sorted_pos.end());
+
+        // init sorted_pos
+        update_sorted_pos(state);
 
         for (int idx = 1; idx < N; ++idx)
         {
             coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
             reference *= fast_pow(dist);
         }
+    }
+
+    /** update sorted_pos member variable by sorting state positions */
+    void update_sorted_pos(const State &state) {
+        sorted_pos = state;
+        std::sort(sorted_pos.begin(), sorted_pos.end());
     }
 
 

@@ -47,7 +47,7 @@ bool rhoSet = false;
 bool gammaSet = false;
 
 // base size of lookup tables
-const int tab_base = 200000;
+const int tab_base = 200001;
 
 //unsigned int overflow_counter = 0;
 //int accept = 0;
