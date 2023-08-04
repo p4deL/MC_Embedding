@@ -181,7 +181,7 @@ void determine_weight_constant(const uint64_t num_wsteps) {
 
     }
 
-    // determine weight_param C = |S[f]/S[f_0]|
+    // determine weight_param C = |S[f_0]/S[f]|
     weight_param = std::abs(est_ref.sum / est_target.sum);
     std::cout << "# ref/target (weight parameter) = " << weight_param << '\n';
 }
