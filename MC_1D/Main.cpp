@@ -175,7 +175,7 @@ int main(int argc, const char *argv[]) {
     if (!prev_calc_avail) {
         determine_weight_constant(num_weight_adjusting_steps);
         current_time = std::chrono::system_clock::now();
-        int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
+        double elapsed_time = static_cast<double>(std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count());
         std::cout << "init time: " << elapsed_time/1000 << std::endl;
         writeNewPrintStepsToFile(elapsed_time);
 
