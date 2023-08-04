@@ -29,7 +29,7 @@ void tab_init () {
     zeta_norm = 1. / zeta(GAMMA);
     reference_integral = n_pow(zeta(RHO), N-1) * tgamma(N+1);
 
-    for(int pos_x = 0; pos_x <= tab_base; ++pos_x) {
+    for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
         tab_value.at(pos_x) = slow_pow(pos_x);
         tab_value_inv_rift.at(pos_x) = slow_prob_inv_rift(pos_x);
 
