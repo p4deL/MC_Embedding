@@ -1,7 +1,7 @@
 #ifndef MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
 #define MC_2D_SQUARE_EMBEDDABLE_FUNCTIONS_H
 
-#include "Cosines.h"
+#include "Cosines.hpp"
 #include "Powers.hpp"
 #include "../Utilities/State.hpp"
 

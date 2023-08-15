@@ -1,7 +1,7 @@
 SHELL:=/bin/bash
 SHARED_SOURCES = Lookup/Num_Print_Steps.hpp Lookup/Embeddable_Functions.hpp Makefile
 
-CXX = icpc
+CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O3 -DNDEBUG
 
 
@@ -9,37 +9,37 @@ debug:
 	g++ -g -std=c++17 -Wall -Wextra -DNDEBUG -D KX=0 -D KY=0 -D NSITES=5 -D PCUTORDER=4 -o MC_2D_Square Main.cpp
 
 test:
-	source $$MODULESHOME/init/bash; module load gcc;
-	g++ -std=c++17 -Wall -Wextra -O2 -pg -DNDEBUG -D GS -D NSITES=2 -D PCUTORDER=2 -o MC_2d_0qp_O2_N2 Main.cpp
+	source $$MODULESHOME/init/bash; module load gcc/12.1.0;
+	$(CXX) -ftime-trace -std=c++17 -Wall -Wextra -O2 -pg -DNDEBUG -D GS -D NSITES=2 -D PCUTORDER=2 -o MC_2d_0qp_O2_N2 Main.cpp
 	#./MC_2d_0qp_O2_N2 -dseed 1 -prift 0.3 -sigma 1 -target results/ &
 
 run1:
-	source $$MODULESHOME/init/bash; module load gcc;
-	g++ -std=c++17 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=0 -D KY=0 -D NSITES=4 -D PCUTORDER=4 -o MC_1d_k0__O4_N4 Main.cpp
-	./MC_1d_k0__O4_N4 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_k0__O4_N4 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
+	source $$MODULESHOME/init/bash; module load gcc/12.1.0;
+	$(CXX) $(CXXFLAGS) -D KX=0 -D KY=0 -D NSITES=4 -D PCUTORDER=4 -o MC_2d_Square_k0__O4_N4 Main.cpp
+	./MC_2D_Square_k0__O4_N4 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_k0__O4_N4 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
 
 run2:
-	source $$MODULESHOME/init/bash; module load gcc;
-	g++ -std=c++17 -static -g -Wall -Wextra -O3 -DNDEBUG -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_1d_kPi__O2_N3 Main.cpp
-	./MC_1d_kPi__O2_N3 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
-	./MC_1d_kPi__O2_N3 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
+	source $$MODULESHOME/init/bash; module load gcc/12.1.0;
+	$(CXX) $(CXXFLAGS) -D KX=3 -D KY=3 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_Square_kPi__O2_N3 Main.cpp
+	./MC_2D_Square_kPi__O2_N3 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 4 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 5 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 6 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 7 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 8 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 9 -prift 0.3 -sigma 2 -target results/ &
+	./MC_2D_Square_kPi__O2_N3 -dseed 10 -prift 0.3 -sigma 2 -target results/ &
 
 
 
@@ -48,7 +48,7 @@ doc :
 
 gs:
 	source $$MODULESHOME/init/bash; \
-	module load intel/2022.1.0; \
+	module load gcc/12.1.0; \
 	for ORDER in 2 3 4 5 6 7 8 9 10 11 12 13; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10 11 12 13; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 1 )) ] ; then \
@@ -59,7 +59,7 @@ gs:
 
 pi:
 	source $$MODULESHOME/init/bash; \
-	module load intel/2022.1.0; \
+	module load gcc/12.1.0; \
 	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -70,7 +70,7 @@ pi:
 
 zero:
 	source $$MODULESHOME/init/bash; \
-	module load intel/2022.1.0; \
+	module load gcc/12.1.0; \
 	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -81,7 +81,7 @@ zero:
 
 zeropi:
 	source $$MODULESHOME/init/bash; \
-	module load intel/2022.1.0; \
+	module load gcc/12.1.0; \
 	for ORDER in 1 2 3 4 5 6 7 8 9 10 11; do \
 		for NSITES in 2 3 4 5 6 7 8 9 10 11 12; do \
 			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
@@ -113,7 +113,7 @@ MC1D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
  
 
 clean:
-	rm -f MC_1d_k*_O*N*
+	rm -f MC_2d_Square_k*_O*N*
 	Lookup/Num_Print_Steps_New.hpp
 
 .PHONY: gs pi zero zeropi clean test run1 run2
