@@ -49,8 +49,7 @@ struct Observables
         // init sorted_pos
         update_sorted_pos(state);
 
-        for (int idx = 1; idx < N; ++idx)
-        {
+        for (int idx = 1; idx < N; ++idx) {
             coord_t dist = sorted_pos[idx-1] - sorted_pos[idx];
             reference *= fast_pow(dist);
         }

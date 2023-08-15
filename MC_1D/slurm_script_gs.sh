@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=MC_1D_Ferro
+#SBATCH --job-name=MC_1D_GS
 #SBATCH --nodes=9
 #SBATCH --ntasks-per-node=72
 #SBATCH --time=12:00:00
