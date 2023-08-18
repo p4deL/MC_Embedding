@@ -12,6 +12,7 @@
 #include <iostream>
 #include <sstream>
 #include "Int128.hpp"
+#include "K_String.hpp"
 #include "Observables.hpp"
 #include "Random.hpp"
 #include "State.hpp"
@@ -32,67 +33,17 @@ std::ofstream output_file;
 /** construct output filename for end-result file. */
 std::string get_output_filename(unsigned int sd) {
     std::stringstream ss;
-
-#ifdef GS
-    ss << "mc_embedding_2d_square_model_gs_energy_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
-#else
-
-#ifdef KX
-#if KX == 0 and KY == 0
-    ss << "mc_embedding_2d_square_model_quantity_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO ? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N << "_seed" << sd << ".dat";
-#elif KX == 3 && KY == 3
-    ss << "mc_embedding_2d_square_model_quantity_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-           << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#elif KX == 0 && KY == 3
-    ss << "mc_embedding_2d_square_model_quantity_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#elif KX == 3 && KY == 0
-    ss << "mc_embedding_2d_square_model_quantity_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#endif
-#else
-    ss << "mc_embedding_2d_square_model_quantity_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma" << SIGMA
-       << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
-       <<  "_seed" << sd << ".dat";
-#endif
-#endif
-
-    return ss.str();
+    ss << "mc_embedding_2d_square_model_" << quantity << "_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N  << "_seed" << sd << ".dat";
+    return ss.str();;
 }
 
 
 /** construct output filename for step file */
 std::string get_steps_output_filename(unsigned int sd) {
     std::stringstream ss;
-
-#ifdef GS
-    ss << "mc_embedding_steps_2d_square_model_gs_energy_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N <<  "_seed" << sd << ".dat";
-#else
-
-#ifdef KX
-#if KX == 0 and KY == 0
-    ss << "mc_embedding_steps_2d_square_model_quantity_k0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO ? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N << "_seed" << sd << ".dat";
-#elif KX == 3 && KY == 3
-    ss << "mc_embedding_steps_2d_square_model_quantity_kPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#elif KX == 0 && KY == 3
-    ss << "mc_embedding_steps_2d_square_model_quantity_kx0_kyPi_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#elif KX == 3 && KY == 0
-    ss << "mc_embedding_steps_2d_square_model_quantity_kxPi_ky0_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
-       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N  << "_seed" << sd << ".dat";
-#endif
-#else
-    ss << "mc_embedding_steps_2d_square_model_quantity_kx" << kx << "ky" << ky << "_steps_order" << ORDER << "_sigma"
-       << SIGMA << "_rho" << RHO << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "")<< "_N" << N
-       <<  "_seed" << sd << ".dat";
-#endif
-#endif
-
+    ss << "mc_embedding_steps_2d_square_model_" << quantity << "_order" << ORDER << "_sigma" << SIGMA << "_rho" << RHO
+       << (GAMMA != RHO? "_gamma" + std::to_string(GAMMA) : "") << "_N" << N  << "_seed" << sd << ".dat";
     return ss.str();
 }
 
@@ -189,11 +140,11 @@ void write_current_status_to_file() {
 
     output_file << "# Number of vertices N" << '\n' << N << "\n\n" ;
 
-    output_file << "# sigma" << '\n' << SIGMA << "\n\n";
+    output_file << "# Sigma" << '\n' << SIGMA << "\n\n";
 
-    output_file << "# rho" << '\n' << RHO << "\n\n";
+    output_file << "# Rho" << '\n' << RHO << "\n\n";
 
-    output_file << "# gamma" << '\n' << GAMMA << "\n\n";
+    output_file << "# Gamma" << '\n' << GAMMA << "\n\n";
 
     output_file << "# Reference integral" << '\n' << reference_integral << "\n\n";
 

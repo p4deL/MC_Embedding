@@ -1,5 +1,5 @@
 /*
- * Cosines.hpp
+ * K_String.hpp
  *
  *  Created on: 2023-08-02
  *      Author: padelhardt
@@ -38,7 +38,8 @@
     #else
       #error for given preprocessor variable K no output string added yet
     #endif
-            std::string quantity = "quantity_" + kstring;
+
+    std::string quantity = "quantity_" + kstring;
 #else
     #ifdef GS
         std::string quantity = "quantity";
