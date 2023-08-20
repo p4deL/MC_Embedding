@@ -13,6 +13,140 @@
 #include "../Parameters.hpp"
 #include "../Utilities/Position.hpp"
 
+
+#if defined KX && defined KY
+    #if KX == 0 && KY == 0
+    double kx = 0, ky = 0;
+    inline int cos_k(const pos& p) { (void) p; return 1; } // Suppress unused parameter warning
+    inline int slow_cos_k(const pos& p) { return cos_k(p); }
+
+    #elif KX == 1 && KY == 1
+        #warning Compiling code for k=(PI,PI)
+        double kx = 3.141592653589793, ky = 3.141592653589793;
+
+        inline int cos_k(const pos& p) {
+            if((p[0] + p[1])%2==0) // is even
+                return 1;
+            else
+                return -1;
+        }
+
+        inline int slow_cos_k(const pos& p) { return cos_k(p); }
+
+    #elif KX == 1 && KY == 0 || KX == 0 && KY == 1
+
+        #if KX == 1
+            #warning Compiling code for k=(PI,0)
+            double kx = 3.141592653589793, ky = 0;
+            int idx = 0;
+        #else
+            #warning Compiling code for k=(0,PI)
+            double kx = 0, ky = 3.141592653589793;
+            ind idx = 1;
+        #endif
+
+        inline int cos_k(const pos& p) {
+            if(p[idx]%2==0)
+                return 1;
+            else
+                return -1;
+        }
+
+        inline int slow_cos_k(const pos& p) { return cos_k(p); }
+
+    #elif KX == 12 && KY == 12
+
+        #warning Compiling code for k=(PI/2,PI/2)
+        double kx = 1.5707963267948966, ky = 1.5707963267948966;
+        const int period = 4;
+        std::array<int,period*period> tab_val_cosine{};
+        for(int i = 0; i < period; ++i)
+            for(int j = 0; j < period; ++j)
+                tab_val_cosine.at(i*period+j) = static_cast<int>(std::cos(kx*i+ky*j));
+
+        inline int cos_k(const pos& p) {
+            return tab_val_coine[abs(p%period)];
+        }
+
+        inline int slow_cos_k(const pos& p) { return cos_k(p); }
+
+
+    #elif KX == 12 && KY == 0 || KX == 0 && KY == 12
+
+        #if KX == 12
+            #warning Compiling code for k=(PI/2,0)
+            double kx = 1.5707963267948966, ky = 0;
+            int idx = 0;
+        #else
+            #warning Compiling code for k=(0,PI/2)
+            double kx = 0, ky = 1.5707963267948966;
+            int idx = 1;
+        #endif
+
+    #elif KX == 14 && KY == 14
+        #warning Compiling code for k=(PI/4,PI/4)
+        double kx = 0.7853981633974483, ky = 0.7853981633974483;
+
+    #elif KX == 14 && KY == 0 || KX == 0 && KY == 14
+        #if KX == 14
+            #warning Compiling code for k=(PI/4,0)
+            double kx = 0.7853981633974483, ky = 0;
+            int idx = 0;
+        #else
+            #warning Compiling code for k=(0,PI/4)
+            double kx = 0, ky = 0.7853981633974483;
+            int idx = 1;
+        #endif
+
+    #elif KX == 34 && KY === 34
+        #warning Compiling code for k=(3PI/4,3PI/4)
+        double kx = 2.356194490192345, ky = 2.356194490192345;
+
+    #elif KX == 34 && KY == 0 || KX == 0 && KY == 34
+        #if KX == 34
+            #warning Compiling code for k=(3PI/4,0)
+            double kx = 2.356194490192345, ky = 0;
+            int idx = 0;
+        #else
+            #warning Compiling code for k=(0,3PI/4)
+            double kx = 0, ky = 2.356194490192345;
+            int idx = 1;
+        #endif
+
+    #elif KX == 1 && KY == 14 || KX == 14 && KY == 1
+        #if KX == 1
+            #warning Compiling code for k=(PI,PI/4)
+            double kx = 3.141592653589793, ky = 0.7853981633974483;
+        #else
+            #warning Compiling code for k=(PI/4,PI)
+            double kx = 0.7853981633974483, ky = 3.141592653589793;
+        #endif
+
+    #elif KX == 1 && KY == 12 || KX == 12 && KY == 1
+        #if KX == 1
+            #warning Compiling code for k=(PI,PI/2)
+            double kx = 3.141592653589793, ky = 1.5707963267948966;
+        #else
+            #warning Compiling code for k=(PI/2,PI)
+            double kx = 1.5707963267948966, ky = 3.141592653589793;
+        #endif
+
+    #elif KX == 1 && KY == 34 || KX == 34 && KY == 1
+        #if KX == 1
+            #warning Compiling code for k=(PI,3PI/4)
+            double kx = 3.141592653589793, ky = 2.356194490192345;
+        #else
+            #warning Compiling code for k=(3PI/4,PI)
+            double kx = 2.356194490192345, ky = 3.141592653589793;
+        #endif
+
+    #endif
+
+#endif
+
+
+
+
 #ifndef GS
     #if !defined KX && !defined KY
         std::vector<std::vector<double>> tab_value_cosine(tab_base, std::vector<double>(2*tab_base+1));
@@ -41,6 +175,8 @@
         bool kxSet = true, kySet = true;
     #endif
 #endif
+
+
 
 
 // ===== multiples =========================

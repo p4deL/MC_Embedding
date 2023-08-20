@@ -146,8 +146,7 @@ void mc_run() {
             int64_t elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time).count();
             if (walltime - elapsed_time <= print_time)
                 break;
-            // need to update sorted pos! FIXME: Do I need this?
-            //curr_obs.evaluate(curr_state);
+
         }
 
     }

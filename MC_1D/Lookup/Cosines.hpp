@@ -50,7 +50,7 @@
         #endif
 
         int tab_val_cosine[] = {1, 0, -1, 0};
-        int period = std::size(tab_val_cosine);
+        const int period = std::size(tab_val_cosine);
         inline int cos_k(const coord_t p) {
             return tab_val_cosine[abs(p%period)];
         }
@@ -68,7 +68,7 @@
         #endif
 
         double tab_val_cosine[] = {1., 1./std::sqrt(2), 0., -1./std::sqrt(2), -1., -1./std::sqrt(2), 0, 1./std::sqrt(2)};
-        int period = std::size(tab_val_cosine);
+        const int period = std::size(tab_val_cosine);
         inline double cos_k(const coord_t p) {
             return tab_val_cosine[abs(p%period)];
         }
@@ -87,7 +87,7 @@
         #endif
 
         double tab_val_cosine[] = {1., -1./std::sqrt(2), 0., 1./std::sqrt(2), -1., 1./std::sqrt(2), 0, -1./std::sqrt(2)};
-        int period = std::size(tab_val_cosine);
+        const int period = std::size(tab_val_cosine);
         inline double cos_k(const coord_t p) {
             return tab_val_cosine[abs(p%period)];
         }
@@ -106,7 +106,7 @@
         #endif
 
         double tab_val_cosine[] = {1., 1./2, -1./2, -1., -1./2, 1./2};
-        int period = std::size(tab_val_cosine);
+        const int period = std::size(tab_val_cosine);
         inline double cos_k(const coord_t p) {
             return tab_val_cosine[abs(p%period)];
         }
@@ -125,7 +125,7 @@
         #endif
 
         double tab_val_cosine[] = {1., -1./2, -1./2};
-        int period = std::size(tab_val_cosine);
+        const int period = std::size(tab_val_cosine);
         inline double cos_k(const coord_t p) {
             return tab_val_cosine[abs(p%period)];
         }
