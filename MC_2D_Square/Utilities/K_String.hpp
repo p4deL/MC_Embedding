@@ -5,11 +5,11 @@
  *      Author: padelhardt
  */
 
-#include <string>
-
-
 #ifndef MC_2D_SQUARE_K_STRING_H
 #define MC_2D_SQUARE_K_STRING_H
+
+#include <string>
+#include "../Lookup/Cosines.hpp"
 
 #if defined KX && defined KY
 
@@ -20,16 +20,10 @@
         std::string kxstring = "kxPi";
     #elif KX == 12
         std::string kxstring = "kxPi2";
-    #elif KX == 32
-        std::string kxstring = "kx3Pi2";
     #elif KX == 14
         std::string kxstring = "kxPi4";
     #elif KX == 34
         std::string kxstring = "kx3Pi4";
-    #elif KX == 54
-        std::string kxstring = "kx5Pi4";
-    #elif KX == 74
-        std::string kxstring = "kx7Pi4";
     #else
         #error for given preprocessor variable KX no output string added yet
     #endif
@@ -41,16 +35,10 @@
         std::string kystring = "kyPi";
     #elif KY == 12
         std::string kystring = "kyPi2";
-    #elif KY == 32
-        std::string kystring = "ky3Pi2";
     #elif KY == 14
         std::string kystring = "kyPi4";
     #elif KY == 34
         std::string kystring = "ky3Pi4";
-    #elif KY == 54
-        std::string kystring = "ky5Pi4";
-    #elif KY == 74
-        std::string kystring = "ky7Pi4";
     #else
         #error for given preprocessor variable KX no output string added yet
     #endif
@@ -67,7 +55,7 @@
             #error Setting only KY is not supported atm
         #endif
 
-        std::string quantity = "quantity_kx" + std::to_string(kx) + "_ky" + std::tostring(ky);
+        std::string quantity = "quantity_kx" + std::to_string(kx) + "_ky" + std::to_string(ky);
     #endif
 #endif
 

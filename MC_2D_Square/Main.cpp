@@ -24,10 +24,11 @@
  */
 
 /** initialize lookup tables (cosine, powers for reference integral, target and rift probabilities) */
-void tab_init ()
-{
+void tab_init () {
     double_sided_zeta_norm = 1. / (2*zeta(GAMMA)-1.);
     reference_integral = n_pow(2*zeta(RHO)-1., 2*N-2);
+    // init cosine lookup tables if necessary
+    init_cos_k();
 
     for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
         // use .at() instead of [] to check ranges when initializing
@@ -41,15 +42,6 @@ void tab_init ()
             //tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = sign * slow_pow(pos{pos_x, pos_y});
             tab_value.at((pos_x + 1) * pos_x / 2 + pos_y) = slow_pow(pos{pos_x, pos_y});
         }
-
-        #ifndef GS
-            #if !defined KX && !defined KY
-            for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
-                tab_value_cosine.at(pos_x).at(tab_base+pos_y) = slow_cos_k(pos{pos_x, pos_y});
-            }
-            #endif
-        #endif
-
     }
 }
 
@@ -74,18 +66,28 @@ void start_param_use(int numb_of_arguments, const char *argfield[]) {
         }
 
         if (strstr(argfield[i], "-kx")) {
+            // TODO don't abuse me
             kx = atof(argfield[i + 1]);
             kxSet = true;
+            #ifdef KY
+                std::cerr << "Don't set kx if KX debug symbol is already defined\n";
+                std::abort();
+            #endif
         }
 
         if (strstr(argfield[i], "-ky")) {
+            // TODO don't abuse me
             ky = atof(argfield[i + 1]);
             kySet = true;
+            #ifdef KY
+                std::cerr << "Don't set ky if KY debug symbol is already defined\n";
+                std::abort();
+            #endif
         }
 
         if (strstr(argfield[i], "-N")) {
             if (N != atof(argfield[i + 1]) && !strstr(argfield[i], "-Nsteps")) {
-                std::cerr << "don't abuse me\n";
+                std::cerr << "Don't abuse me\n";
                 std::abort();
             }
         }

@@ -65,6 +65,10 @@ pos abs(const pos& position) {
     return pos{abs(position[0]), abs(position[1])};
 }
 
+/** calculate componentwise modulo */
+pos operator% (const pos& position, const int dividor) {
+    return pos{position[0]%dividor, position[1]%dividor};
+}
 
 /** stream out as tuple. */
 std::ostream& operator<< (std::ostream& os, const pos& rhs) {
