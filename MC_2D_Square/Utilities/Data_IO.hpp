@@ -50,12 +50,14 @@ std::string get_steps_output_filename(unsigned int sd) {
 
 /** create output path + filename for end result file  */
 void init_output_filename(unsigned int sd) {
+    init_quantity_str();  // if KX and KY not fixed during compile time, quantity str must be updated with vals of kx and ky
     absolute_output_filename = output_file_path + get_output_filename(sd);
 }
 
 
 /** create output path + filename for step file  */
 void init_steps_output_filename(unsigned int sd) {
+    init_quantity_str();  // if KX and KY not fixed during compile time, quantity str must be updated with vals of kx and ky
     absolute_output_filename_steps = output_file_path + get_steps_output_filename(sd);
 }
 

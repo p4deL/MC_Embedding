@@ -8,6 +8,7 @@
 #ifndef MC_2D_SQUARE_K_STRING_H
 #define MC_2D_SQUARE_K_STRING_H
 
+#include <sstream>
 #include <string>
 #include "../Lookup/Cosines.hpp"
 
@@ -40,10 +41,15 @@
     #elif KY == 34
         std::string kystring = "ky3Pi4";
     #else
-        #error for given preprocessor variable KX no output string added yet
+        #error for given preprocessor variable KY no output string added yet
     #endif
 
     std::string quantity = "quantity_" + kxstring + "_" + kystring;
+
+    // if KX, KY fixed during compile time this is a dummy function
+    void init_quantity_str() { }
+
+
 #else
     #ifdef GS
         std::string quantity = "quantity";
@@ -55,7 +61,16 @@
             #error Setting only KY is not supported atm
         #endif
 
+        // default
         std::string quantity = "quantity_kx" + std::to_string(kx) + "_ky" + std::to_string(ky);
+
+        // if kx, ky passed by commandline args, this functions needs to be called
+        void init_quantity_str() {
+            std::stringstream ss;
+            ss << "quantity_kx" << kx << "_ky" << ky;
+            quantity = ss.str();
+        }
+
     #endif
 #endif
 

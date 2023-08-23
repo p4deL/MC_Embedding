@@ -87,8 +87,11 @@
         std::array<double,period> tab_val_cosine{period};
 
         void init_cos_k() {
-            for(int i = 0; i < period; ++i)
-                tab_val_cosine.at(i) = static_cast<double>(std::cos(ks[idx]*i));
+            double eps = 1e-15;
+            for(int i = 0; i < period; ++i) {
+                double cos_val = std::cos(ks[idx]*i);
+                tab_val_cosine.at(i) = std::abs(cos_val) < eps ? 0. : cos_val;
+            }
         }
 
         inline double cos_k(const pos& p) {
@@ -118,16 +121,19 @@
              #error Cosine lookup table not yet implemented for given KX and KY
         #endif
 
-        std::array<double,period*period> tab_val_cosine{0};
-        void init_cos_k() {
-            for(int i = 0; i < period; ++i)
-                for(int j = 0; j < period; ++j)
-                    tab_val_cosine.at(i*period+j) = static_cast<double>(std::cos(kx*i+ky*j));
+        std::array<double,period> tab_val_cosine{0};
+
+		void init_cos_k() {
+            double eps = 1e-15;
+            for(int i = 0; i < period; ++i) {
+                double cos_val = std::cos(kx*i);
+                tab_val_cosine.at(i) = std::abs(cos_val) < eps ? 0. : cos_val;
+            }
         }
 
         inline double cos_k(const pos& p) {
-            pos abs_mod_pos = abs(p%period);
-            return tab_val_cosine[abs_mod_pos[0]*period+abs_mod_pos[1]];
+			coord_t abs_mod_diff = abs((p[0]+p[1])%period);
+            return tab_val_cosine[abs_mod_diff];
         }
 
         inline double slow_cos_k(const pos& p) { return cos_k(p); }
@@ -179,9 +185,13 @@
 
             std::array<double,period_x*period_y> tab_val_cosine{};
             void init_cos_k() {
-                for(int i = 0; i < period_x; ++i)
-                    for(int j = 0; j < period_y; ++j)
-                        tab_val_cosine.at(i*period_y+j) = std::cos(kx*i+ky*j);
+                double eps = 1e-15;
+                for(int i = 0; i < period_x; ++i) {
+                    for(int j = 0; j < period_y; ++j) {
+                        double cos_val = std::cos(kx*i+ky*j);
+                        tab_val_cosine.at(i*period_y+j) = std::abs(cos_val) < eps ? 0. : cos_val;
+                    }
+                }
             }
 
             inline double cos_k(const pos& p) {
@@ -196,7 +206,7 @@
 
 // if only one K is defined, throw an error as this is not yet supported
 #elif defined KX && !defined KY || !defined KY && defined KY
-    #ifdef KX
+#ifdef KX
         #error Setting only KX is not supported atm
     #else
         #error Setting only KY is not supported atm
@@ -204,51 +214,52 @@
 
 // if both KX and KY are not defined we must set them via commandline argument or it is GS
 #else
-    #ifndef GS
-        #warning Compiling code for arbitrary k=(KX,KY). Using Lookup table for cosines
-        double kx=0, ky=0; // default k=(0,0)
-        bool kxSet = false, kySet = false;
-        std::vector<std::vector<double>> tab_value_cosine(tab_base, std::vector<double>(2*tab_base+1));
-        #warning Compiling code for arbitrary k=(KX,KY). Using Lookup table for cosines
+#ifndef GS
+#warning Compiling code for arbitrary k=(KX,KY). Using Lookup table for cosines
+double kx, ky; // default k=(0,0)
+bool kxSet = false, kySet = false;
+std::vector<std::vector<double>> tab_val_cosine(tab_base, std::vector<double>(2*tab_base+1));
 
-        // FIXME: for very large distances the narrowing conversion can have significant consequences? cos(narrowed arg) -> wrong sign
-        // FIXME: Especially  relevant for very small sigma
-        // FIXME: One should just avoid using this kind of lookup table and instead defined one like above
 
-        inline double slow_cos_k(const pos& p) { return std::cos(kx*p[0] + ky*p[1]); }
+// FIXME: for very large distances the narrowing conversion can have significant consequences? cos(narrowed arg) -> wrong sign
+// FIXME: Especially  relevant for very small sigma
+// FIXME: One should just avoid using this kind of lookup table and instead defined one like above
 
-        void init_cos_k() {
-            for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
-                for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
-                    tab_value_cosine.at(pos_x).at(tab_base + pos_y) = slow_cos_k(pos{pos_x, pos_y});
-                }
-            }
+inline double slow_cos_k(const pos& p) { return std::cos(kx*p[0] + ky*p[1]); }
+
+void init_cos_k() {
+    for(int pos_x = 0; pos_x < tab_base; ++pos_x) {
+        for (int pos_y = -tab_base; pos_y <= tab_base; ++pos_y) {
+            tab_val_cosine.at(pos_x).at(tab_base + pos_y) = slow_cos_k(pos{pos_x, pos_y});
+        }
+    }
+}
+
+inline double cos_k ( const pos& p ) {
+    // exploiting symmetry cos(-kx*x+ky*y) = cos(kx*x-ky*y) so we can fix x to be positive.
+    if ((p[0] > -tab_base && p[0] < tab_base) && (p[1] >= -tab_base && p[1] <= tab_base)) {
+        if (p[0] < 0 && p[1] < 0) {
+            return tab_val_cosine[-p[0]][tab_base - p[1]];
+        } else if (p[0] < 0 && p[1] >= 0) {
+            return tab_val_cosine[-p[0]][tab_base - p[1]];
         }
 
-        inline double cos_k ( const pos& p ) {
-            if ((p[0] > -tab_base && p[0] < tab_base) && (p[1] >= -tab_base && p[1] <= tab_base)) {
-                if (p[0] < 0 && p[1] < 0)
-                    //return tab_value_cosine.at(-p[0]).at(tab_base-p[1]);
-                    return tab_value_cosine[-p[0]][tab_base - p[1]];
-                else if (p[0] < 0 && p[1] >= 0)
-                    //return tab_value_cosine.at(-p[0]).at(tab_base+p[1]);
-                    return tab_value_cosine[-p[0]][tab_base + p[1]];
+        return tab_val_cosine[p[0]][tab_base + p[1]];
+    }
 
-                return tab_value_cosine[p[0]][tab_base + p[1]];
-                //return tab_value_cosine.at(p[0]).at(tab_base+p[1]);
-            }
-
-            return slow_cos_k(p);
-        }
-    #else
-        #warning Compiling code for GS (ground-state energy)
+    return slow_cos_k(p);
+}
+#else
+#warning Compiling code for GS (ground-state energy)
         // dummy variables for GS
         bool kxSet, kySet = false;
         double kx, ky;
         void init_cos_k() { } // dummy function for GS
-    #endif
+#endif
 
 #endif
+
+
 
 //----------------------------------------------------------------------------------------------------------------------
 
