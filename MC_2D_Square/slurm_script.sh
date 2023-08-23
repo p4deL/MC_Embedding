@@ -13,7 +13,6 @@ unset SLURM_EXPORT_ENV
 # variables to be set in advance
 declare -a seeds=(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
 sigma=1
-kstring=0
 kxstring=0
 kystring=0
 
@@ -41,8 +40,7 @@ do
 	do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ] ; then
 			# copy binaries
-			cp MC_2d_k${kstring}__O${o}_N${n} ${RESDIR}/bin
-			#cp MC_2d_kx${kxstring}_ky${kystring}__O${o}_N${n} ${TMPDIR}/bin
+			cp MC_2d_kx${kxstring}_ky${kystring}__O${o}_N${n} ${TMPDIR}/bin
 		fi
 	done
 done
@@ -84,10 +82,8 @@ do
 		if [ $(( $o%2 )) -eq 0 ] || [ $n -gt 2 ]; then
 			for seed in "${seeds[@]}"
 			do
-				echo "-np 1 bin/MC_2d_k${kstring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -walltime ${walltime} -target ${TMPDIR} >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
-				echo "#k=${kstring}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
-				#echo "-np 1 bin/MC_2d_kx${kxstring}_ky${kystring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
-				#echo "#kx=${kxstring}, ky=${kystring}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
+				echo "-np 1 bin/MC_2d_kx${kxstring}_ky${kystring}__O${o}_N${n} -prift 0.3 -sigma ${sigma} -dseed ${seed} -target ${TMPDIR}/results >> nohup/nohup_sigma${sigma}_O${o}_N${n}_s${seed}.out" >> mpirun_appfile.txt
+				echo "#kx=${kxstring}, ky=${kystring}, order ${o}, sites ${n}, seed ${seed}" >> mpirun_appfile.txt
 
 			done
 		fi
