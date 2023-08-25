@@ -157,21 +157,27 @@ def process(path_to_contributions, info_tuple):
 	# extract dim and lattice model and k
 	info_string = re.search('mc_embedding_(.*)_order', filename).group(1)
 
-	# extract momentum
-	momentum = info_string.rsplit('_', 1)[1]
-	info_string = info_string.replace('_' + momentum, '')
-	if momentum == "energy":
-		info_string = info_string.replace('_gs', '')
-		momentum = ''
+	# remove momentum/gs_energy from info string
+	split_list = info_string.split('_')
+	r1split = split_list[-1]
+	r2split = split_list[-2]
+	info_string = info_string.replace('_' + quantity, '')
+	if "1d" in info_string:
+		info_string = info_string.replace('_' + r1split, '')
+	elif "2d" in info_string:
+		info_string = info_string.replace('_' + r2split + '_' + r1split, '')
+		info_string = info_string.replace('_' + quantity, '')
 	else:
-		momentum += '_'
+		print("Neither '1d' or '2d' in info string")
+		sys.exit()
+
 
 	# extract sigma
 	sigma = re.search('_sigma(.*)_rho', filename).group(1)
 
 	# write result to gap series file
 	if quantity == "1qp_sw": max_order -= 1
-	with open(path_to_contributions + "/" + quantity + "_" + momentum + "series_" + info_string + "_sigma" + str(sigma) + "_order"
+	with open(path_to_contributions + "/" + quantity + "_series_" + info_string + "_sigma" + str(sigma) + "_order"
 						+ str(max_order) + ".csv", 'w') as out_file:
 		out_file.write("order,prefactor,error,relative error\n")
 		for count, pair in enumerate(prefactor_list, 1):
@@ -181,7 +187,7 @@ def process(path_to_contributions, info_tuple):
 				out_file.write(str(count) + "," + str(pair[0]) + "," + str(pair[1]) + "," + str(fabs(pair[1] / pair[0])) + "\n")
 
 	rounded = round_sci(prefactor_list)
-	with open(path_to_contributions + "/" + quantity + "_" + momentum + "series_" + info_string + "_sigma" + str(sigma) + "_order" + str(
+	with open(path_to_contributions + "/" + quantity + "_series_" + info_string + "_sigma" + str(sigma) + "_order" + str(
 		max_order)
 						+ ".tex", 'w') as out_file:
 		out_file.write('\[\n')
