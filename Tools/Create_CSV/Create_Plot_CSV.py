@@ -88,7 +88,7 @@ def create_data_list(dirs, base_name):
                 # find lines to extract critical point and associated exponent
                 found_root = found_exp = False
                 for idx, line in enumerate(lines):
-                    if line == '# Root\n' or line == '# Fixed Root\n':
+                    if line == '# Root\n' or line == '# Fixed Root\n' or line == "# Critical parameter\n":
                         lamb, dlamb = lines[idx+2].split('\t')
                         found_root = True
 
