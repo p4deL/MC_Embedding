@@ -59,7 +59,7 @@ for (( idx=${#time_array[@]}-1 ; idx>=0 ; idx-- )) ; do
 done
 
 # subtract extra 5min buffer from walltime
-walltime=$(($walltime - 300000))
+walltime=$(($walltime - 320000))
 echo "walltime: "
 echo $walltime
 
