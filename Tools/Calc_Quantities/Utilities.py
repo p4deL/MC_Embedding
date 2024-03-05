@@ -94,6 +94,8 @@ def process(path_to_contributions, info_tuple):
 	quantity, min_order, max_order, max_nsite_offset, numb_seeds, check_contributions = info_tuple
 	prefactor_list = []
 
+	filname_extract_info = ''
+
 	# iterate over all orders to determine the corresponding prefactors
 	for order in range(min_order, max_order + 1):
 
@@ -108,6 +110,10 @@ def process(path_to_contributions, info_tuple):
 
 			# list all files with given base name
 			filename_list = list_site_specific_files(path_to_contributions, order, nsites)
+
+			# write to filname_extract_info
+			if len(filename_list) > 0:
+				filename_extract_info = filename_list[0]
 
 			# if everything went correctly in previous calculation this should hold
 			if len(filename_list) == numb_seeds:
@@ -144,7 +150,9 @@ def process(path_to_contributions, info_tuple):
 
 	# extract info for output filenames
 	# FIXME: catch boundary case when list is empty
-	filename = filename_list[0]
+	
+	#print(filename_list)
+	#filename = filename_list[0]
 
 	# rounded = round_sci(prefactor_list)
 	# with open(path_to_contributions + "/" + quantity + "_series_sigma0.5_order" + str(max_order)
@@ -155,7 +163,7 @@ def process(path_to_contributions, info_tuple):
 	#    out_file.write('\]')
 
 	# extract dim and lattice model and k
-	info_string = re.search('mc_embedding_(.*)_order', filename).group(1)
+	info_string = re.search('mc_embedding_(.*)_order', filename_extract_info).group(1)
 
 	# remove momentum/gs_energy from info string
 	split_list = info_string.split('_')
