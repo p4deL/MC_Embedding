@@ -92,6 +92,11 @@ def create_data_list(dirs, base_name):
                         lamb, dlamb = lines[idx+2].split('\t')
                         found_root = True
 
+                    if line == "# Biased (fixed) critical parameter\n":
+                        lamb = lines[idx+2]
+                        dlamb = 0.0
+                        found_root = True
+
                     if line == '# Exponent\n':
                         exp, dexp = lines[idx+2].split('\t')
                         found_exp = True
