@@ -125,13 +125,16 @@ is hit, you can check out the output files in `${WORK}/Runs/Test/MC_2D_Square_Is
 The following paper all evolve around results obtained from the above method.
 
 ### Original publication
-[Phys. Rev. Lett. 122, 017203 (2019)](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.122.017203)    
+[Phys. Rev. Lett. 122, 017203 (2019)](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.122.017203)
 The supplementary material contains a rather brief desrcription of the algorithm.
 
 ### Own publications and preprints
 
-[Phys. Rev. B 102, 174424 (2020)](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.102.174424)     
-[SciPost Phys. 13, 088 (2022)](https://www.scipost.org/SciPostPhys.13.4.088?acad_field_slug=astronomy)     
-[Preprint on ArXiv (2022)](https://arxiv.org/abs/2209.01182)
+[Phys. Rev. B 102, 174424 (2020)](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.102.174424)    
+[SciPost Phys. 13, 088 (2022)](https://www.scipost.org/SciPostPhys.13.4.088)    
+[SciPost Phys. 15, 087 (2023)](https://www.scipost.org/SciPostPhys.15.3.087)
 
+### Review
+
+[Entropy 26, 401 (2024)](https://www.mdpi.com/1099-4300/26/5/401)
 
