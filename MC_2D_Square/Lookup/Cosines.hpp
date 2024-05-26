@@ -117,6 +117,30 @@
             #warning Compiling code for k=(3PI/4,3PI/4)
             double kx = 2.356194490192345, ky = 2.356194490192345;
             const int period = 8;
+        #elif KX == 129128
+            #warning Compiling code for k=(129PI/128,129PI/128)
+            double kx = 3.1661363461959633, ky = 3.1661363461959633;
+            const int period = 256;
+        #elif KX == 130128
+            #warning Compiling code for k=(130PI/128,130PI/128)
+            double kx = 3.1906800388021335, ky = 3.1906800388021335;
+            const int period = 256;
+        #elif KX == 131128
+            #warning Compiling code for k=(131PI/128,131PI/128)
+            double kx = 3.215223731408304, ky = 3.215223731408304;
+            const int period = 256;
+        #elif KX == 132128
+            #warning Compiling code for k=(132PI/128,132PI/128)
+            double kx = 3.2397674240144743, ky = 3.2397674240144743;
+            const int period = 256;
+        #elif KX == 133128
+            #warning Compiling code for k=(133PI/128,133PI/128)
+            double kx = 3.2643111166206444, ky = 3.2643111166206444;
+            const int period = 256;
+        #elif KX == 134128
+            #warning Compiling code for k=(134PI/128,134PI/128)
+            double kx = 3.2888548092268146, ky = 3.2888548092268146;
+            const int period = 256;
         #else
              #error Cosine lookup table not yet implemented for given KX and KY
         #endif

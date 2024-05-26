@@ -27,4 +27,4 @@ add_executable(MC_2D_Square
         MC_Run.hpp
         Parameters.hpp)
 
-add_definitions(-D KX=0 -D KY=0 -D NSITES=2 -D PCUTORDER=2)
+add_definitions(-D KX=1 -D KY=1 -D NSITES=2 -D PCUTORDER=2)
