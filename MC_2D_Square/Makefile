@@ -191,6 +191,73 @@ pi4pi4:
 		done;\
 	done
 
+129pi128129pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.129PI128129PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
+130pi128130pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.130PI128130PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
+
+131pi128131pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.131PI128131PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
+132pi128132pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.132PI128132PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
+133pi128133pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.133PI128133PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
+134pi128134pi128:
+	source $$MODULESHOME/init/bash; \
+	module load gcc/12.1.0; \
+	for ORDER in 1 2 3 4 5 6 7 8 9 10; do \
+		for NSITES in 2 3 4 5 6 7 8 9 10 11; do \
+			if [ $${NSITES} -lt $$(( $${ORDER} + 2 )) ] ; then \
+				make MC2D.134PI128134PI128.$$NSITES.$$ORDER NSITES=$$NSITES ORDER=$$ORDER; \
+			fi \
+		done;\
+	done
+
 all:
 	make gs
 	make zero
@@ -255,6 +322,24 @@ MC2D.PI2PI2.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 
 MC2D.PI4PI4.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D KX=14 -D KY=14 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kxPi4_kyPi4__O$(ORDER)_N$(NSITES)
+
+MC2D.129PI128129PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=129128 -D KY=129128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx129Pi128_ky129Pi128__O$(ORDER)_N$(NSITES)
+	
+MC2D.130PI128130PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=130128 -D KY=130128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx130Pi128_ky130Pi128__O$(ORDER)_N$(NSITES)
+
+MC2D.131PI128131PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=131128 -D KY=131128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx131Pi128_ky131Pi128__O$(ORDER)_N$(NSITES)
+
+MC2D.132PI128132PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=132128 -D KY=132128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx132Pi128_ky132Pi128__O$(ORDER)_N$(NSITES)
+
+MC2D.133PI128133PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=133128 -D KY=133128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx133Pi128_ky133Pi128__O$(ORDER)_N$(NSITES)
+
+MC2D.134PI128134PI128.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
+	$(CXX) $(CXXFLAGS) -D KX=134128 -D KY=134128 -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kx134Pi128_ky134Pi128__O$(ORDER)_N$(NSITES)
 
 MC2D.${NSITES}.${ORDER}: Main.cpp $(SHARED_SOURCES)
 	$(CXX) $(CXXFLAGS) -D NSITES=$(NSITES) -D PCUTORDER=$(ORDER) $< -o MC_2d_kgen__O$(ORDER)_N$(NSITES)
