@@ -25,18 +25,18 @@
         std::string kxstring = "kxPi4";
     #elif KX == 34
         std::string kxstring = "kx3Pi4";
-    #elif KX == 129128
-        std::string kxstring = "kx129Pi128";
-    #elif KX == 130128
-        std::string kxstring = "kx130Pi128";
-    #elif KX == 131128
-        std::string kxstring = "kx131Pi128";
-    #elif KX == 132128
-        std::string kxstring = "kx132Pi128";
-    #elif KX == 133128
-        std::string kxstring = "kx133Pi128";
-    #elif KX == 134128
-        std::string kxstring = "kx134Pi128";
+    #elif KX == 127128
+        std::string kxstring = "kx127Pi128";
+    #elif KX == 126128
+        std::string kxstring = "kx126Pi128";
+    #elif KX == 125128
+        std::string kxstring = "kx125Pi128";
+    #elif KX == 124128
+        std::string kxstring = "kx124Pi128";
+    #elif KX == 123128
+        std::string kxstring = "kx123Pi128";
+    #elif KX == 122128
+        std::string kxstring = "kx122Pi128";
     #else
         #error for given preprocessor variable KX no output string added yet
     #endif
@@ -52,18 +52,18 @@
         std::string kystring = "kyPi4";
     #elif KY == 34
         std::string kystring = "ky3Pi4";
-    #elif KY == 129128
-        std::string kystring = "ky129Pi128";
-    #elif KY == 130128
-        std::string kystring = "ky130Pi128";
-    #elif KY == 131128
-        std::string kystring = "ky131Pi128";
-    #elif KY == 132128
-        std::string kystring = "ky132Pi128";
-    #elif KY == 133128
-        std::string kystring = "ky133Pi128";
-    #elif KY == 134128
-        std::string kystring = "ky134Pi128";
+    #elif KY == 127128
+        std::string kystring = "ky127Pi128";
+    #elif KY == 126128
+        std::string kystring = "ky126Pi128";
+    #elif KY == 125128
+        std::string kystring = "ky125Pi128";
+    #elif KY == 124128
+        std::string kystring = "ky124Pi128";
+    #elif KY == 123128
+        std::string kystring = "ky123Pi128";
+    #elif KY == 122128
+        std::string kystring = "ky122Pi128";
     #else
         #error for given preprocessor variable KY no output string added yet
     #endif

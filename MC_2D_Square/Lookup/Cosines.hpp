@@ -117,29 +117,29 @@
             #warning Compiling code for k=(3PI/4,3PI/4)
             double kx = 2.356194490192345, ky = 2.356194490192345;
             const int period = 8;
-        #elif KX == 129128
-            #warning Compiling code for k=(129PI/128,129PI/128)
-            double kx = 3.1661363461959633, ky = 3.1661363461959633;
+        #elif KX == 127128
+            #warning Compiling code for k=(127PI/128,127PI/128)
+            double kx = 3.117048960983623, ky = 3.117048960983623;
             const int period = 256;
-        #elif KX == 130128
-            #warning Compiling code for k=(130PI/128,130PI/128)
-            double kx = 3.1906800388021335, ky = 3.1906800388021335;
+        #elif KX == 126128
+            #warning Compiling code for k=(126PI/128,126PI/128)
+            double kx = 3.0925052683774528, ky = 3.0925052683774528;
             const int period = 256;
-        #elif KX == 131128
-            #warning Compiling code for k=(131PI/128,131PI/128)
-            double kx = 3.215223731408304, ky = 3.215223731408304;
+        #elif KX == 125128
+            #warning Compiling code for k=(125PI/128,125PI/128)
+            double kx = 3.067961575771282, ky = 3.067961575771282;
             const int period = 256;
-        #elif KX == 132128
-            #warning Compiling code for k=(132PI/128,132PI/128)
-            double kx = 3.2397674240144743, ky = 3.2397674240144743;
+        #elif KX == 124128
+            #warning Compiling code for k=(124PI/128,124PI/128)
+            double kx = 3.043417883165112, ky = 3.043417883165112;
             const int period = 256;
-        #elif KX == 133128
-            #warning Compiling code for k=(133PI/128,133PI/128)
-            double kx = 3.2643111166206444, ky = 3.2643111166206444;
+        #elif KX == 123128
+            #warning Compiling code for k=(123PI/128,123PI/128)
+            double kx = 3.018874190558942, ky = 3.018874190558942;
             const int period = 256;
-        #elif KX == 134128
-            #warning Compiling code for k=(134PI/128,134PI/128)
-            double kx = 3.2888548092268146, ky = 3.2888548092268146;
+        #elif KX == 122128
+            #warning Compiling code for k=(122PI/128,122PI/128)
+            double kx = 2.9943304979527716, ky = 2.9943304979527716;
             const int period = 256;
         #else
              #error Cosine lookup table not yet implemented for given KX and KY
