@@ -119,8 +119,12 @@ double slow_pow(const pos& diff) {
     auto d1 = static_cast<double>(diff[0]);
     auto d2 = static_cast<double>(diff[1]);
 
-    return std::pow(d1*d1 + d2*d2, -ALPHA/2);
+    #ifdef TRIANGULAR
+        return std::pow(d1*d1 + d1*d2 + d2*d2, -ALPHA/2);
+    #else
+        return std::pow(d1*d1 + d2*d2, -ALPHA/2);
 }
+
 
 
 /** calculate power of the distance \f$|\vec{r}|\f$ using \f$|\vec{r}|^{-\alpha} \f$ for terms in Embeddable_Functions

@@ -29,7 +29,7 @@ run1:
 
 run2:
 	source $$MODULESHOME/init/bash; module load gcc/12.1.0;
-	$(CXX) $(CXXFLAGS) -D KX=1 -D KY=1 -D NSITES=3 -D PCUTORDER=2 -o MC_2d_Square_kPi__O2_N3 Main.cpp
+	$(CXX) $(CXXFLAGS) -D KX=1 -D KY=1 -D SQUARE -D NSITES=3 -D PCUTORDER=2 -o MC_2d_Square_kPi__O2_N3 Main.cpp
 	./MC_2D_Square_kPi__O2_N3 -dseed 1 -prift 0.3 -sigma 2 -target results/ &
 	./MC_2D_Square_kPi__O2_N3 -dseed 2 -prift 0.3 -sigma 2 -target results/ &
 	./MC_2D_Square_kPi__O2_N3 -dseed 3 -prift 0.3 -sigma 2 -target results/ &
